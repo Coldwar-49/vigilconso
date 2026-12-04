@@ -155,7 +155,7 @@ Critères d'acceptance vérifiés:
 - PASS: `grep "invalidateSelf" lib/providers/favorites_provider.dart` → match
 - PASS: `grep "ProviderScope" lib/main.dart` → match
 - PASS: `grep "fromEnvironment" lib/main.dart` → match
-- PASS: `grep "eb3fd80e" lib/main.dart` → no match
+- PASS: `grep "<ONESIGNAL_APP_ID>" lib/main.dart` → no match
 - PASS: `grep "isNotEmpty" lib/main.dart` → match
 - PASS: ConsumerStatefulWidget dans home, rappel, favorites screens
 - PASS: Aucun `_proxiedUrl` dans les 3 écrans

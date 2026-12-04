@@ -66,7 +66,7 @@
 ## Configuration
 
 **Environment (Flutter App):**
-- OneSignal App ID is hard-coded as a constant in `lib/main.dart` (`const String _oneSignalAppId = 'eb3fd80e-1a70-468f-ab2e-e1d2eb9592ab'`)
+- OneSignal App ID is hard-coded as a constant in `lib/main.dart` (`const String _oneSignalAppId = '<ONESIGNAL_APP_ID>'`)
 - API base URL is hard-coded in `lib/utils/constants.dart` (`AppConstants.apiBaseUrl`)
 - `.env.example` documents three variables: `ONESIGNAL_APP_ID`, `API_BASE_URL`, `NEWSLETTER_API_URL` — but these are NOT read at runtime by the Flutter app; the values are currently inlined in code
 

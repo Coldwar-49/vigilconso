@@ -285,12 +285,12 @@ const String _oneSignalAppId = String.fromEnvironment(
 
 Run command:
 ```bash
-flutter run --dart-define=ONESIGNAL_APP_ID=eb3fd80e-1a70-468f-ab2e-e1d2eb9592ab
+flutter run --dart-define=ONESIGNAL_APP_ID=<ONESIGNAL_APP_ID>
 ```
 
 Add to launch configs (`.vscode/launch.json` or Android Studio Run Config):
 ```json
-"args": ["--dart-define=ONESIGNAL_APP_ID=eb3fd80e-1a70-468f-ab2e-e1d2eb9592ab"]
+"args": ["--dart-define=ONESIGNAL_APP_ID=<ONESIGNAL_APP_ID>"]
 ```
 
 ### Pattern 6: MobileScanner lifecycle in IndexedStack

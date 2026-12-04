@@ -65,7 +65,7 @@
 
 **Provider:** OneSignal
 - SDK: `onesignal_flutter` `^5.2.6`
-- App ID: `eb3fd80e-1a70-468f-ab2e-e1d2eb9592ab` (hard-coded in `lib/main.dart`)
+- App ID: `<ONESIGNAL_APP_ID>` (hard-coded in `lib/main.dart`)
 - Implementation: `lib/services/notification_service_mobile.dart` (Android/iOS)
 - Web stub: `lib/services/notification_service_web.dart` (no-op — OneSignal not supported on web)
 - Platform selector: `lib/services/subscribe_to_newsletter.dart` (conditional export)

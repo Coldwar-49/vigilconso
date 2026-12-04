@@ -322,7 +322,7 @@ runApp(
 
 **Current hardcoded App ID** (line 7):
 ```dart
-const String _oneSignalAppId = 'eb3fd80e-1a70-468f-ab2e-e1d2eb9592ab';
+const String _oneSignalAppId = '<ONESIGNAL_APP_ID>';
 ```
 
 **After modification** — dart-define:
