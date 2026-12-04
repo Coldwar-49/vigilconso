@@ -677,11 +677,14 @@ class _AlertCardShimmerState extends State<_AlertCardShimmer> with SingleTickerP
     final cs = Theme.of(context).colorScheme;
     return AnimatedBuilder(
       animation: _anim,
-      builder: (_, __) => Card(
+      builder: (_, __) => SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: Card(
         margin: EdgeInsets.zero,
         child: Column(children: [
           AspectRatio(
-            aspectRatio: 1.1,
+            aspectRatio: 2.64, // comme l'image de la vraie carte
             child: Container(color: cs.primaryContainer.withValues(alpha: _anim.value)),
           ),
           Expanded(
@@ -697,6 +700,7 @@ class _AlertCardShimmerState extends State<_AlertCardShimmer> with SingleTickerP
             ),
           ),
         ]),
+        ),
       ),
     );
   }
