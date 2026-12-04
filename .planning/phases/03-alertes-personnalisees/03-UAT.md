@@ -76,7 +76,7 @@ blocked: 1
       issue: "Aucune garde de plateforme"
   missing: []
   debug_session: ""
-  fix: "Garde Android/iOS ajoutée (non commitée) ; fenêtre ouverte au relancement, test 1 confirmé par l'utilisateur"
+  fix: "Garde Android/iOS ajoutée (commitée ac84575) ; fenêtre ouverte au relancement, test 1 confirmé par l'utilisateur"
 - truth: "La liste \"Tous les rappels\" affiche les rappels les plus récents et s'actualise"
   status: fixed
   reason: "User reported: la liste des rappels tous les rappels ne se met pas a jour"
@@ -90,7 +90,7 @@ blocked: 1
       issue: "state = loading synchrone dans refresh() (l.31)"
     - path: "lib/services/rappel_service.dart"
       issue: "fetchRappels sans order_by=date_publication desc"
-  fix: "Les trois points corrigés (non commités), test/rappel_list_freshness_test.dart ajouté ; confirmé par l'utilisateur"
+  fix: "Les trois points corrigés (commité ac84575), test/rappel_list_freshness_test.dart ajouté ; confirmé par l'utilisateur"
   missing: []
   debug_session: ""
 - truth: "La page 1 de la liste est visible dès la première ouverture"
@@ -106,7 +106,7 @@ blocked: 1
       issue: "Course entre build() et refresh()"
   missing: []
   debug_session: ""
-  fix: "Corrigé (non commité), tests de régression ajoutés ; confirmé par l'utilisateur"
+  fix: "Corrigé (commité ac84575), tests de régression ajoutés ; confirmé par l'utilisateur"
 - truth: "Le Fil affiche rapidement les rappels suivis, sans changer de sous-onglet"
   status: failed
   reason: "User reported: j'ai cliqur sur plusieurs l'application a mis du temps pour l'afficher dans le fil et cliquant sur abonnnement et fil la liste est apparu"
@@ -117,7 +117,7 @@ blocked: 1
   missing: []
   debug_session: ""
 - truth: "Le Fil présente les rappels avec la même qualité visuelle que la liste principale"
-  status: failed
+  status: fixed
   reason: "User reported: on pourra ameliorer le fil car une liste de produit comme ca ce n'ext pas beau"
   severity: cosmetic
   test: 6
@@ -125,11 +125,11 @@ blocked: 1
   artifacts:
     - path: "lib/screens/mes_alertes_screen.dart"
       issue: "ListTile au lieu des cartes de la liste principale"
-  missing:
-    - "Extraire la carte de rappel de rappel_screen.dart (image, date, catégorie, risque) et la réutiliser dans le Fil"
+  missing: []
+  fix: "Corrigé après l'UAT ; confirmé par l'utilisateur"
   debug_session: ""
 - truth: "Le bandeau de cache propose un geste qui fonctionne"
-  status: failed
+  status: fixed
   reason: "Constaté dans le code (non signalé par l'utilisateur) : le bandeau dit \"tirez pour actualiser\" mais RappelListScreen n'a pas de RefreshIndicator"
   severity: minor
   test: 8
@@ -137,8 +137,8 @@ blocked: 1
   artifacts:
     - path: "lib/screens/rappel_screen.dart"
       issue: "Pas de geste tirer pour actualiser"
-  missing:
-    - "Ajouter un RefreshIndicator (forceRefresh: true) ou changer le texte du bandeau, surtout pour desktop"
+  missing: []
+  fix: "Corrigé après l'UAT ; confirmé par l'utilisateur"
   debug_session: ""
 
 ## Hors périmètre

@@ -6,17 +6,42 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/providers/mes_alertes_provider.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
+import 'package:vigiconso/services/read_status_service.dart';
+import 'package:vigiconso/widgets/pull_to_refresh.dart';
+import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
 
-class MesAlertesScreen extends ConsumerWidget {
+class MesAlertesScreen extends ConsumerStatefulWidget {
   const MesAlertesScreen({super.key});
 
-  void _openDetails(BuildContext context, Rappel rappel) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => RappelDetailsPage(rappel: rappel.toJson()),
-      ),
+  @override
+  ConsumerState<MesAlertesScreen> createState() => _MesAlertesScreenState();
+}
+
+class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
+  Set<String> _readIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    ReadStatusService.getReadIds().then((ids) {
+      if (mounted) setState(() => _readIds = {..._readIds, ...ids});
+    });
+  }
+
+  Widget _buildCard(Rappel rappel) {
+    final data = rappel.toJson();
+    final id = ReadStatusService.getRappelId(data);
+    return RappelCard(
+      rappel: data,
+      isRead: _readIds.contains(id),
+      onTap: () {
+        setState(() => _readIds = {..._readIds, id});
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => RappelDetailsPage(rappel: data)),
+        );
+      },
     );
   }
 
@@ -62,7 +87,7 @@ class MesAlertesScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final alertesAsync = ref.watch(mesAlertesProvider);
     final content = alertesAsync.when(
       loading: () => ListView.builder(
@@ -79,16 +104,13 @@ class MesAlertesScreen extends ConsumerWidget {
               ],
             )
           : ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: rappels.length,
-              itemBuilder: (ctx, i) => ListTile(
-                title: Text(rappels[i].libelle),
-                subtitle: Text(rappels[i].marqueProduit),
-                onTap: () => _openDetails(ctx, rappels[i]),
-              ),
+              itemBuilder: (_, i) => _buildCard(rappels[i]),
             ),
     );
-    return RefreshIndicator(
+    return PullToRefresh(
       onRefresh: () => ref.refresh(alertesRappelsProvider.future),
       child: content,
     );
