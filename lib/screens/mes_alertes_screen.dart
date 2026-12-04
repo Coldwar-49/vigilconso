@@ -64,7 +64,7 @@ class MesAlertesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final alertesAsync = ref.watch(mesAlertesProvider);
-    return alertesAsync.when(
+    final content = alertesAsync.when(
       loading: () => ListView.builder(
         padding: const EdgeInsets.symmetric(vertical: 8),
         itemCount: 5,
@@ -72,7 +72,12 @@ class MesAlertesScreen extends ConsumerWidget {
       ),
       error: (e, _) => Center(child: Text('Erreur : $e')),
       data: (rappels) => rappels.isEmpty
-          ? _buildEmptyState(context)
+          // Scrollable so that pull-to-refresh also works when empty.
+          ? CustomScrollView(
+              slivers: [
+                SliverFillRemaining(child: _buildEmptyState(context)),
+              ],
+            )
           : ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: rappels.length,
@@ -82,6 +87,10 @@ class MesAlertesScreen extends ConsumerWidget {
                 onTap: () => _openDetails(ctx, rappels[i]),
               ),
             ),
+    );
+    return RefreshIndicator(
+      onRefresh: () => ref.refresh(alertesRappelsProvider.future),
+      child: content,
     );
   }
 }

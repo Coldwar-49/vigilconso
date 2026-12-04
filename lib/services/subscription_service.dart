@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synchronized/synchronized.dart';
+import 'package:vigiconso/utils/constants.dart';
 
 class SubscriptionService {
   static const String _brandsKey = 'subscription_brands';
@@ -107,9 +108,38 @@ class SubscriptionService {
     }
   }
 
+  // -- Foreground notification filter (ALRT-03) -----------------------------
+  // The OneSignal plugin proceeds as soon as the listener returns, so
+  // preventDefault() must run before the first await.
+  static Future<void> filterForegroundNotification(
+    Map<String, dynamic>? data, {
+    required void Function() preventDefault,
+    required void Function() display,
+  }) async {
+    if (data == null) {
+      display();
+      return;
+    }
+    preventDefault();
+    try {
+      if (matchesSubscriptions(
+        data['marque']?.toString() ?? '',
+        data['categorie']?.toString() ?? '',
+        await getBrands(),
+        await getCategories(),
+      )) {
+        display();
+      }
+    } catch (_) {
+      // Safety alert: show it rather than lose it.
+      display();
+    }
+  }
+
   // -- Pure filter function (ALRT-03) ---------------------------------------
   // Extracted for unit testing without OneSignal SDK mocks.
-  // Called from the main.dart foreground listener. Never reads a URL from payload (T-3-03).
+  // Shared by the foreground filter and mesAlertesProvider.
+  // Never reads a URL from payload (T-3-03).
   static bool matchesSubscriptions(
     String marque,
     String categorie,
@@ -120,7 +150,10 @@ class SubscriptionService {
       (b) => marque.toLowerCase().contains(b.toLowerCase()),
     );
     final catMatch = categories.any(
-      (c) => categorie.toLowerCase().contains(c.toLowerCase()),
+      // Subscriptions store keys (e.g. 'bebe_enfant'), not API values.
+      (c) => categorie
+          .toLowerCase()
+          .contains(AppConstants.categoryApiValues[c] ?? c.toLowerCase()),
     );
     return brandMatch || catMatch;
   }

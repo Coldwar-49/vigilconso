@@ -53,7 +53,10 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
       _searchQuery = widget.initialSearch;
       _searchController.text = widget.initialSearch;
     }
-    _loadRappels();
+    // Après le premier build : Riverpod interdit de modifier un provider avant.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadRappels();
+    });
   }
 
   Future<void> _loadReadStatus() async {
@@ -68,6 +71,8 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
       categoryKey: widget.categoryKey,
       forceRefresh: forceRefresh,
     );
+    // Les cartes sont transparentes tant que l'animation n'est pas lancée.
+    if (mounted) _staggerController.forward(from: 0);
   }
 
   void _openProductDetails(dynamic rappel) {
@@ -525,7 +530,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _loadRappels,
+        onPressed: () => _loadRappels(forceRefresh: true),
         icon: const Icon(Icons.refresh),
         label: const Text('Actualiser'),
       ),

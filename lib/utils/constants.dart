@@ -17,6 +17,21 @@ class AppConstants {
     'autres': 'Autres',
   };
 
+  /// Valeur réelle de `categorie_produit` dans l'API pour chaque clé.
+  /// Les libellés ci-dessus ne correspondent pas à ces valeurs.
+  static const Map<String, String> categoryApiValues = {
+    'alimentation': 'alimentation',
+    'automobile': 'automobiles et moyens de déplacement',
+    'bebe_enfant': 'bébés-enfants (hors alimentaire)',
+    'hygiene_beaute': 'hygiène-beauté',
+    'vetement_mode': 'vêtements, mode, epi',
+    'sport_loisirs': 'sports-loisirs',
+    'maison_habitat': 'maison-habitat',
+    'appareils_outils': 'appareils électriques, outils',
+    'equipements_communication': 'equipements de communication',
+    'autres': 'autres',
+  };
+
   // Icônes associées à chaque catégorie
   static const Map<String, String> categoryIcons = {
     'all': 'list_alt',

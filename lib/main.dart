@@ -24,22 +24,12 @@ void main() async {
     // T-3-03: additionalData is only used for matching, never as a URL.
     // Subscriptions are read inside the callback to avoid stale data.
     OneSignal.Notifications.addForegroundWillDisplayListener(
-      (OSNotificationWillDisplayEvent event) async {
-        final data = event.notification.additionalData;
-        if (data == null) {
-          event.notification.display();
-          return;
-        }
-        final marque = (data['marque'] as String? ?? '').toLowerCase();
-        final categorie = (data['categorie'] as String? ?? '').toLowerCase();
-        final brands = await SubscriptionService.getBrands();
-        final categories = await SubscriptionService.getCategories();
-        if (SubscriptionService.matchesSubscriptions(
-            marque, categorie, brands, categories)) {
-          event.notification.display();
-        } else {
-          event.preventDefault();
-        }
+      (OSNotificationWillDisplayEvent event) {
+        SubscriptionService.filterForegroundNotification(
+          event.notification.additionalData,
+          preventDefault: event.preventDefault,
+          display: event.notification.display,
+        );
       },
     );
   }

@@ -12,36 +12,57 @@ import 'package:vigiconso/services/rappel_service.dart';
 final isFromCacheProvider = StateProvider<bool>((ref) => false);
 
 class RappelNotifier extends AsyncNotifier<List<Rappel>> {
+  /// Dernière demande de refresh(). Elle prime sur toute réponse plus ancienne.
+  Future<List<Rappel>>? _latest;
+
   @override
   Future<List<Rappel>> build() async {
-    final result = await RappelService.fetchRappels(categoryKey: 'all');
-    ref.read(isFromCacheProvider.notifier).state =
-        result['fromCache'] as bool? ?? false;
-    if (result.containsKey('error')) {
-      throw Exception(result['error']);
+    _latest = null;
+    List<Rappel>? initial;
+    Object? failure;
+    try {
+      initial = await _fetch('all', isStale: () => _latest != null);
+    } catch (e) {
+      failure = e;
     }
-    return (result['results'] as List<dynamic>)
-        .map((item) => Rappel.fromJson(item))
-        .toList();
+    // Un refresh() lancé pendant ce chargement ne doit pas être écrasé.
+    final newer = _latest;
+    if (newer != null) return newer;
+    if (failure != null) throw failure;
+    return initial!;
   }
 
   /// Refreshes the list for a given category.
   /// Screens call: ref.read(rappelServiceProvider.notifier).refresh(categoryKey: key)
   Future<void> refresh({String categoryKey = 'all', bool forceRefresh = false}) async {
-    state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
-      final result = await RappelService.fetchRappels(
-        categoryKey: categoryKey,
+    late final Future<List<Rappel>> request;
+    request = _fetch(categoryKey,
         forceRefresh: forceRefresh,
-      );
-      // Side-effect: cache flag for CacheIndicator (UX-05)
+        isStale: () => !identical(_latest, request));
+    _latest = request;
+    state = const AsyncValue.loading();
+    final next = await AsyncValue.guard(() => request);
+    if (identical(_latest, request)) state = next;
+  }
+
+  Future<List<Rappel>> _fetch(
+    String categoryKey, {
+    bool forceRefresh = false,
+    required bool Function() isStale,
+  }) async {
+    final result = await RappelService.fetchRappels(
+      categoryKey: categoryKey,
+      forceRefresh: forceRefresh,
+    );
+    // Side-effect: cache flag for CacheIndicator (UX-05)
+    if (!isStale()) {
       ref.read(isFromCacheProvider.notifier).state =
           result['fromCache'] as bool? ?? false;
-      if (result.containsKey('error')) throw Exception(result['error']);
-      return (result['results'] as List<dynamic>)
-          .map((item) => Rappel.fromJson(item))
-          .toList();
-    });
+    }
+    if (result.containsKey('error')) throw Exception(result['error']);
+    return (result['results'] as List<dynamic>)
+        .map((item) => Rappel.fromJson(item))
+        .toList();
   }
 }
 

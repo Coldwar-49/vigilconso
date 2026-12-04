@@ -8,8 +8,8 @@ import 'package:vigiconso/utils/constants.dart';
 /// Gère également un cache local pour affichage hors-ligne.
 ///
 /// CONTRAINTES API :
-/// - Le paramètre `sort` est IGNORÉ — les résultats arrivent toujours en ordre
-///   croissant d'ID (du plus ancien au plus récent).
+/// - Le paramètre `sort` est IGNORÉ : utiliser `order_by`, sans quoi les
+///   enregistrements renvoyés dans la limite ne sont pas les plus récents.
 /// - `offset + limit` ne peut pas dépasser 10 000 → on ne peut pas aller chercher
 ///   les derniers enregistrements avec offset = total - limit (total > 10 000).
 /// SOLUTION : filtre `where=date_publication >= "YYYY-01-01"` pour ne récupérer
@@ -45,7 +45,7 @@ class RappelService {
       final year = DateTime.now().year - 1;
       final List<String> filters = [];
 
-      // Filtre date pour obtenir des données récentes (API ignore sort)
+      // Filtre date pour limiter aux données récentes
       if (searchQuery.isEmpty) {
         filters.add('date_publication >= "$year-01-01"');
       }
@@ -71,7 +71,10 @@ class RappelService {
         filters.add('date_publication <= "$dateTo"');
       }
 
-      String apiUrl = '${AppConstants.apiBaseUrl}/records?limit=$limit';
+      // order_by choisit quels enregistrements entrent dans la limite.
+      final order = newestFirst ? 'desc' : 'asc';
+      String apiUrl = '${AppConstants.apiBaseUrl}/records?limit=$limit'
+          '&order_by=date_publication%20$order';
       if (filters.isNotEmpty) {
         apiUrl += '&where=${Uri.encodeQueryComponent(filters.join(" AND "))}';
       }
@@ -83,7 +86,7 @@ class RappelService {
         final data = jsonDecode(response.body);
         final results = List<dynamic>.from(data['results'] ?? []);
 
-        // Tri local (API ignore sort=-date_publication)
+        // Tri local, pour les dates au format hétérogène
         results.sort((a, b) {
           final dateA = parseDate(a['date_publication'] ?? '');
           final dateB = parseDate(b['date_publication'] ?? '');
@@ -138,6 +141,37 @@ class RappelService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(cacheKey, jsonEncode(data));
     await prefs.setInt(lastFetchKey, DateTime.now().millisecondsSinceEpoch);
+  }
+
+  /// Rappels récents des marques / catégories suivies ("Mes alertes").
+  /// Filtrage côté serveur : un lot "toutes catégories" limité à 100
+  /// manquerait la plupart des rappels suivis.
+  static Future<List<dynamic>> fetchSubscribedRappels({
+    required List<String> brands,
+    required List<String> categories,
+  }) async {
+    final clauses = [
+      for (final brand in brands)
+        'search(marque_produit,"${brand.replaceAll(RegExp(r'["\\]'), '')}")',
+      for (final key in categories)
+        if (AppConstants.categoryApiValues[key] != null)
+          'categorie_produit="${AppConstants.categoryApiValues[key]}"',
+    ];
+    if (clauses.isEmpty) return [];
+
+    final year = DateTime.now().year - 1;
+    final where =
+        'date_publication >= "$year-01-01" AND (${clauses.join(' or ')})';
+    final url = '${AppConstants.apiBaseUrl}/records?limit=100'
+        '&order_by=date_publication%20desc'
+        '&where=${Uri.encodeQueryComponent(where)}';
+
+    final response =
+        await http.get(Uri.parse(url)).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('Erreur API: ${response.statusCode}');
+    }
+    return List<dynamic>.from(jsonDecode(response.body)['results'] ?? []);
   }
 
   /// Récupère les N derniers rappels toutes catégories confondues (pour l'accueil).

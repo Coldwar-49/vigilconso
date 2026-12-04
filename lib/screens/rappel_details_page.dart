@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vigiconso/utils/image_utils.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
 import 'package:vigiconso/services/favorites_service.dart';
 import 'package:vigiconso/services/read_status_service.dart';
-import 'package:vigiconso/services/subscription_service.dart';
+import 'package:vigiconso/providers/subscription_provider.dart';
 
-class RappelDetailsPage extends StatefulWidget {
+class RappelDetailsPage extends ConsumerStatefulWidget {
   final dynamic rappel;
 
   const RappelDetailsPage({super.key, required this.rappel});
 
   @override
-  State<RappelDetailsPage> createState() => _RappelDetailsPageState();
+  ConsumerState<RappelDetailsPage> createState() => _RappelDetailsPageState();
 }
 
-class _RappelDetailsPageState extends State<RappelDetailsPage> {
+class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   bool _isFullScreenImage = false;
   String? _fullScreenImageUrl;
   bool _isFavorite = false;
@@ -70,7 +71,7 @@ class _RappelDetailsPageState extends State<RappelDetailsPage> {
     // Dynamic map access: widget.rappel is dynamic, not a typed Rappel.
     final brand = widget.rappel['marque_produit']?.toString() ?? '';
     if (brand.isEmpty) return;
-    await SubscriptionService.addBrand(brand);
+    await ref.read(subscriptionProvider.notifier).addBrand(brand);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/models/subscriptions.dart';
 import 'package:vigiconso/providers/mes_alertes_provider.dart';
-import 'package:vigiconso/providers/rappel_provider.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 
 class _EmptySubsNotifier extends SubscriptionNotifier {
@@ -25,42 +24,36 @@ class _CatSubsNotifier extends SubscriptionNotifier {
       const Subscriptions(brands: [], categories: ['alimentation']);
 }
 
-class _RappelNotifierWithData extends RappelNotifier {
-  @override
-  Future<List<Rappel>> build() async => [
-        const Rappel(
+Future<List<Rappel>> _withData(Ref ref) async => const [
+      Rappel(
           id: 1,
           libelle: 'Yaourt Nestlé',
           marqueProduit: 'Nestlé',
           categorieProduit: 'Alimentation > Produits laitiers',
         ),
-        const Rappel(
+      Rappel(
           id: 2,
           libelle: 'Câble Samsung',
           marqueProduit: 'Samsung',
-          categorieProduit: 'Électroménager',
+          categorieProduit: 'appareils électriques, outils',
         ),
-      ];
-}
+    ];
 
-class _RappelNotifierEmpty extends RappelNotifier {
-  @override
-  Future<List<Rappel>> build() async => [];
-}
+Future<List<Rappel>> _noData(Ref ref) async => [];
 
 void main() {
   Future<ProviderContainer> make(
-    RappelNotifier Function() rappels,
+    Future<List<Rappel>> Function(Ref) rappels,
     SubscriptionNotifier Function() subs,
   ) async {
     final container = ProviderContainer(
       overrides: [
-        rappelServiceProvider.overrideWith(rappels),
+        alertesRappelsProvider.overrideWith(rappels),
         subscriptionProvider.overrideWith(subs),
       ],
     );
     addTearDown(container.dispose);
-    await container.read(rappelServiceProvider.future);
+    await container.read(alertesRappelsProvider.future);
     await container.read(subscriptionProvider.future);
     return container;
   }
@@ -71,26 +64,26 @@ void main() {
     });
 
     test('returns empty list when subscriptions are empty', () async {
-      final c = await make(_RappelNotifierWithData.new, _EmptySubsNotifier.new);
+      final c = await make(_withData, _EmptySubsNotifier.new);
       expect(c.read(mesAlertesProvider).value, isEmpty);
     });
 
     test('matches brand case-insensitively', () async {
-      final c = await make(_RappelNotifierWithData.new, _BrandSubsNotifier.new);
+      final c = await make(_withData, _BrandSubsNotifier.new);
       final result = c.read(mesAlertesProvider);
       expect(result.value, hasLength(1));
       expect(result.value?.first.marqueProduit, 'Nestlé');
     });
 
     test('matches category', () async {
-      final c = await make(_RappelNotifierWithData.new, _CatSubsNotifier.new);
+      final c = await make(_withData, _CatSubsNotifier.new);
       final result = c.read(mesAlertesProvider);
       expect(result.value, hasLength(1));
       expect(result.value?.first.id, 1);
     });
 
     test('returns empty list when no rappels match', () async {
-      final c = await make(_RappelNotifierEmpty.new, _BrandSubsNotifier.new);
+      final c = await make(_noData, _BrandSubsNotifier.new);
       expect(c.read(mesAlertesProvider).value, isEmpty);
     });
   });
