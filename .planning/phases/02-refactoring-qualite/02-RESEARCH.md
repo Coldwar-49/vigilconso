@@ -637,17 +637,17 @@ Note: `RappelService.parseDate()` is already public and well-tested. `DateUtils.
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **NEWSLETTER_API_URL configuration**
    - What we know: `newsletter-api` runs on `localhost:3000`; Flutter app needs to know the deployed URL
    - What's unclear: Is the newsletter API deployed anywhere, or only local? The `.env.example` has `NEWSLETTER_API_URL=` (empty)
-   - Recommendation: Use `String.fromEnvironment('NEWSLETTER_API_URL', defaultValue: 'http://10.0.2.2:3000')` (Android emulator localhost alias) as fallback. Add to `AppConstants`.
+   - RESOLVED: Use `String.fromEnvironment('NEWSLETTER_API_URL', defaultValue: 'http://10.0.2.2:3000')` (Android emulator localhost alias) as fallback. Add to `AppConstants`.
 
 2. **`reference_fiche` in existing favorites data**
    - What we know: Existing favorites in SharedPreferences were serialized from v2 API data using `widget.rappel['reference_fiche']` as the identity key, but `reference_fiche` is null in v2 data — meaning `libelle` was used as fallback
    - What's unclear: How many existing favorites have their identity stored as `libelle` vs a proper ID
-   - Recommendation: In `Rappel.fromJson`, use `id.toString()` as the canonical identity key going forward. Existing favorites serialized with `libelle` as key will remain accessible since `FavoritesService` falls back to `libelle`.
+   - RESOLVED: In `Rappel.fromJson`, use `id.toString()` as the canonical identity key going forward. Existing favorites serialized with `libelle` as key will remain accessible since `FavoritesService` falls back to `libelle`.
 
 ---
 
