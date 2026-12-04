@@ -50,3 +50,26 @@ newsletter-api/.env
 
 # Node.js
 newsletter-api/node_modules/
+
+# ===== SECRETS & CLES API (ne jamais committer) =====
+.env
+.env.local
+.env.production
+.env.staging
+.env.*.local
+*.env
+secrets.json
+secrets.yaml
+secrets.yml
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+serviceAccountKey.json
+.aws/credentials
+.aws/config
+# =====================================================
