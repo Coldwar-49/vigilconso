@@ -451,13 +451,18 @@ Public-data note: images go through the third-party proxy wsrv.nl (existing beha
 | A4 | The 30-day window stays in the low hundreds of rows | In-Dart filtering would need revisiting |
 | A5 | Persisted WorkManager timing is acceptable under vendor battery restrictions | Background sync irregular on some devices; foreground triggers cover it |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Online data source for lists and search.** The roadmap says "cache BDD prioritaire"; CONTEXT D-05/D-06 describe offline behaviour. DB-first would cut online history to 30 days. Recommendation: online-first for list, search and Fil; DB-first for home. Confirm with the user if the roadmap wording is meant literally.
+   - **RESOLVED (D-18, 2026-12-05):** online, list, search and Fil read the network first (full history) with the local DB as fallback; home reads the DB first. Implemented in 04-07 (RappelService), 04-11 (home), 04-12/04-13 (screens).
 2. **Favorite photos on mobile data.** D-02 wants all photos offline; D-11 only restricts "vignettes" preload. Recommendation: download immediately when the user favorites (explicit action); back-fill pre-existing favorites on Wi-Fi only.
+   - **RESOLVED (D-19, 2026-12-05):** photos of a favorite are downloaded as soon as it is added, even on mobile data (04-14); earlier favorites are back-filled on Wi-Fi (04-06), and old lossy favorites are enriched by id when online without ever deleting one (04-15).
 3. **Bugs B1-B4.** Recommendation: include all four in this phase; each breaks an offline success path or a safety rule.
+   - **RESOLVED (D-17, 2026-12-05):** all four fixed in this phase: B1 in 04-07, B2 in 04-08, B3 and B4 in 04-03.
 4. **iOS.** Make the code and plist changes, mark iOS as unverified.
+   - **RESOLVED (planning choice, no user decision needed):** iOS code and Info.plist/AppDelegate changes are made in 04-10; iOS cannot be built on this Windows host, so the 04-16 gate records iOS as **unverified**.
 5. **Phase 3 is not closed** (verification gaps, device push test). The Fil changes here touch the same files; check `03-VERIFICATION.md` before planning.
+   - **RESOLVED for planning (Phase 3 itself stays open):** phase 4 plans keep every Phase 3 code path unchanged: `alertesRappelsProvider` / `mesAlertesProvider` names and types (04-07, 04-12), the `_latest` stale-request guard (04-07, 04-12), `_followBrand` -> `subscriptionProvider.notifier.addBrand` on the details page (04-03, 04-14), and existing Phase 3 tests are kept green with `offlineTestOverrides()` (04-07, 04-12, 04-14). The Phase 3 verification gaps and device push test remain Phase 3 work.
 
 ## Sources
 

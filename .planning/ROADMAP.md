@@ -141,11 +141,44 @@ Plans:
 3. L'app se synchronise automatiquement au retour de la connexion (sans action utilisateur)
 4. La BDD locale contient les rappels des 30 derniers jours après la première sync complète
 
-**Plans:**
-1. Intégration `drift` — schéma de BDD, migration, DAO
-2. `RappelService` — couche offline-first (cache BDD prioritaire, API en background)
-3. Sync en arrière-plan (workmanager ou flutter_background_fetch)
-4. Indicateurs visuels offline / sync en cours
+**Plans:** 16 plans (10 waves : 1 = 04-01 ; 2 = 04-02..05 ; 3 = 04-06..08 ; 4 = 04-09, 04-10 ; puis 04-11 à 04-16 une par vague)
+
+Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md — Wave 0 : APK de référence sauvegardé, toolchain Android, paquets offline, assets web drift, build APK prouvé
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-02-PLAN.md — Base `drift` (schéma, code généré commité, export du schéma v1 + test de schéma), `LocalRappelStore`, normalisation GTIN
+- [ ] 04-03-PLAN.md — Bugs B3 (clé favoris unique) et B4 (`Rappel.toJson` garde tous les champs)
+- [ ] 04-04-PLAN.md — `SyncStatus`, format de date D-16, `SyncStatusBar` (priorité synchro > échec > hors ligne), écran premier lancement D-08
+- [ ] 04-05-PLAN.md — Stockage d'images épinglé, `OfflineImage`, parseur d'URL partagé
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 04-06-PLAN.md — `SyncService` : instantané 30 jours, purge, images (rétention, préchargement Wi-Fi)
+- [ ] 04-07-PLAN.md — `RappelService` réseau d'abord + repli BDD (liste, recherche, Fil, accueil), signal « Fil depuis la BDD », bug B1
+- [ ] 04-08-PLAN.md — Scanner : bug B2 (zéros initiaux), recherche locale, « Vérification incomplète hors ligne »
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 04-09-PLAN.md — Connectivité, `SyncController` (lancement, reprise, retour réseau sans limite de 5 min, forçage), bandeau
+- [ ] 04-10-PLAN.md — Tâche de fond workmanager 6 h, manifeste et exclusions de sauvegarde, config iOS
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 04-11-PLAN.md — (vague 5) Shell (init, déclencheurs, écran D-08 seulement sans réseau) et accueil BDD d'abord avec date de synchro
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 04-12-PLAN.md — (vague 6) Liste et Fil : bandeau/date, mention 30 jours et état vide hors ligne, synchro forcée, retrait de `CacheIndicator`
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 04-13-PLAN.md — (vague 7) Recherche hors ligne avec mention « 30 derniers jours », y compris sans résultat
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 04-14-PLAN.md — (vague 8) Favoris, fiche et cartes : photos hors ligne, téléchargement à l'ajout (D-19)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 04-15-PLAN.md — (vague 9) Enrichissement des anciens favoris par id sans perte, déclenché par une synchro réussie de la session
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 04-16-PLAN.md — (vague 10) Porte de phase : suite complète, comptage live, APK, web, contrôle Image.network global, mise à jour sur l'APK de référence, vérification sur appareil
 
 ---
 

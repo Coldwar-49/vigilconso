@@ -35,7 +35,7 @@ created: 2026-12-05
 
 ## Requirements to Test Map
 
-Task IDs are assigned in the PLAN.md files. All test files are new (Wave 0).
+Task IDs are assigned in the PLAN.md files. All test files below are new; existing tests updated with offline overrides (e.g. `rappel_list_freshness_test.dart`, `rappel_provider_test.dart`, `phase3_gaps_test.dart`) are covered by the full suite.
 
 | Requirement | Behaviour | Test Type | File | Status |
 |-------------|-----------|-----------|------|--------|
@@ -49,6 +49,17 @@ Task IDs are assigned in the PLAN.md files. All test files are new (Wave 0).
 | OFFL-02 | Reconnect and resume trigger one sync; throttle; single-flight; force; no image prefetch on mobile data | unit | `test/sync_triggers_test.dart` | ⬜ pending |
 | OFFL-03 | Relative/absolute date formatter boundaries | unit | `test/sync_date_format_test.dart` | ⬜ pending |
 | OFFL-03 | Offline banner, online line, syncing, failure with retry on the 4 screens | widget | `test/sync_status_bar_test.dart` | ⬜ pending |
+| OFFL-04 | drift schema v1, migrations baseline | unit | `test/app_database_test.dart` | ⬜ pending |
+| OFFL-01 | LocalRappelStore queries (category, search, subscribed, latest, suggestions) | unit | `test/local_rappel_store_test.dart` | ⬜ pending |
+| OFFL-01 | GTIN normalisation (leading zeros) | unit | `test/gtin_test.dart` | ⬜ pending |
+| OFFL-02 | Wi-Fi / mobile image prefetch policy (D-11) | unit | `test/network_policy_test.dart` | ⬜ pending |
+| OFFL-02 | Android background job registration and run, no notification | unit | `test/background_sync_test.dart` | ⬜ pending |
+| OFFL-04 | Live row count equals API `total_count` (LIVE_API=1) | integration | `test/sync_live_test.dart` | ⬜ pending |
+| OFFL-01, OFFL-03 | Home reads DB first and shows sync date | widget | `test/home_offline_test.dart` | ⬜ pending |
+| OFFL-01, OFFL-03 | List and Fil banner, 30-day mention, offline empty states, reportRequestSuccess only after a real HTTP 200 | widget + unit | `test/list_fil_status_test.dart` | ⬜ pending |
+| OFFL-01 | Offline search with 30-day mention, neutral empty state (also within the 5-minute cache window) | widget | `test/search_offline_test.dart` | ⬜ pending |
+| OFFL-01 | Favorite photos downloaded on add (D-19), offline details page | widget + unit | `test/favorites_offline_test.dart` | ⬜ pending |
+| OFFL-01 | Lossy favorites enriched by id without loss, triggered by a real session sync | unit + provider | `test/favorites_enrichment_test.dart` | ⬜ pending |
 
 ---
 
