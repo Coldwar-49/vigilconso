@@ -37,6 +37,11 @@ L'app reste utilisable sans connexion : base locale SQLite (`drift`) contenant l
 - **D-15:** Synchro en cours : petit indicateur « Synchronisation… » non bloquant, données locales utilisables. Échec app ouverte : message et « Réessayer », date précédente conservée.
 - **D-16:** Date relative (« il y a 12 min », « il y a 3 h ») puis absolue (« le 2 déc. à 14:30 ») au-delà de 24 h.
 
+### Décisions prises à la planification (2026-12-05, après recherche)
+- **D-17:** Les 4 bugs existants relevés dans `04-RESEARCH.md` sont corrigés dans cette phase : recherche en ligne rejetée par l'API, scanner manquant un code-barres à zéro initial (sécurité), favoris à deux clés, champs perdus par `Rappel.toJson()`.
+- **D-18:** En ligne, liste, recherche et Fil des alertes lisent le réseau d'abord (historique complet), la base locale en repli. L'accueil lit la base d'abord. Cette décision précise le « cache BDD prioritaire » de la roadmap.
+- **D-19:** Les photos d'un favori sont téléchargées dès son ajout, même en données mobiles. Les favoris antérieurs sont rattrapés en Wi-Fi.
+
 ### Claude's Discretion
 Aucune réponse « à vous de voir ». Les points suivants n'ont **pas été discutés** et reviennent à la recherche et au plan :
 - Reprise des données existantes (favoris, abonnements, statut lu) : la recherche de phase 3 envisageait un transfert vers `drift` en phase 4. Aucune donnée utilisateur ne doit être perdue.
