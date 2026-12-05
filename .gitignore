@@ -73,3 +73,6 @@ serviceAccountKey.json
 .aws/credentials
 .aws/config
 # =====================================================
+
+# Heap dumps (JVM OOM)
+*.hprof
