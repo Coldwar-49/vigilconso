@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
-status: Phase 4 planned, ready to execute — Phase 3 re-verification and device test pending
+status: Executing Phase 04
 stopped_at: Phase 4 planned (16 plans, 10 waves)
-last_updated: "2026-12-05T17:51:27.076Z"
+last_updated: "2026-12-05T17:55:58.396Z"
 progress:
   total_phases: 6
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 28
   completed_plans: 12
   percent: 43
@@ -20,7 +20,7 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-06-16)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Phase 3 — Alertes Personnalisées
+**Current focus:** Phase 04 — mode-offline
 
 ## Current Status
 
@@ -80,5 +80,5 @@ See: `.planning/PROJECT.md` (updated 2026-06-16)
 ## Session Continuity
 
 Last session: 2026-12-04T18:56:38.018Z
-Stopped at: Phase 4 planned (16 plans, 10 waves)
-Next: /gsd-execute-phase 4. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.
+Stopped at: 04-01 in progress (branch wip/phase-4-mode-offline). Tasks 0-1 done; Task 2 changes committed as WIP, post-packages APK build NOT verified (killed, low memory). No 04-01-SUMMARY yet.
+Next: free memory, run flutter build apk --debug, then write 04-01-SUMMARY (baseline notes in C:/Users/fabri/vigilconso-baseline/BASELINE.txt) and continue /gsd-execute-phase 4. Merge into main (2 bot commits behind) only after builds pass: a push to main deploys the web app. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.

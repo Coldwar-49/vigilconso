@@ -16,7 +16,6 @@ dependencies:
   http: ^1.1.0
   intl: ^0.20.2
   url_launcher: ^6.1.14
-  cached_network_image: ^3.3.0
   shared_preferences: ^2.2.1
   mobile_scanner: ^6.0.10
   permission_handler: ^12.0.0+1
@@ -24,12 +23,20 @@ dependencies:
   share_plus: ^10.0.0
   flutter_riverpod: ^3.3.2
   synchronized: ^3.4.0
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  path_provider: ^2.1.6
+  connectivity_plus: ^7.3.2
+  workmanager: ^0.10.10
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
   flutter_launcher_icons: ^0.14.3
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
 
 flutter:
   uses-material-design: true
