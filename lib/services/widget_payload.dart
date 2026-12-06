@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/services/rappel_service.dart';
+import 'package:vigiconso/utils/intl_init.dart';
 import 'package:vigiconso/utils/sync_date_format.dart';
 
 const String kWidgetProviderName = 'com.example.vigilconso.RappelWidgetProvider';
@@ -33,12 +34,10 @@ class WidgetPayload {
         'synced_at': syncedAt,
       };
 
-  static String _text(Object? v) {
-    final s = v?.toString().trim() ?? '';
-    return s;
-  }
+  static String _text(Object? v) => v?.toString().trim() ?? '';
 
   static Future<WidgetPayload> build(LocalRappelStore store) async {
+    await ensureFrDateFormatting(); // CR-01 : isolate de fond
     final list = await store.latest(limit: 1);
     if (list.isEmpty) return const WidgetPayload();
     final r = list.first;

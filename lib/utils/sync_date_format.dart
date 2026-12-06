@@ -1,6 +1,8 @@
 // D-16 — formatage de la date de dernière synchronisation.
 import 'package:intl/intl.dart';
 
+import 'intl_init.dart';
+
 class SyncDateFormat {
   SyncDateFormat._();
 
@@ -14,6 +16,7 @@ class SyncDateFormat {
   }
 
   static String absolute(DateTime lastSuccessUtc) {
+    ensureFrDateFormatting(); // CR-01 : isolate de fond
     final local = lastSuccessUtc.toLocal();
     final day = DateFormat('d MMM', 'fr_FR').format(local);
     final time = DateFormat('HH:mm').format(local);
