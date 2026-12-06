@@ -8,21 +8,21 @@
 ### Recherche & Filtres
 
 - [x] **SRCH-01**: L'utilisateur peut rechercher des rappels dans toutes les catégories simultanément depuis un champ de recherche global *(partiellement existant — limité à la catégorie courante)*
-- [ ] **SRCH-02**: L'utilisateur voit des suggestions d'autocomplétion (marques, produits) en tapant dans la barre de recherche
-- [ ] **SRCH-03**: L'utilisateur peut retrouver ses dernières recherches dans l'historique
-- [ ] **SRCH-04**: L'utilisateur peut filtrer les rappels par niveau de risque (grave / modéré / faible)
-- [ ] **SRCH-05**: L'utilisateur peut filtrer les rappels par plage de dates (7j / 30j / 90j / personnalisé)
-- [ ] **SRCH-06**: L'utilisateur peut filtrer les rappels par marque ou mot-clé précis
-- [ ] **SRCH-07**: L'utilisateur peut marquer un rappel comme lu / non-lu
-- [ ] **SRCH-08**: L'utilisateur peut trier les listes par date (récent → ancien ou inverse) et par pertinence
+- [x] **SRCH-02**: L'utilisateur voit des suggestions d'autocomplétion (marques, produits) en tapant dans la barre de recherche
+- [x] **SRCH-03**: L'utilisateur peut retrouver ses dernières recherches dans l'historique
+- [x] **SRCH-04**: L'utilisateur peut filtrer les rappels par niveau de risque (grave / modéré / faible)
+- [x] **SRCH-05**: L'utilisateur peut filtrer les rappels par plage de dates (7j / 30j / 90j / personnalisé)
+- [x] **SRCH-06**: L'utilisateur peut filtrer les rappels par marque ou mot-clé précis
+- [x] **SRCH-07**: L'utilisateur peut marquer un rappel comme lu / non-lu
+- [x] **SRCH-08**: L'utilisateur peut trier les listes par date (récent → ancien ou inverse) et par pertinence
 
 ### Interface & UX
 
 - [x] **UX-01**: L'utilisateur voit des cartes de rappels style Google News (liste verticale, image droite, texte gauche) *(livré dans ce commit)*
-- [ ] **UX-02**: L'utilisateur voit les détails enrichis d'un rappel (dates clés, lots concernés, description du risque, actions à effectuer)
-- [ ] **UX-03**: La navigation entre les écrans est intuitive et cohérente
-- [ ] **UX-04**: L'interface utilise des shimmer loading homogènes sur tous les écrans
-- [ ] **UX-05**: L'utilisateur comprend clairement si les données affichées viennent du cache ou du réseau en temps réel
+- [x] **UX-02**: L'utilisateur voit les détails enrichis d'un rappel (dates clés, lots concernés, description du risque, actions à effectuer)
+- [x] **UX-03**: La navigation entre les écrans est intuitive et cohérente
+- [x] **UX-04**: L'interface utilise des shimmer loading homogènes sur tous les écrans
+- [x] **UX-05**: L'utilisateur comprend clairement si les données affichées viennent du cache ou du réseau en temps réel
 
 ### Alertes Personnalisées
 
@@ -48,15 +48,15 @@
 ### Qualité Technique
 
 - [ ] **TECH-01**: Un modèle `Rappel` typé existe avec factory `fromJson` — toutes les occurrences de `dynamic` dans les services et écrans sont remplacées
-- [ ] **TECH-02**: `RappelService` est refactorisé avec Riverpod (providers) — la logique est séparée des widgets
-- [ ] **TECH-03**: `_proxiedUrl()` est extrait dans `lib/utils/image_utils.dart` (suppression des 4 duplications)
-- [ ] **TECH-04**: `_parseDate()` est extrait dans `lib/utils/date_utils.dart` (suppression des 2 duplications)
-- [ ] **TECH-05**: `RappelListScreen` délègue tous ses appels HTTP à `RappelService` (bypass du cache supprimé)
-- [ ] **TECH-06**: Le barcode scanner est migré vers l'API v2.1 (suppression de l'endpoint v1 déprécié `rappelconso0`)
-- [ ] **TECH-07**: Le formulaire de contact envoie réellement un message via l'API newsletter-api (suppression du `Future.delayed` simulé)
-- [ ] **TECH-08**: L'OneSignal App ID est chargé via `--dart-define` (suppression du hardcoding dans `lib/main.dart`)
-- [ ] **TECH-09**: La race condition sur les favoris est corrigée (debounce ou sérialisation des écritures)
-- [ ] **TECH-10**: Le cycle de vie de la caméra dans `IndexedStack` est corrigé (plus de drain batterie)
+- [x] **TECH-02**: `RappelService` est refactorisé avec Riverpod (providers) — la logique est séparée des widgets
+- [x] **TECH-03**: `_proxiedUrl()` est extrait dans `lib/utils/image_utils.dart` (suppression des 4 duplications)
+- [x] **TECH-04**: `_parseDate()` est extrait dans `lib/utils/date_utils.dart` (suppression des 2 duplications)
+- [x] **TECH-05**: `RappelListScreen` délègue tous ses appels HTTP à `RappelService` (bypass du cache supprimé)
+- [x] **TECH-06**: Le barcode scanner est migré vers l'API v2.1 (suppression de l'endpoint v1 déprécié `rappelconso0`)
+- [x] **TECH-07**: Le formulaire de contact envoie réellement un message via l'API newsletter-api (suppression du `Future.delayed` simulé)
+- [x] **TECH-08**: L'OneSignal App ID est chargé via `--dart-define` (suppression du hardcoding dans `lib/main.dart`)
+- [x] **TECH-09**: La race condition sur les favoris est corrigée (debounce ou sérialisation des écritures)
+- [x] **TECH-10**: Le cycle de vie de la caméra dans `IndexedStack` est corrigé (plus de drain batterie)
 - [x] **TECH-11**: Les tests unitaires couvrent `RappelService`, `FavoritesService`, et le modèle `Rappel`
 - [x] **TECH-12**: Les tests widget couvrent `HomeScreen`, `RappelListScreen`, et `RappelDetailsPage`
 - [x] **TECH-13**: Le `widget_test.dart` factice est remplacé par de vrais tests VigilConso
@@ -90,41 +90,41 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SRCH-01 | Phase 1 | In Progress |
-| SRCH-02 | Phase 1 | Pending |
-| SRCH-03 | Phase 1 | Pending |
-| SRCH-04 | Phase 1 | Pending |
-| SRCH-05 | Phase 1 | Pending |
-| SRCH-06 | Phase 1 | Pending |
-| SRCH-07 | Phase 1 | Pending |
-| SRCH-08 | Phase 1 | Pending |
+| SRCH-01 | Phase 1 | Complete |
+| SRCH-02 | Phase 1 | Complete |
+| SRCH-03 | Phase 1 | Complete |
+| SRCH-04 | Phase 1 | Complete |
+| SRCH-05 | Phase 1 | Complete |
+| SRCH-06 | Phase 1 | Complete |
+| SRCH-07 | Phase 1 | Complete |
+| SRCH-08 | Phase 1 | Complete |
 | UX-01 | Phase 1 | Complete |
-| UX-02 | Phase 2 | Pending |
-| UX-03 | Phase 2 | Pending |
-| UX-04 | Phase 2 | Pending |
-| UX-05 | Phase 3 | Pending |
+| UX-02 | Phase 2 | Complete |
+| UX-03 | Phase 2 | Complete |
+| UX-04 | Phase 2 | Complete |
+| UX-05 | Phase 3 | Complete |
 | ALRT-01 | Phase 3 | Complete |
 | ALRT-02 | Phase 3 | Complete |
-| ALRT-03 | Phase 3 | Pending |
+| ALRT-03 | Phase 3 | Code OK, vérification appareil en attente |
 | ALRT-04 | Phase 3 | Complete |
 | ALRT-05 | Phase 3 | Complete |
 | OFFL-01 | Phase 4 | Complete |
 | OFFL-02 | Phase 4 | Complete |
 | OFFL-03 | Phase 4 | Complete |
 | OFFL-04 | Phase 4 | Complete |
-| WDGT-01 | Phase 5 | Pending |
-| WDGT-02 | Phase 5 | Pending |
-| WDGT-03 | Phase 5 | Pending |
-| TECH-01 | Phase 2 | Pending |
-| TECH-02 | Phase 2 | Pending |
-| TECH-03 | Phase 2 | Pending |
-| TECH-04 | Phase 2 | Pending |
-| TECH-05 | Phase 2 | Pending |
-| TECH-06 | Phase 2 | Pending |
-| TECH-07 | Phase 2 | Pending |
-| TECH-08 | Phase 2 | Pending |
-| TECH-09 | Phase 2 | Pending |
-| TECH-10 | Phase 2 | Pending |
+| WDGT-01 | Phase 5 | Code OK, UAT appareil en attente |
+| WDGT-02 | Phase 5 | Code OK, UAT appareil en attente |
+| WDGT-03 | Phase 5 | Code OK, UAT appareil en attente |
+| TECH-01 | Phase 2 | Partial (dynamic restant : details/home/favoris) |
+| TECH-02 | Phase 2 | Complete |
+| TECH-03 | Phase 2 | Complete |
+| TECH-04 | Phase 2 | Complete |
+| TECH-05 | Phase 2 | Complete |
+| TECH-06 | Phase 2 | Complete |
+| TECH-07 | Phase 2 | Complete |
+| TECH-08 | Phase 2 | Complete |
+| TECH-09 | Phase 2 | Complete |
+| TECH-10 | Phase 2 | Complete |
 | TECH-11 | Phase 6 | Complete |
 | TECH-12 | Phase 6 | Complete |
 | TECH-13 | Phase 6 | Complete |

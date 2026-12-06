@@ -1,85 +1,83 @@
 ---
 phase: 03-alertes-personnalisees
-verified: 2026-11-22T00:00:00Z
-status: gaps_found
-score: 2/4 roadmap success criteria verified
-gaps:
-  - truth: "SC1/SC2: user follows Nestle from a recall detail page, and an existing Nestle recall then appears in Mes alertes"
-    status: failed
-    reason: "RappelDetailsPage is a plain StatefulWidget and calls SubscriptionService.addBrand directly (rappel_details_page.dart:73), bypassing subscriptionProvider. The provider (built once, kept alive via IndexedStack) is never invalidated, so Mes alertes and the Abonnements tab do not show the new brand until app restart."
-    artifacts:
-      - path: "lib/screens/rappel_details_page.dart"
-        issue: "No ref / provider call; follow action does not refresh subscriptionProvider"
-    missing:
-      - "Make RappelDetailsPage a ConsumerStatefulWidget and call ref.read(subscriptionProvider.notifier).addBrand(brand) (or invalidate subscriptionProvider)"
-  - truth: "SC2 / ALRT-05: Mes alertes feed lists all recalls of followed brands/categories"
-    status: failed
-    reason: "CR-03 confirmed. mesAlertesProvider watches rappelServiceProvider; RappelNotifier.refresh(categoryKey: X) (called by rappel_screen.dart:67) replaces its state with category X only (and sets loading). After browsing a category, a followed brand in another category disappears from the feed."
-    artifacts:
-      - path: "lib/providers/mes_alertes_provider.dart"
-        issue: "Derives from category-mutable rappelServiceProvider"
-      - path: "lib/providers/rappel_provider.dart"
-        issue: "refresh() overwrites shared state"
-    missing:
-      - "Dedicated feed provider that always fetches categoryKey 'all'"
-  - truth: "ALRT-03: user receives a push notification when a new recall matches a followed brand/category"
-    status: failed
-    reason: "CR-01 confirmed: SubscriptionService.matchesSubscriptions (subscription_service.dart:122) compares the stored category KEY (e.g. bebe_enfant) against the payload's category label; unlike mesAlertesProvider it does not resolve AppConstants.categories[key]. Category-only subscribers get foreground notifications suppressed. CR-02 confirmed in code: main.dart:35-41 awaits SharedPreferences before preventDefault()/display(), so suppression is unreliable (not device-verified). Additionally, background delivery is not filtered or targeted client-side (only OneSignal tags are set); server-side segment filtering is outside the repo."
-    artifacts:
-      - path: "lib/services/subscription_service.dart"
-        issue: "Category matcher ignores key-to-label mapping"
-      - path: "lib/main.dart"
-        issue: "preventDefault called after await"
-    missing:
-      - "Shared matcher resolving category label; call event.preventDefault() synchronously first, then display() on match inside try/catch"
+verified: 2026-12-06T00:00:00Z
+status: human_needed
+score: 4/4 roadmap success criteria verified (code); push reel non verifiable statiquement
+re_verification:
+  previous_status: gaps_found
+  previous_score: 2/4
+  gaps_closed:
+    - "RappelDetailsPage passe par subscriptionProvider (SC1/SC2, ALRT-01)"
+    - "mesAlertesProvider independant de la categorie parcourue (SC2, ALRT-05, CR-03)"
+    - "Matcher de categorie cle -> libelle API (ALRT-03, CR-01)"
+    - "preventDefault avant tout await (ALRT-03, CR-02)"
+  gaps_remaining: []
+  regressions: []
 human_verification:
-  - test: "On a device with a real OneSignal app id, subscribe to a category only and send a matching and a non-matching push in foreground"
-    expected: "Only the matching one displays"
-    why_human: "Push delivery and listener timing cannot be verified statically"
+  - test: "Sur appareil reel avec un vrai ONESIGNAL_APP_ID : s'abonner a une categorie seule, puis envoyer un push correspondant et un push non correspondant, appli au premier plan"
+    expected: "Seul le push correspondant s'affiche ; le non correspondant est supprime"
+    why_human: "Livraison push et timing du listener OneSignal non verifiables statiquement (le plugin natif peut afficher avant le retour du listener)"
+  - test: "Appareil reel, appli en arriere-plan/fermee : recevoir un push pour une marque/categorie suivie"
+    expected: "Notification recue ; ciblage via tags OneSignal (subscribed_brands / subscribed_categories)"
+    why_human: "Ciblage arriere-plan fait cote serveur OneSignal (hors depot) ; aucun filtrage client possible"
+  - test: "Appareil reel : suivre une marque depuis une fiche rappel, ouvrir Alertes > Fil"
+    expected: "Les rappels existants de la marque apparaissent sans redemarrage"
+    why_human: "Parcours bout en bout contre l'API reelle ; couvert en widget test avec doubles, pas en reseau reel"
 ---
 
-# Phase 3: Alertes personnalisees - Verification Report
+# Phase 3 : Alertes personnalisees - Rapport de verification (re-verification)
 
-**Phase Goal:** L'utilisateur recoit automatiquement des notifications pour les rappels qui le concernent.
-**Status:** gaps_found. Re-verification: No.
+**Objectif :** L'utilisateur recoit automatiquement des notifications pour les rappels qui le concernent.
+**Verifie :** 2026-12-06
+**Statut :** human_needed (tous les gaps du rapport du 2026-11-22 sont refermes dans le code ; reste le push reel)
+**Re-verification :** Oui, apres plans de fermeture 03-03 / 03-04 et correctifs ulterieurs.
 
-## Roadmap Success Criteria
+## Fermeture des gaps precedents
 
-| # | Criterion | Status | Evidence |
-|---|-----------|--------|----------|
-| 1 | Add "Nestle" to followed brands from recall detail page | PARTIAL / FAILED | Button and `_followBrand` exist and persist to SharedPreferences, but the in-memory provider is not refreshed (details page has no ref). |
-| 2 | Existing Nestle recall appears in "Mes alertes" | FAILED | Broken by the stale provider above and by CR-03 (feed depends on last category browsed). |
-| 3 | Subscription screen lists followed brands and categories | VERIFIED (with caveat) | `alertes_screen.dart` watches `subscriptionProvider`; add/remove work from this screen. Brands followed from the details page show only after restart. |
-| 4 | Cache freshness indicator visible on main list | VERIFIED | `CacheIndicator(fromCache: ref.watch(isFromCacheProvider))` at `rappel_screen.dart:433`; flag set in RappelNotifier build and refresh; `cache_indicator_test.dart` passes. |
+| Gap | Statut | Preuve (fichier:ligne) |
+|-----|--------|------------------------|
+| RappelDetailsPage contourne subscriptionProvider | REFERME | `rappel_details_page.dart:14` (`ConsumerStatefulWidget`), `:23` (`ConsumerState`), `:77` `await ref.read(subscriptionProvider.notifier).addBrand(brand)` ; le notifier fait `ref.invalidateSelf()` (`subscription_provider.dart:17-20`). Test : `phase3_gaps_test.dart:139` ("following from the details page updates subscriptionProvider"). |
+| mesAlertesProvider depend de la categorie (CR-03) | REFERME | `mes_alertes_provider.dart:26-38` : `alertesRappelsProvider` observe `subscriptionProvider` et appelle `RappelService.fetchSubscribedRappels` (`rappel_service.dart:213-233`, clauses marque + categorie, sans `rappelServiceProvider`/`RappelNotifier`). `mesAlertesProvider` (`:42-55`) ne depend plus de `rappelServiceProvider`. Test : `phase3_gaps_test.dart:102,125`. |
+| Matcher categorie cle vs libelle (CR-01) | REFERME | `subscription_service.dart:143-160` : categorie via `AppConstants.categoryApiValues[c]` (`constants.dart:25-36`). Matcher partage : filtre foreground (`:125`), `mes_alertes_provider.dart:46`, `local_rappel_store.dart:144`. Test : `phase3_gaps_test.dart:66`. |
+| preventDefault apres await (CR-02) | REFERME | `main.dart:36-41` appelle `filterForegroundNotification` sans await ; `subscription_service.dart:114-135` : `preventDefault()` en `:123`, avant le premier `await` (`getBrands()`), `display()` sur correspondance, `display()` aussi si lecture impossible (try/catch). Test : `phase3_gaps_test.dart:59` ("prevents default before any async gap"). |
 
-## Requirements Coverage (all 6 IDs in PLAN frontmatter and REQUIREMENTS.md)
+## Criteres de succes de la roadmap
 
-| ID | Status | Evidence |
-|----|--------|----------|
-| ALRT-01 follow brands | PARTIAL | Works via Abonnements screen; details-page path does not refresh state |
-| ALRT-02 follow categories | SATISFIED | `addCategory` plus UI in `alertes_screen.dart` |
-| ALRT-03 push on match | BLOCKED | CR-01 and CR-02 (see gaps). REQUIREMENTS.md also still marks it Pending |
-| ALRT-04 manage subscriptions | SATISFIED | add/remove in `alertes_screen.dart` and service (WR-03/WR-04 are quality issues) |
-| ALRT-05 dedicated feed | BLOCKED | CR-03 and stale provider |
-| UX-05 cache indicator | SATISFIED | CacheIndicator wired and data-flowing (REQUIREMENTS.md checkbox still unchecked: bookkeeping) |
+| # | Critere | Statut | Preuve |
+|---|---------|--------|--------|
+| 1 | Ajouter "Nestle" aux marques suivies depuis la fiche rappel | VERIFIE | Bouton `_followBrand` (`rappel_details_page.dart:73,146`) -> `subscriptionProvider.addBrand` (`:77`) |
+| 2 | Un rappel Nestle existant apparait dans "Mes alertes" | VERIFIE (code) | Provider invalide -> `alertesRappelsProvider` refetch (`mes_alertes_provider.dart:26-38`) ; ecran `mes_alertes_screen.dart:122` ; monte dans `alertes_screen.dart:165` |
+| 3 | L'ecran d'abonnements liste marques et categories suivies | VERIFIE | `alertes_screen.dart:63` (`watch(subscriptionProvider)`), add/remove `:51,105,133` |
+| 4 | Indicateur de fraicheur du cache visible | VERIFIE (evolue) | `CacheIndicator`/`isFromCacheProvider` retires en phase 4 (commit 4502d71) ; remplaces par `SyncStatusBar` (`widgets/sync_status_bar.dart`, OFFL-03) pilote par `syncControllerProvider` (`main_screen.dart:36`, `mes_alertes_screen.dart:96-151`, `rappel_details_page.dart:395`). Test : `sync_status_bar_test.dart`. |
 
-No orphaned requirement IDs.
+## Couverture des exigences
 
-## Spot-checks
+| ID | Statut | Preuve |
+|----|--------|--------|
+| ALRT-01 suivre des marques | SATISFAIT | `alertes_screen.dart:51` ; `rappel_details_page.dart:77` ; `subscription_provider.dart:17` |
+| ALRT-02 suivre des categories | SATISFAIT | `subscription_provider.dart:27` ; `alertes_screen.dart:133` |
+| ALRT-03 push sur correspondance | SATISFAIT (code) / HUMAN pour push reel | Filtre foreground `subscription_service.dart:114-135`, matcher `:143-160`, branche `main.dart:33-41`, tags OneSignal `subscription_service.dart:90-110` ; tests `phase3_gaps_test.dart`, `notification_filter_test.dart`. Livraison reelle -> human_verification |
+| ALRT-04 gerer les abonnements | SATISFAIT | `subscription_provider.dart:17-35`, `alertes_screen.dart:105,133` |
+| ALRT-05 fil dedie | SATISFAIT | `mes_alertes_provider.dart:26-55`, `mes_alertes_screen.dart:122` |
+| UX-05 origine cache/reseau claire | SATISFAIT (via OFFL-03) | `SyncStatusBar` (voir SC4). Hors-ligne du Fil : `filFromLocalProvider` (`mes_alertes_provider.dart:14-23`) -> `OfflineLimitNotice` (`mes_alertes_screen.dart:151`) |
 
-- `flutter analyze`: 8 info-level issues (deprecated withOpacity, one test lint). No errors or warnings.
-- `flutter test`: 108 passed, 3 skipped, 1 failed. The only failure is `test/widget_test.dart` "Counter increments smoke test" (known, TECH-13, phase 6, out of scope).
-- Tests pass because they exercise the pure matcher and the derived provider in isolation. They do not cover category-key matching in the service, the details-page-to-provider path, or category refresh followed by feed read.
+Pas d'exigence orpheline. Bookkeeping : `REQUIREMENTS.md` laisse UX-05 (ligne 25, tableau ligne 105) et ALRT-03 (ligne 31, tableau ligne 108) en "Pending" ; a cocher apres la verification humaine (ALRT-03) et immediatement pour UX-05.
 
-## Anti-patterns / review findings
+## Verifications automatiques
 
-- CR-01, CR-02, CR-03: confirmed in code and judged goal-blocking (above).
-- WR-01 to WR-05: warnings (inconsistent no-data rule, substring over-matching, invalidateSelf flicker, unawaited add/remove with swallowed errors, raw error text). Not blocking individually.
+- `flutter test` (execution complete du 2026-12-06) : "All tests passed!" (403 passes, 4 ignores). L'ancien echec `widget_test.dart` n'existe plus (supprime, TECH-13).
+- `flutter analyze` : lance, mais la sortie finale n'a pas ete capturee ici (non verifie dans cette passe ; commit 2d109e0 annonce 0 issue).
 
-## Gaps Summary
+## Points d'attention (non bloquants)
 
-Artifacts exist and are mostly substantive and wired, and UX-05 plus the subscription screen work. But the core user journey (follow Nestle on a recall page, then see it in Mes alertes) fails because of the unrefreshed provider and CR-03. The push-notification requirement (ALRT-03) is undermined by CR-01 (category subscriptions never match foreground) and CR-02 (unreliable suppression). Fix these three review criticals plus the details-page provider wiring, then re-verify.
+- `subscription_service.dart:116-120` : une notification sans `additionalData` appelle `display()` sans `preventDefault()` ; selon le SDK, risque de double affichage. A confirmer sur appareil.
+- Matching par sous-chaine (`contains`) sur la marque : sur-correspondance possible (WR-02 du review) ; qualite, pas blocage.
+- Le filtrage client ne concerne que le premier plan ; l'arriere-plan depend des tags et du segment serveur OneSignal (hors depot).
+
+## Resume
+
+Les quatre gaps listes sont refermes dans le code actuel, avec tests de non-regression (`phase3_gaps_test.dart`, `mes_alertes_provider_test.dart`). Aucun echec restant. Le statut est `human_needed` uniquement parce que la livraison et la suppression de push reels exigent un appareil.
 
 ---
-_Verified: 2026-11-22_
-_Verifier: Claude (gsd-verifier)_
+_Verifie : 2026-12-06_
+_Verificateur : Claude (gsd-verifier)_
