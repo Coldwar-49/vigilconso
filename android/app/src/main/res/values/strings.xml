@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">VigilConso — Dernier rappel</string>
+    <string name="widget_description">Le dernier rappel produit.</string>
+    <string name="widget_empty">Ouvrez VigilConso pour charger les rappels</string>
+    <string name="widget_cd_open_app">Ouvrir VigilConso</string>
+    <string name="widget_cd_open_recall">Dernier rappel : %1$s, %2$s. Ouvrir la fiche</string>
+    <string name="widget_sample_title">Produit d\'exemple rappelé</string>
+    <string name="widget_sample_category">Alimentation</string>
+    <string name="widget_sample_date">3 déc. 2026</string>
+    <string name="widget_sample_synced">données du 4 déc. à 14:30</string>
+</resources>
