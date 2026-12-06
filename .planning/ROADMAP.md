@@ -148,8 +148,8 @@ Plans:
 - [x] 04-01-PLAN.md — Wave 0 : APK de référence sauvegardé, toolchain Android, paquets offline, assets web drift, build APK prouvé
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 04-02-PLAN.md — Base `drift` (schéma, code généré commité, export du schéma v1 + test de schéma), `LocalRappelStore`, normalisation GTIN
-- [ ] 04-03-PLAN.md — Bugs B3 (clé favoris unique) et B4 (`Rappel.toJson` garde tous les champs)
+- [x] 04-02-PLAN.md — Base `drift` (schéma, code généré commité, export du schéma v1 + test de schéma), `LocalRappelStore`, normalisation GTIN
+- [x] 04-03-PLAN.md — Bugs B3 (clé favoris unique) et B4 (`Rappel.toJson` garde tous les champs)
 - [ ] 04-04-PLAN.md — `SyncStatus`, format de date D-16, `SyncStatusBar` (priorité synchro > échec > hors ligne), écran premier lancement D-08
 - [ ] 04-05-PLAN.md — Stockage d'images épinglé, `OfflineImage`, parseur d'URL partagé
 
