@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/providers/mes_alertes_provider.dart';
@@ -54,12 +55,12 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
     final cs = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
                 color: cs.primaryContainer,
                 shape: BoxShape.circle,
@@ -70,13 +71,13 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
                 color: cs.onPrimaryContainer,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'Aucun rappel pour vos abonnements',
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               "Ajoutez des marques ou catégories depuis l'onglet Abonnements.",
               style: Theme.of(context)
@@ -122,7 +123,7 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
     final alertesAsync = ref.watch(mesAlertesProvider);
     final content = alertesAsync.when(
       loading: () => ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         itemCount: 5,
         itemBuilder: (_, __) => const RappelCardShimmer(),
       ),
@@ -140,7 +141,7 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
             )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               itemCount: rappels.length,
               itemBuilder: (_, i) => _buildCard(rappels[i]),
             ),

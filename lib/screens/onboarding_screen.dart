@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/screens/main_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -15,19 +16,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _pages = [
     _OnboardingPage(
       icon: Icons.shield_outlined,
-      color: Color(0xFFCC1421),
+      accentIndex: 0,
       title: 'Bienvenue sur VigilConso',
       description: 'Restez informé en temps réel des rappels de produits publiés par les autorités françaises. Votre sécurité est notre priorité.',
     ),
     _OnboardingPage(
       icon: Icons.qr_code_scanner,
-      color: Color(0xFF1565C0),
+      accentIndex: 1,
       title: 'Scannez vos produits',
       description: 'Utilisez le scanner de code-barres pour vérifier instantanément si un produit que vous possédez fait l\'objet d\'un rappel.',
     ),
     _OnboardingPage(
       icon: Icons.notifications_active_outlined,
-      color: Color(0xFF2E7D32),
+      accentIndex: 2,
       title: 'Alertes instantanées',
       description: 'Activez les notifications pour être alerté dès qu\'un nouveau rappel est publié — sans avoir à ouvrir l\'application.',
     ),
@@ -79,63 +80,58 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(_pages.length, (i) => AnimatedContainer(
               duration: const Duration(milliseconds: 250),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               width: _currentPage == i ? 24 : 8,
               height: 8,
               decoration: BoxDecoration(
                 color: _currentPage == i ? cs.primary : cs.outlineVariant,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
             )),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.xxl),
           // Bouton suivant / commencer
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: isLast
-                    ? _finish
-                    : () => _ctrl.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeInOut),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: cs.primary,
-                  foregroundColor: cs.onPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                child: Text(isLast ? 'Commencer' : 'Suivant', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+            child: AppButton(
+              label: isLast ? 'Commencer' : 'Suivant',
+              expand: true,
+              onPressed: isLast
+                  ? _finish
+                  : () => _ctrl.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeInOut),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
         ]),
       ),
     );
   }
 
   Widget _buildPage(_OnboardingPage page) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final color = AppColors.accent(page.accentIndex, Theme.of(context).brightness);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Container(
           width: 120, height: 120,
           decoration: BoxDecoration(
-            color: page.color.withValues(alpha: 0.12),
+            color: color.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
-          child: Icon(page.icon, size: 60, color: page.color),
+          child: Icon(page.icon, size: 60, color: color),
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: AppSpacing.xxxl),
         Text(
           page.title,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, height: 1.2),
+          style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold, height: 1.2),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.xl),
         Text(
           page.description,
-          style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.6),
+          style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant, height: 1.6),
           textAlign: TextAlign.center,
         ),
       ]),
@@ -145,8 +141,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 class _OnboardingPage {
   final IconData icon;
-  final Color color;
+  final int accentIndex;
   final String title;
   final String description;
-  const _OnboardingPage({required this.icon, required this.color, required this.title, required this.description});
+  const _OnboardingPage({required this.icon, required this.accentIndex, required this.title, required this.description});
 }

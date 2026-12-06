@@ -15,7 +15,7 @@ final Map<String, RegExp> styleRules = {
   'fontSize littéral': RegExp(r'fontSize:\s*\d'),
   'couleur hexadécimale en dur': RegExp(r'Color\(\s*0x[0-9A-Fa-f]+\s*\)'),
   'couleur Material en dur':
-      RegExp(r'Colors\.(?!transparent\b|white|black)[a-z]\w*'),
+      RegExp(r'(?<![A-Za-z_])Colors\.(?!transparent\b|white|black)[a-z]\w*'),
   // Ouverture seulement : les arguments sont extraits par _balancedArgs (parenthèses équilibrées,
   // robuste aux appels imbriqués comme MediaQuery.of(context).padding.bottom + 8).
   'espacement littéral (EdgeInsets)':

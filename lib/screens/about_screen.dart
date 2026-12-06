@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -6,6 +7,8 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('À propos'),
@@ -17,7 +20,7 @@ class AboutScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -26,83 +29,56 @@ class AboutScreen extends StatelessWidget {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(16),
+                      color: cs.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Center(
                       child: Icon(
                         Icons.visibility,
                         size: 60,
-                        color: Theme.of(context).primaryColor,
+                        color: cs.primary,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  const Text(
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
                     'VigilConso',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Version 1.0.0',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                    style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
                   ),
-                  const SizedBox(height: 24),
-                  Container(
-                    width: double.infinity,
+                  const SizedBox(height: AppSpacing.xl),
+                  const Align(
                     alignment: Alignment.centerLeft,
-                    child: const Text(
-                      'À propos de l\'application',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: SectionHeader(title: 'À propos de l\'application'),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
                     'VigilConso est une application qui vous permet de surveiller et d\'analyser votre consommation quotidienne. Restez informé et prenez le contrôle de vos habitudes de consommation.',
-                    style: TextStyle(fontSize: 16),
+                    style: tt.bodyLarge,
                   ),
-                  const SizedBox(height: 24),
-                  Container(
-                    width: double.infinity,
+                  const SizedBox(height: AppSpacing.xl),
+                  const Align(
                     alignment: Alignment.centerLeft,
-                    child: const Text(
-                      'Contact',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: SectionHeader(title: 'Contact'),
                   ),
-                  const SizedBox(height: 8),
-                  const SelectableText(
+                  const SizedBox(height: AppSpacing.sm),
+                  SelectableText(
                     'Email: vigilconso@gmail.com\nSite web: www.vigiconso.fr',
-                    style: TextStyle(fontSize: 16),
+                    style: tt.bodyLarge,
                   ),
-                  const SizedBox(height: 24),
-                  Container(
-                    width: double.infinity,
+                  const SizedBox(height: AppSpacing.xl),
+                  const Align(
                     alignment: Alignment.centerLeft,
-                    child: const Text(
-                      'Mentions légales',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: SectionHeader(title: 'Mentions légales'),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
                     'Tous droits réservés © 2025 VigilConso\nDéveloppé par VigilConso Team',
-                    style: TextStyle(fontSize: 16),
+                    style: tt.bodyLarge,
                   ),
                 ],
               ),

@@ -1,6 +1,7 @@
 // D-05 / D-07 — mentions hors ligne partagées (liste, Fil, recherche).
 // Sécurité : ne jamais affirmer qu'aucun rappel n'existe quand on est hors ligne.
 import 'package:flutter/material.dart';
+import 'package:vigiconso/design/design.dart';
 
 const String kOfflineLimitText =
     'Hors ligne : résultats limités aux 30 derniers jours';
@@ -13,11 +14,12 @@ class OfflineLimitNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
       child: Row(
         children: [
           Icon(Icons.cloud_off, size: 14, color: cs.onSurfaceVariant),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.sm),
           Flexible(
             child: Text(
               kOfflineLimitText,
@@ -50,25 +52,25 @@ class OfflineEmptyState extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
                 color: cs.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.cloud_off, size: 48, color: cs.onSurfaceVariant),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'Aucun résultat dans les données hors ligne',
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               body,
               style: Theme.of(context)

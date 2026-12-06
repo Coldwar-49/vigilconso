@@ -2,6 +2,7 @@
 // Widget pur (valeurs simples) ; précédence : syncing > failed > offline > idle.
 import 'package:flutter/material.dart';
 
+import '../design/design.dart';
 import '../models/sync_status.dart';
 import '../utils/sync_date_format.dart';
 
@@ -71,7 +72,8 @@ class SyncStatusBar extends StatelessWidget {
     if (last == null) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
       child: Text(
         'Mis à jour ${SyncDateFormat.format(last, now: now)}',
         style: style,
@@ -89,18 +91,19 @@ class SyncStatusBar extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: cs.surfaceContainerHighest,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
       child: Row(
         children: [
           leading,
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(text, style: style)),
           if (retry)
             TextButton(
               onPressed: onRetry,
               style: TextButton.styleFrom(
                 minimumSize: const Size(0, 24),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: const Text('Réessayer'),
