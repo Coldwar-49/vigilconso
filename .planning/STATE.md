@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
 status: Executing Phase 04
-stopped_at: Completed 04-12-PLAN.md
-last_updated: "2026-12-06T11:44:03.214Z"
+stopped_at: Completed 04-13-PLAN.md
+last_updated: "2026-12-06T11:48:43.284Z"
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 28
-  completed_plans: 24
-  percent: 86
+  completed_plans: 25
+  percent: 89
 ---
 
 # Project State: VigilConso v2.0
@@ -24,7 +24,7 @@ See: `.planning/PROJECT.md` (updated 2026-06-16)
 
 ## Current Status
 
-**Active Phase:** Phase 4 — Mode Offline (12 of 16 plans done: 04-01..04-12)
+**Active Phase:** Phase 4 — Mode Offline (13 of 16 plans done: 04-01..04-13)
 **Phase Goal:** L'utilisateur reçoit automatiquement des notifications pour les rappels qui le concernent.
 
 **What's done:**

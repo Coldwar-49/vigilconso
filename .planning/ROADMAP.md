@@ -169,7 +169,7 @@ Plans:
 - [x] 04-12-PLAN.md — (vague 6) Liste et Fil : bandeau/date, mention 30 jours et état vide hors ligne, synchro forcée, retrait de `CacheIndicator`
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 04-13-PLAN.md — (vague 7) Recherche hors ligne avec mention « 30 derniers jours », y compris sans résultat
+- [x] 04-13-PLAN.md — (vague 7) Recherche hors ligne avec mention « 30 derniers jours », y compris sans résultat
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 04-14-PLAN.md — (vague 8) Favoris, fiche et cartes : photos hors ligne, téléchargement à l'ajout (D-19)
