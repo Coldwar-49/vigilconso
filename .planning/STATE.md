@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: milestone
-status: Awaiting next milestone
-stopped_at: Milestone v2.0 archived and tagged
-last_updated: "2026-12-06T15:56:37.926Z"
-last_activity: 2026-12-06 — Milestone v2.0 completed and archived
+milestone: v2.1
+milestone_name: Design
+status: planning
+last_updated: "2026-12-06T16:05:42.756Z"
+last_activity: 2026-12-06
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 37
-  completed_plans: 37
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: VigilConso v2.0
@@ -104,10 +103,10 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Current Position
 
-Phase: Milestone v2.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-06 — Milestone v2.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-06 — Milestone v2.1 started
 
 ## Operator Next Steps
 

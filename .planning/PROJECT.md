@@ -10,6 +10,18 @@ VigilConso est une application Flutter mobile (Android/iOS) et web qui permet au
 
 Permettre à n'importe quel consommateur français d'être alerté rapidement et sans friction quand un produit qu'il utilise fait l'objet d'un rappel.
 
+## Current Milestone: v2.1 Design — une app claire et rassurante
+
+**Goal:** Refondre le design de toute l'app autour d'un thème commun clair et rassurant (blanc, bleu profond, accents verts, cartes douces).
+
+**Target features:**
+- Système de design partagé (couleurs, typographie, espacements, composants) en clair et en sombre
+- Nouvel écran d'accueil : recherche visible, dernières alertes, scan de produit, résumé de « Mes alertes suivies »
+- Refonte cohérente des listes, détails, alertes, scanner et À propos
+- États loading / erreur / vide homogènes, libellés accentués, version affichée cohérente
+
+**Contrainte :** les 403 tests et `flutter analyze` à 0 issue restent verts.
+
 ## Requirements
 
 ### Validated
@@ -33,7 +45,10 @@ Permettre à n'importe quel consommateur français d'être alerté rapidement et
 - [ ] Widget Android : ajout depuis le sélecteur et clic vers la fiche (WDGT-01 à 03, UAT phase 5)
 - [ ] Contrôles de la phase 4 : migration, mode avion, job de fond, premier lancement hors ligne, web hors ligne
 
-**Qualité technique (v2.1)**
+**Design (v2.1)**
+- [ ] Design modernisé et cohérent sur toute l'app (thème clair rassurant, mode sombre, accessibilité)
+
+**Qualité technique**
 - [ ] Typage complet des écrans avec `Rappel` : retirer `dynamic` / `Map` de la page de détail, de l'accueil et des favoris (TECH-01, écart accepté en v2.0)
 - [ ] Traiter les warnings de la revue de code de la phase 6 (`parseDate` qui accepte `31/13/2026`, `getFavorites` sur JSON corrompu, chargements concurrents de l'accueil)
 - [ ] Ajouter une CI `flutter analyze` / `flutter test`
@@ -94,4 +109,4 @@ Ce document évolue à chaque transition de phase et à chaque milestone.
 4. Mettre à jour Context avec l'état actuel
 
 ---
-*Last updated: 2026-12-06 after v2.0 milestone*
+*Last updated: 2026-12-06 — milestone v2.1 started*
