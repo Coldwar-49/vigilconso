@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vigiconso/models/sync_status.dart';
+import 'package:vigiconso/providers/sync_provider.dart';
+import 'package:vigiconso/widgets/first_launch_offline_view.dart';
 import 'package:vigiconso/screens/home_screen.dart' as custom;
 import 'package:vigiconso/screens/categories_screen.dart';
 import 'package:vigiconso/screens/favorites_screen.dart';
@@ -6,30 +10,42 @@ import 'package:vigiconso/screens/alertes_screen.dart';
 import 'package:vigiconso/screens/barcode_scanner.dart';
 import 'package:vigiconso/services/alerts_notifier.dart';
 
-class MainScreen extends StatefulWidget {
+class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  ConsumerState<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends ConsumerState<MainScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    custom.HomeScreen(),
-    CategoriesScreen(),
-    FavoritesScreen(),
-    AlertesScreen(),
-    BarcodeScannerPage(),
-  ];
+  Widget _gate(String title, SyncStatus status) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: FirstLaunchOfflineView(
+          onRetry: () =>
+              ref.read(syncControllerProvider.notifier).sync(force: true),
+          retrying: status.phase == SyncPhase.syncing,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
+    // D-08 : gate uniquement sans connectivité, base vide et jamais synchronisé.
+    // Favoris et Alertes (données utilisateur locales) ne sont jamais bloqués.
+    final status = ref.watch(syncControllerProvider);
+    final gated = status.needsFirstSync;
+    final screens = <Widget>[
+      gated ? _gate('Accueil', status) : const custom.HomeScreen(),
+      gated ? _gate('Rappels', status) : const CategoriesScreen(),
+      const FavoritesScreen(),
+      const AlertesScreen(),
+      gated ? _gate('Scanner', status) : const BarcodeScannerPage(),
+    ];
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
-        children: _screens,
+        children: screens,
       ),
       bottomNavigationBar: ValueListenableBuilder<int>(
         valueListenable: newAlertsNotifier,
