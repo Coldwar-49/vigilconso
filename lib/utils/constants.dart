@@ -1,6 +1,9 @@
 class AppConstants {
   static const String apiBaseUrl =
       'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces';
+  static const String gtinApiBaseUrl =
+      'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-trie';
+  static const int offlineWindowDays = 30;
   static const int pageSize = 10;
 
   static const Map<String, String> categories = {
