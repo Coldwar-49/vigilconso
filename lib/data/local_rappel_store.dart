@@ -164,6 +164,13 @@ class LocalRappelStore {
         .toList());
   }
 
+  Future<Map<String, dynamic>?> findById(int id) async {
+    final row = await (db.select(db.recalls)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return null;
+    return Map<String, dynamic>.from(jsonDecode(row.raw) as Map);
+  }
+
   Future<List<String>> brandSuggestions(String prefix, {int limit = 8}) async {
     final p = prefix.trim().toLowerCase();
     if (p.isEmpty) return [];

@@ -137,4 +137,11 @@ void main() {
     expect(s, everyElement(predicate<String>((b) => b.toLowerCase().startsWith('nest'))));
     expect(await store.brandSuggestions('nes', limit: 1), hasLength(1));
   });
+
+  test('findById', () async {
+    await seed([rec(1), rec(2, libelle: 'Deux')]);
+    final r = await store.findById(2);
+    expect(r?['libelle'], 'Deux');
+    expect(await store.findById(99), isNull);
+  });
 }
