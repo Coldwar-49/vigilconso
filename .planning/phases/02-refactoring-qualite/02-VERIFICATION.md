@@ -1,31 +1,28 @@
 ---
 phase: 02-refactoring-qualite
 verified: 2026-12-06T00:00:00Z
-status: gaps_found
+status: human_needed
 score: 3/4 critères ROADMAP vérifiés (SC2 partiel) ; 13/13 exigences implémentées, 2 partiellement (TECH-01, TECH-05)
 re_verification: false
-gaps:
+overrides:
   - truth: "Plus aucune utilisation de `dynamic` pour les données de rappel — tout est typé `Rappel` (SC2 / TECH-01)"
-    status: partial
-    reason: "Le modèle Rappel existe avec fromJson, mais plusieurs écrans manipulent encore des Map/dynamic"
+    status: accepted_deviation
+    accepted_by: "utilisateur (Fabrice Devismes)"
+    accepted_on: 2026-12-06
+    reason: "Le stockage legacy des favoris et du cache reste en Map<String, dynamic>. Le typage complet des écrans (details, home, favoris) est reporté à la v2.1, avec ses propres tests."
+    deferred_to: "v2.1"
     artifacts:
-      - path: "lib/screens/rappel_details_page.dart"
-        issue: "`final dynamic rappel;` + accès par clés (widget.rappel['...'])"
-      - path: "lib/screens/home_screen.dart"
-        issue: "List<dynamic> _latestRappels, _buildLatestRappelCard(dynamic rappel)"
-      - path: "lib/screens/favorites_screen.dart"
-        issue: "Map<String, dynamic> pour les favoris (FavoritesService stocke des maps)"
-      - path: "lib/providers/favorites_provider.dart"
-        issue: "toggle(Map<String, dynamic>)"
-    missing:
-      - "Typer RappelDetailsPage, HomeScreen et favoris avec Rappel (ou accepter explicitement l'écart via override)"
+      - lib/screens/rappel_details_page.dart
+      - lib/screens/home_screen.dart
+      - lib/screens/favorites_screen.dart
+      - lib/providers/favorites_provider.dart
 ---
 
 # Phase 2 : Refactoring & Qualité Technique, rapport de vérification
 
 **Objectif :** Codebase propre : modèle typé, architecture Riverpod, zéro duplication, bugs critiques corrigés.
 **Vérifié :** 2026-12-06 (rétroactif, état actuel du code)
-**Statut :** gaps_found
+**Statut :** human_needed (écart TECH-01 accepté par override, reporté en v2.1 ; vérifications sur appareil en attente)
 **Re-vérification :** Non (vérification initiale rétroactive)
 
 ## Critères de succès ROADMAP

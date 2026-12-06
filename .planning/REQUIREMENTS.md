@@ -115,7 +115,7 @@
 | WDGT-01 | Phase 5 | Code OK, UAT appareil en attente |
 | WDGT-02 | Phase 5 | Code OK, UAT appareil en attente |
 | WDGT-03 | Phase 5 | Code OK, UAT appareil en attente |
-| TECH-01 | Phase 2 | Partial (dynamic restant : details/home/favoris) |
+| TECH-01 | Phase 2 | Accepté avec écart (typage des écrans reporté en v2.1) |
 | TECH-02 | Phase 2 | Complete |
 | TECH-03 | Phase 2 | Complete |
 | TECH-04 | Phase 2 | Complete |
