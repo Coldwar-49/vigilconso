@@ -6,10 +6,12 @@ import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/services/read_status_service.dart';
 import 'package:vigiconso/utils/constants.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
-import 'package:vigiconso/widgets/cache_indicator.dart';
+import 'package:vigiconso/providers/sync_provider.dart';
+import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/sync_status_banner.dart';
 
 class RappelListScreen extends ConsumerStatefulWidget {
   final String categoryKey;
@@ -174,6 +176,15 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final rappelsAsync = ref.watch(rappelServiceProvider);
+    final fromDrift = ref.watch(listFromDriftProvider);
+    final isOffline = ref.watch(syncControllerProvider.select((s) => s.offline));
+    // Reconnexion : recharge la catégorie courante si la liste vient du local.
+    ref.listen(syncControllerProvider.select((s) => s.lastSuccessAt),
+        (prev, next) {
+      if (next != null && next != prev && ref.read(listFromLocalProvider)) {
+        _loadRappels();
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -209,12 +220,18 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
             ),
           ),
 
-          CacheIndicator(fromCache: ref.watch(isFromCacheProvider)),
+          const SyncStatusBanner(),
+          if (fromDrift) const OfflineLimitNotice(),
 
           Expanded(
             // Au-dessus de when() : reste en place pendant le rechargement.
             child: PullToRefresh(
-              onRefresh: () => _loadRappels(forceRefresh: true),
+              onRefresh: () async {
+                await Future.wait([
+                  ref.read(syncControllerProvider.notifier).sync(force: true),
+                  _loadRappels(forceRefresh: true),
+                ]);
+              },
               child: rappelsAsync.when(
               loading: () => ListView.builder(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -243,7 +260,13 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                   return _isNewestFirst ? dateB.compareTo(dateA) : dateA.compareTo(dateB);
                 });
                 _filteredRappels = filtered;
-                if (filtered.isEmpty) return _buildEmptyState();
+                if (filtered.isEmpty) {
+                  if (fromDrift) return const OfflineEmptyState();
+                  if (ref.watch(listFromLocalProvider) || isOffline) {
+                    return const OfflineEmptyState(limitedTo30Days: false);
+                  }
+                  return _buildEmptyState();
+                }
                 return Column(
                   children: [
                     // Compteur + tri
