@@ -525,8 +525,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
     DateTime? parsedDate;
     bool isNew = false;
-    // isRead — Plan 4: connecter à ReadStatusService.isRead(rappelId)
-    // Plan 1-2: hardcodé false → semantics label inclut toujours ', non lu'
     String timeLabel = '';
     if (rappel['date_publication'] != null) {
       try {
