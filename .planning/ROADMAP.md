@@ -204,6 +204,8 @@ Plans:
 2. Layout XML du widget (titre, catégorie, date, icône)
 3. Service de mise à jour du widget (déclenché par la sync offline)
 4. Deep link widget → `RappelDetailsPage`
+5. 05-05-PLAN.md — (gap CR-01) locale fr_FR dans l'isolate Workmanager, échec du refresh observable, déviation de fréquence SC4 consignée
+6. 05-06-PLAN.md — (gap WR-01/02/03) refresh sur synchro ignorée, lien widget mémorisé pendant l'onboarding, erreurs journalisées
 
 ---
 
