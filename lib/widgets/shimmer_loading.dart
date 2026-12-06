@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../design/design.dart';
+
 /// Widget shimmer animé (sans package externe).
-/// Affiche un effet de chargement avec gradient blanc→gris→blanc animé.
+/// Affiche un effet de chargement animé aux couleurs du thème.
 class ShimmerLoading extends StatefulWidget {
   final Widget child;
 
@@ -36,9 +38,9 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark ? Colors.grey.shade800 : Colors.grey.shade200;
-    final highlightColor = isDark ? Colors.grey.shade700 : Colors.grey.shade100;
+    final cs = Theme.of(context).colorScheme;
+    final baseColor = cs.surfaceContainerHighest;
+    final highlightColor = cs.surfaceContainer;
 
     return AnimatedBuilder(
       animation: _animation,
@@ -73,17 +75,16 @@ class ShimmerBox extends StatelessWidget {
     super.key,
     required this.width,
     required this.height,
-    this.borderRadius = 8,
+    this.borderRadius = AppRadius.sm,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade800 : Colors.grey.shade200,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
     );
@@ -96,35 +97,31 @@ class RappelCardShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? Colors.grey.shade900 : Colors.white;
-
     return ShimmerLoading(
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        color: cardColor,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Placeholder image
-              const ShimmerBox(width: 90, height: 90, borderRadius: 12),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const ShimmerBox(width: double.infinity, height: 14),
-                    const SizedBox(height: 8),
-                    ShimmerBox(width: MediaQuery.of(context).size.width * 0.4, height: 12),
-                    const SizedBox(height: 8),
-                    const ShimmerBox(width: 80, height: 12),
-                  ],
-                ),
+      child: AppCard(
+        color: Theme.of(context).colorScheme.surface,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Placeholder image
+            const ShimmerBox(width: 90, height: 90, borderRadius: AppRadius.md),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ShimmerBox(width: double.infinity, height: 14),
+                  const SizedBox(height: AppSpacing.sm),
+                  ShimmerBox(
+                      width: MediaQuery.of(context).size.width * 0.4,
+                      height: 12),
+                  const SizedBox(height: AppSpacing.sm),
+                  const ShimmerBox(width: 80, height: 12),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -137,33 +134,29 @@ class HomeAlertShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? Colors.grey.shade900 : Colors.white;
-
     return ShimmerLoading(
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        color: cardColor,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              const ShimmerBox(width: 64, height: 64, borderRadius: 10),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const ShimmerBox(width: double.infinity, height: 13),
-                    const SizedBox(height: 6),
-                    ShimmerBox(width: MediaQuery.of(context).size.width * 0.3, height: 11),
-                    const SizedBox(height: 6),
-                    const ShimmerBox(width: 70, height: 11),
-                  ],
-                ),
+      child: AppCard(
+        color: Theme.of(context).colorScheme.surface,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            const ShimmerBox(width: 64, height: 64, borderRadius: AppRadius.md),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ShimmerBox(width: double.infinity, height: 13),
+                  const SizedBox(height: AppSpacing.sm),
+                  ShimmerBox(
+                      width: MediaQuery.of(context).size.width * 0.3,
+                      height: 11),
+                  const SizedBox(height: AppSpacing.sm),
+                  const ShimmerBox(width: 70, height: 11),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
