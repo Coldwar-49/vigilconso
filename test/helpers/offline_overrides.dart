@@ -52,6 +52,7 @@ List<Override> offlineTestOverrides({
   FakeConnectivity? connectivity,
   SyncStatus initial = const SyncStatus(),
   FakeSyncController? controller,
+  ImageStore? imageStore,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final c = controller ?? FakeSyncController(initial);
@@ -60,7 +61,7 @@ List<Override> offlineTestOverrides({
         .overrideWithValue(store ?? LocalRappelStore(newTestDatabase())),
     connectivitySourceProvider
         .overrideWithValue(connectivity ?? FakeConnectivity()),
-    imageStoreProvider.overrideWithValue(_NoopImageStore()),
+    imageStoreProvider.overrideWithValue(imageStore ?? _NoopImageStore()),
     syncControllerProvider.overrideWith(() => c),
   ];
 }

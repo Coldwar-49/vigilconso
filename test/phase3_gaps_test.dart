@@ -13,6 +13,7 @@ import 'package:vigiconso/providers/mes_alertes_provider.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/services/subscription_service.dart';
+import 'helpers/offline_overrides.dart';
 import 'helpers/test_database.dart';
 
 /// Category key -> real `categorie_produit` value (API group_by, 2026-12-04).
@@ -140,10 +141,7 @@ void main() {
     // OneSignal tag sync never completes on an unmocked channel here.
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('OneSignal#user'), (_) async => null);
-    final container = ProviderContainer(
-          overrides: [
-            localRappelStoreProvider.overrideWithValue(LocalRappelStore(newTestDatabase())),
-          ]);
+    final container = ProviderContainer(overrides: offlineTestOverrides());
     addTearDown(container.dispose);
     container.listen(subscriptionProvider, (_, __) {});
     await container.read(subscriptionProvider.future);

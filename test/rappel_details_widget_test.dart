@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
+
+import 'helpers/offline_overrides.dart';
 
 void main() {
   group('RappelDetailsPage enriched sections', () {
@@ -14,8 +17,9 @@ void main() {
       };
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: RappelDetailsPage(rappel: rappel),
+        ProviderScope(
+          overrides: offlineTestOverrides(),
+          child: MaterialApp(home: RappelDetailsPage(rappel: rappel)),
         ),
       );
       await tester.pump();
@@ -33,7 +37,10 @@ void main() {
       };
 
       await tester.pumpWidget(
-        MaterialApp(home: RappelDetailsPage(rappel: rappel)),
+        ProviderScope(
+          overrides: offlineTestOverrides(),
+          child: MaterialApp(home: RappelDetailsPage(rappel: rappel)),
+        ),
       );
       await tester.pump();
 
@@ -49,7 +56,10 @@ void main() {
       };
 
       await tester.pumpWidget(
-        MaterialApp(home: RappelDetailsPage(rappel: rappel)),
+        ProviderScope(
+          overrides: offlineTestOverrides(),
+          child: MaterialApp(home: RappelDetailsPage(rappel: rappel)),
+        ),
       );
       await tester.pump();
 
@@ -66,7 +76,10 @@ void main() {
       };
 
       await tester.pumpWidget(
-        MaterialApp(home: RappelDetailsPage(rappel: rappel)),
+        ProviderScope(
+          overrides: offlineTestOverrides(),
+          child: MaterialApp(home: RappelDetailsPage(rappel: rappel)),
+        ),
       );
       await tester.pump();
 
