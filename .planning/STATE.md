@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
 status: Executing Phase 04
-stopped_at: 04-04 COMPLETE (SyncStatus, SyncDateFormat, SyncStatusBar, FirstLaunchOfflineView). Branch wip/phase-4-mode-offline.
-last_updated: "2026-12-06T11:04:26.190Z"
+stopped_at: 04-05 COMPLETE (ImageStore + OfflineImage + ImageUtils.extractImageUrls). Branch wip/phase-4-mode-offline.
+last_updated: "2026-12-06T11:07:17.638Z"
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 28
-  completed_plans: 16
-  percent: 57
+  completed_plans: 17
+  percent: 61
 ---
 
 # Project State: VigilConso v2.0
@@ -24,7 +24,7 @@ See: `.planning/PROJECT.md` (updated 2026-06-16)
 
 ## Current Status
 
-**Active Phase:** Phase 4 — Mode Offline (4 of 16 plans done: 04-01..04-04)
+**Active Phase:** Phase 4 — Mode Offline (5 of 16 plans done: 04-01..04-05)
 **Phase Goal:** L'utilisateur reçoit automatiquement des notifications pour les rappels qui le concernent.
 
 **What's done:**
