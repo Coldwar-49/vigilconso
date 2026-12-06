@@ -154,7 +154,7 @@ Plans:
 - [x] 04-05-PLAN.md — Stockage d'images épinglé, `OfflineImage`, parseur d'URL partagé
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 04-06-PLAN.md — `SyncService` : instantané 30 jours, purge, images (rétention, préchargement Wi-Fi)
+- [x] 04-06-PLAN.md — `SyncService` : instantané 30 jours, purge, images (rétention, préchargement Wi-Fi)
 - [ ] 04-07-PLAN.md — `RappelService` réseau d'abord + repli BDD (liste, recherche, Fil, accueil), signal « Fil depuis la BDD », bug B1
 - [ ] 04-08-PLAN.md — Scanner : bug B2 (zéros initiaux), recherche locale, « Vérification incomplète hors ligne »
 
