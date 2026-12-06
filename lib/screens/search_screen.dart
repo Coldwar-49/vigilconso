@@ -1,15 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/services/read_status_service.dart';
 import 'package:vigiconso/services/search_history_service.dart';
+import 'package:vigiconso/data/local_rappel_store.dart';
+import 'package:vigiconso/providers/sync_provider.dart';
+import 'package:vigiconso/utils/image_utils.dart';
 import 'package:vigiconso/widgets/filter_panel.dart';
+import 'package:vigiconso/widgets/offline_empty_state.dart';
+import 'package:vigiconso/widgets/offline_image.dart';
+import 'package:vigiconso/widgets/sync_status_banner.dart';
 
-class SearchScreen extends StatefulWidget {
+class SearchScreen extends ConsumerStatefulWidget {
   final String initialQuery;
   const SearchScreen({super.key, this.initialQuery = ''});
 
@@ -77,15 +84,18 @@ class SearchScreen extends StatefulWidget {
   }
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends State<SearchScreen>
+class _SearchScreenState extends ConsumerState<SearchScreen>
     with SingleTickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   bool _isLoading = false;
   bool _hasSearched = false;
+  // D-05 : résultats servis par l'instantané local (30 jours) / cache SP hors ligne
+  bool _resultsFromLocal = false;
+  bool _resultsOfflineOther = false;
   String? _errorMessage;
   List<dynamic> _allResults = [];
   List<dynamic> _filteredResults = [];
@@ -179,12 +189,67 @@ class _SearchScreenState extends State<SearchScreen>
 
   Future<void> _fetchSuggestions(String prefix) async {
     setState(() => _isFetchingSuggestions = true);
-    final results = await RappelService.fetchSuggestions(prefix);
+    final results = await RappelService.fetchSuggestions(
+      prefix,
+      local: ref.read(localRappelStoreProvider),
+    );
     if (!mounted) return;
     setState(() {
       _suggestions = results;
       _isFetchingSuggestions = false;
     });
+  }
+
+  /// Appel unique (réseau d'abord, repli local) pour les deux flux de recherche.
+  /// Met à jour l'état de sync : échec / repli local -> hors ligne ;
+  /// vrai HTTP 200 -> en ligne ; cache SP frais (aucune requête) -> inchangé.
+  Future<Map<String, dynamic>> _fetchResults(String query) async {
+    final result = await RappelService.fetchRappels(
+      categoryKey: 'all',
+      searchQuery: query,
+      dateFrom: _activeFilters.apiDateFrom,
+      dateTo: _activeFilters.apiDateTo,
+      newestFirst: _isNewestFirst,
+      local: ref.read(localRappelStoreProvider),
+    );
+    if (!mounted) return result;
+    final fromLocal = result['fromLocal'] == true;
+    final failed = result.containsKey('error') ||
+        result['apiError'] == true ||
+        fromLocal;
+    final controller = ref.read(syncControllerProvider.notifier);
+    if (failed) {
+      controller.reportRequestFailure();
+    } else if (result['fromCache'] != true) {
+      controller.reportRequestSuccess();
+    }
+    _resultsFromLocal = fromLocal;
+    _resultsOfflineOther = !fromLocal && result['apiError'] == true;
+    return result;
+  }
+
+  /// Applique un résultat de recherche (filtres client-side puis affichage).
+  void _showResults(Map<String, dynamic> result) {
+    if (result.containsKey('error')) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = result['error'];
+      });
+      return;
+    }
+    var results = List<dynamic>.from(result['results'] ?? []);
+    results = SearchScreen.applyRiskFilter(_activeFilters.riskLevels, results);
+    results = SearchScreen.applyBrandFilter(_activeFilters.brandKeyword, results);
+    results =
+        SearchScreen.applyReadFilter(_activeFilters.readFilter, results, _readIds);
+    setState(() {
+      _allResults = List<dynamic>.from(result['results'] ?? []);
+      _filteredResults = results;
+      _hasSearched = true;
+      _isLoading = false;
+    });
+    _staggerController.forward(from: 0);
+    _loadReadStatus();
   }
 
   Future<void> _applyFiltersAndSearch() async {
@@ -201,35 +266,9 @@ class _SearchScreenState extends State<SearchScreen>
       _hasSearched = true;
     });
     try {
-      final result = await RappelService.fetchRappels(
-        categoryKey: 'all',
-        searchQuery: query,
-        dateFrom: _activeFilters.apiDateFrom,
-        dateTo: _activeFilters.apiDateTo,
-        newestFirst: _isNewestFirst,
-      );
+      final result = await _fetchResults(query);
       if (!mounted) return;
-      if (result.containsKey('error')) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = result['error'];
-        });
-        return;
-      }
-      var results = List<dynamic>.from(result['results'] ?? []);
-      // Filtres client-side
-      results = SearchScreen.applyRiskFilter(_activeFilters.riskLevels, results);
-      results = SearchScreen.applyBrandFilter(_activeFilters.brandKeyword, results);
-      results =
-          SearchScreen.applyReadFilter(_activeFilters.readFilter, results, _readIds);
-      setState(() {
-        _allResults = List<dynamic>.from(result['results'] ?? []);
-        _filteredResults = results;
-        _hasSearched = true;
-        _isLoading = false;
-      });
-      _staggerController.forward(from: 0);
-      _loadReadStatus();
+      _showResults(result);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -281,34 +320,9 @@ class _SearchScreenState extends State<SearchScreen>
       _hasSearched = true;
     });
     try {
-      final result = await RappelService.fetchRappels(
-        categoryKey: 'all',
-        searchQuery: q,
-        dateFrom: _activeFilters.apiDateFrom,
-        dateTo: _activeFilters.apiDateTo,
-        newestFirst: _isNewestFirst,
-      );
+      final result = await _fetchResults(q);
       if (!mounted) return;
-      if (result.containsKey('error')) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = result['error'];
-        });
-        return;
-      }
-      var results = List<dynamic>.from(result['results'] ?? []);
-      // Filtres client-side
-      results = SearchScreen.applyRiskFilter(_activeFilters.riskLevels, results);
-      results = SearchScreen.applyBrandFilter(_activeFilters.brandKeyword, results);
-      results =
-          SearchScreen.applyReadFilter(_activeFilters.readFilter, results, _readIds);
-      setState(() {
-        _allResults = List<dynamic>.from(result['results'] ?? []);
-        _filteredResults = results;
-        _isLoading = false;
-      });
-      _staggerController.forward(from: 0);
-      _loadReadStatus();
+      _showResults(result);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -417,33 +431,6 @@ class _SearchScreenState extends State<SearchScreen>
 
   // ── Helpers ──────────────────────────────────────────────────────────────
 
-  /// Extrait la première URL valide depuis liens_vers_les_images (String ou List)
-  String? _extractFirstImageUrl(dynamic rappel) {
-    final dynamic imagesData = rappel['liens_vers_les_images'];
-    if (imagesData == null) return null;
-
-    if (imagesData is String && imagesData.isNotEmpty) {
-      final rawUrls = imagesData.split(RegExp(r'[,;|\s]+'));
-      for (var url in rawUrls) {
-        final trimmed = url.trim().replaceAll('"', '').replaceAll("'", '');
-        if (trimmed.startsWith('http')) return trimmed;
-      }
-    } else if (imagesData is List) {
-      for (final item in imagesData) {
-        if (item is String && item.trim().startsWith('http')) {
-          return item.trim();
-        }
-      }
-    }
-    return null;
-  }
-
-  /// Proxy wsrv.nl pour corriger le chargement des images sur toutes les plateformes
-  String _proxiedUrl(String url) {
-    final encoded = Uri.encodeComponent(url);
-    return 'https://wsrv.nl/?url=$encoded&output=jpg&q=85';
-  }
-
   /// Retourne "il y a X jours/heures/minutes" ou la date formatée
   String _timeAgo(DateTime date) {
     final diff = DateTime.now().difference(date);
@@ -480,50 +467,6 @@ class _SearchScreenState extends State<SearchScreen>
           color: cs.onSurfaceVariant.withValues(alpha: 0.5),
         ),
       ),
-    );
-  }
-
-  Widget _buildNetworkImageWithFallback(
-    String url, {
-    BoxFit fit = BoxFit.cover,
-    Widget Function(BuildContext)? errorBuilder,
-  }) {
-    final imageUrl = _proxiedUrl(url);
-    return Image.network(
-      imageUrl,
-      fit: fit,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        return Container(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          child: const Center(
-            child: SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
-        if (errorBuilder != null) return errorBuilder(context);
-        final cs = Theme.of(context).colorScheme;
-        return Container(
-          color: cs.surfaceContainerHighest,
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.image_not_supported_outlined,
-                    size: 22, color: cs.onSurfaceVariant),
-                const SizedBox(height: 2),
-                Text('Image indisponible',
-                    style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant)),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -575,7 +518,7 @@ class _SearchScreenState extends State<SearchScreen>
     // Champ correct selon RESEARCH.md Pitfall 4 — vérification live API 2026-06-16
     final risque = rappel['risques_encourus']?.toString() ??
         rappel['risque_produit']?.toString();
-    final imageUrl = _extractFirstImageUrl(rappel);
+    final imageUrl = ImageUtils.firstImageUrl(rappel['liens_vers_les_images']);
     final cs = Theme.of(context).colorScheme;
     final id = ReadStatusService.getRappelId(rappel);
     final isRead = _readIds.contains(id);
@@ -792,7 +735,7 @@ class _SearchScreenState extends State<SearchScreen>
                         width: 90,
                         height: 90,
                         child: imageUrl != null
-                            ? _buildNetworkImageWithFallback(
+                            ? OfflineImage(
                                 imageUrl,
                                 fit: BoxFit.cover,
                                 errorBuilder: (ctx) =>
@@ -939,7 +882,12 @@ class _SearchScreenState extends State<SearchScreen>
   }
 
   Widget _buildBody(ColorScheme cs) {
-    final mainContent = _resolveMainContent(cs);
+    final mainContent = Column(
+      children: [
+        const SyncStatusBanner(),
+        Expanded(child: _resolveMainContent(cs)),
+      ],
+    );
     if (_suggestions.isEmpty && !_isFetchingSuggestions) return mainContent;
 
     return Stack(children: [
@@ -950,9 +898,9 @@ class _SearchScreenState extends State<SearchScreen>
         right: 0,
         child: Material(
           elevation: 4,
+          color: cs.surface,
           child: Container(
             constraints: const BoxConstraints(maxHeight: 320),
-            color: cs.surface,
             child: _isFetchingSuggestions
                 ? const LinearProgressIndicator()
                 : ListView.builder(
@@ -979,7 +927,14 @@ class _SearchScreenState extends State<SearchScreen>
     if (_isLoading) return _buildShimmerList();
     if (_errorMessage != null) return _buildErrorState(cs);
     if (!_hasSearched || _showingHistory) return _buildIdleState(cs);
-    if (_filteredResults.isEmpty) return _buildEmptyState(cs);
+    if (_filteredResults.isEmpty) {
+      // B4 : hors ligne, ne jamais affirmer « Aucun rappel ne correspond ».
+      if (_resultsFromLocal) return const OfflineEmptyState();
+      if (_resultsOfflineOther || ref.watch(syncControllerProvider).offline) {
+        return const OfflineEmptyState(limitedTo30Days: false);
+      }
+      return _buildEmptyState(cs);
+    }
     return _buildResultsList(cs);
   }
 
@@ -1160,6 +1115,7 @@ class _SearchScreenState extends State<SearchScreen>
         : '$count / $total résultats';
     return Column(
       children: [
+        if (_resultsFromLocal) const OfflineLimitNotice(),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
           child: Row(
