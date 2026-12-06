@@ -79,6 +79,6 @@ See: `.planning/PROJECT.md` (updated 2026-06-16)
 
 ## Session Continuity
 
-Last session: 2026-12-04T18:56:38.018Z
-Stopped at: 04-01 in progress (branch wip/phase-4-mode-offline). Tasks 0-1 done; Task 2 changes committed as WIP, post-packages APK build NOT verified (killed, low memory). No 04-01-SUMMARY yet.
-Next: free memory, run flutter build apk --debug, then write 04-01-SUMMARY (baseline notes in C:/Users/fabri/vigilconso-baseline/BASELINE.txt) and continue /gsd-execute-phase 4. Merge into main (2 bot commits behind) only after builds pass: a push to main deploys the web app. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.
+Last session: 2026-12-06
+Stopped at: 04-01 COMPLETE (APK debug build OK after packages; tests 136 pass, 1 pre-existing failure in widget_test.dart template). SUMMARY written. Branch wip/phase-4-mode-offline.
+Next: /gsd-execute-phase 4 (continue from 04-02). Merge into main (2 bot commits behind) only after builds pass: a push to main deploys the web app. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.
