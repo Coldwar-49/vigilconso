@@ -231,7 +231,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ]),
               const SizedBox(height: 6),
-              Text('Protegez-vous contre les produits rappeles', style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.9))),
+              Text('Protegez-vous contre les produits rappeles', style: TextStyle(fontSize: 15, color: Colors.white.withValues(alpha: 0.9))),
               const SizedBox(height: 16),
               // Barre de recherche rapide
               TextField(
@@ -546,9 +546,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Container(
             width: 64, height: 64,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Theme.of(context).colorScheme.primary.withOpacity(0.2)),
+              border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
             ),
             child: Icon(icon, size: 30, color: Theme.of(context).colorScheme.primary),
           ),
@@ -576,7 +576,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Container(
                 width: 44, height: 44,
-                decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
                 child: Icon(f['icon'] as IconData, size: 24, color: color),
               ),
               const SizedBox(height: 10),
