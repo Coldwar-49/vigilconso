@@ -1,6 +1,9 @@
 // OFFL-02 — déclencheurs de sync au lancement et au retour au premier plan (D-09).
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 
 class SyncTriggerHost extends ConsumerStatefulWidget {
@@ -26,7 +29,15 @@ class _SyncTriggerHostState extends ConsumerState<SyncTriggerHost> {
       if (!mounted) return;
       // Fire and forget : jamais attendu dans main.
       ref.read(syncControllerProvider.notifier).sync();
+      unawaited(_refreshWidget());
     });
+  }
+
+  /// Pousse l'instantané au widget au lancement (D-02), sans jamais lever.
+  Future<void> _refreshWidget() async {
+    try {
+      await ref.read(widgetRefresherProvider)(ref.read(localRappelStoreProvider));
+    } catch (_) {}
   }
 
   @override

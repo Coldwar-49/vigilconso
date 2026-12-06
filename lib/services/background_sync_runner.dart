@@ -8,6 +8,8 @@ import '../data/local_rappel_store.dart';
 import '../utils/network_policy.dart';
 import 'image_store.dart';
 import 'sync_service.dart';
+import 'widget_payload.dart';
+import 'widget_service.dart';
 
 /// Corps testable de la synchronisation en arrière-plan (sans workmanager).
 /// Retourne false en cas d'échec (le planificateur réessaiera).
@@ -15,6 +17,7 @@ Future<bool> runBackgroundSync({
   AppDatabase? db,
   ImageStore? images,
   Future<List<ConnectivityResult>> Function()? connectivity,
+  WidgetRefresher? widgetRefresher,
 }) async {
   final database = db ?? AppDatabase();
   try {
@@ -37,6 +40,14 @@ Future<bool> runBackgroundSync({
         await prefetch.timeout(const Duration(minutes: 8));
       } catch (e) {
         debugPrint('Background prefetch: $e');
+      }
+    }
+    if (result.success) {
+      // Avant database.close() ; un échec du widget ne change pas le retour.
+      try {
+        await (widgetRefresher ?? WidgetSync.refresh)(store);
+      } catch (e) {
+        debugPrint('Background widget refresh: $e');
       }
     }
     return result.success;

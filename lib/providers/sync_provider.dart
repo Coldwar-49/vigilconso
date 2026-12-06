@@ -9,11 +9,17 @@ import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/providers/connectivity_provider.dart';
 import 'package:vigiconso/services/image_store_provider.dart';
 import 'package:vigiconso/services/sync_service.dart';
+import 'package:vigiconso/services/widget_payload.dart';
+import 'package:vigiconso/services/widget_service.dart';
 
 final syncServiceProvider = Provider<SyncService>((ref) => SyncService(
       ref.watch(localRappelStoreProvider),
       images: ref.watch(imageStoreProvider),
     ));
+
+/// Rafraîchisseur du widget écran d'accueil (D-02), injectable en test.
+final widgetRefresherProvider =
+    Provider<WidgetRefresher>((ref) => WidgetSync.refresh);
 
 class SyncSuccessTick extends Notifier<int> {
   @override
@@ -180,7 +186,15 @@ class SyncController extends Notifier<SyncStatus> {
         offline: false,
         clearError: true,
       );
-      if (!result.skipped) ref.read(syncSuccessTickProvider.notifier).bump();
+      if (!result.skipped) {
+        // D-02 : un échec du widget ne change jamais le résultat de la synchro.
+        try {
+          await ref.read(widgetRefresherProvider)(
+              ref.read(localRappelStoreProvider));
+        } catch (_) {}
+        if (_disposed) return result;
+        ref.read(syncSuccessTickProvider.notifier).bump();
+      }
     } else {
       state = state.copyWith(
         phase: SyncPhase.failed,

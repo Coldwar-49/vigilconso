@@ -109,6 +109,44 @@ void main() {
     expect(ok, isFalse);
   });
 
+  test('refresher appelé avant fermeture de la base ; échec sans effet',
+      () async {
+    final db = newTestDatabase();
+    var calls = 0;
+    var countBeforeClose = -1;
+    final ok = await withClient(
+      () => runBackgroundSync(
+        db: db,
+        images: FakeImages(),
+        connectivity: () async => [ConnectivityResult.mobile],
+        widgetRefresher: (store) async {
+          calls++;
+          countBeforeClose = await store.count();
+          throw StateError('boom');
+        },
+      ),
+      _ok,
+    );
+    expect(ok, isTrue);
+    expect(calls, 1);
+    expect(countBeforeClose, 2);
+  });
+
+  test('refresher non appelé si la synchro échoue', () async {
+    var calls = 0;
+    final ok = await withClient(
+      () => runBackgroundSync(
+        db: newTestDatabase(),
+        images: FakeImages(),
+        connectivity: () async => [ConnectivityResult.wifi],
+        widgetRefresher: (_) async => calls++,
+      ),
+      (r) => _json({'x': 1}, 500),
+    );
+    expect(ok, isFalse);
+    expect(calls, 0);
+  });
+
   test('register sans effet sur hôte de test', () async {
     await BackgroundSync.register();
   });
