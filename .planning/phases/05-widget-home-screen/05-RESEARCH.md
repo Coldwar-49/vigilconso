@@ -211,10 +211,10 @@ Remarque : confirmer les noms exacts des paramètres de `updateWidget` (`name`, 
 | A3 | Android 14/15 autorise le démarrage d'activité depuis le PendingIntent du widget via `HomeWidgetLaunchIntent` | Pattern 1 | Clic sans effet ; vérifier sur appareil API 34+ |
 | A4 | Noms de paramètres exacts de `updateWidget` | Code Examples | Erreur de compilation triviale |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **D-01 vs réalité technique** (A1) : valider avec l'utilisateur ou accepter l'interprétation décrite ; faible risque car les données ne changent qu'à la synchro.
-2. **Appareil de test** : aucun émulateur/appareil vérifié dans cette recherche ; les vérifications de rendu/clic sont manuelles (comme les contrôles reportés de la phase 4).
+1. **D-01 vs réalité technique** (A1) : valider avec l'utilisateur ou accepter l'interprétation décrite ; faible risque car les données ne changent qu'à la synchro. RESOLVED: interprétation acceptée (D-02 tolère jusqu'à 6 h de retard ; le re-rendu horaire relit les prefs écrites après synchro).
+2. **Appareil de test** : aucun émulateur/appareil vérifié dans cette recherche ; les vérifications de rendu/clic sont manuelles (comme les contrôles reportés de la phase 4). RESOLVED: contrôle reporté à l'UAT appareil du plan 05-04.
 
 ## Environment Availability
 
