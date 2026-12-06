@@ -8,6 +8,7 @@ import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/services/read_status_service.dart';
 import 'package:vigiconso/services/search_history_service.dart';
 import 'package:vigiconso/data/local_rappel_store.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/widgets/filter_panel.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
@@ -354,7 +355,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   // ── Chips actifs ──────────────────────────────────────────────────────────
 
   List<Widget> _buildActiveFilterChips() {
-    final cs = Theme.of(context).colorScheme;
     final chips = <Widget>[];
 
     for (final level in _activeFilters.riskLevels) {
@@ -363,7 +363,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           : level == 'modéré'
               ? 'Modéré'
               : 'Faible';
-      chips.add(_activeChip(label, cs, onRemove: () {
+      chips.add(_activeChip(label, onRemove: () {
         final newLevels = Set<String>.from(_activeFilters.riskLevels)
           ..remove(level);
         setState(() => _activeFilters = _activeFilters.copyWith(riskLevels: newLevels));
@@ -376,13 +376,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       final label =
           '${r.start.day.toString().padLeft(2, '0')}/${r.start.month.toString().padLeft(2, '0')} – '
           '${r.end.day.toString().padLeft(2, '0')}/${r.end.month.toString().padLeft(2, '0')}';
-      chips.add(_activeChip(label, cs, onRemove: () {
+      chips.add(_activeChip(label, onRemove: () {
         setState(() => _activeFilters =
             _activeFilters.copyWith(clearCustomDateRange: true));
         _applyFiltersAndSearch();
       }));
     } else if (_activeFilters.dateDays != null) {
-      chips.add(_activeChip('${_activeFilters.dateDays} jours', cs, onRemove: () {
+      chips.add(_activeChip('${_activeFilters.dateDays} jours', onRemove: () {
         setState(() =>
             _activeFilters = _activeFilters.copyWith(clearDateDays: true));
         _applyFiltersAndSearch();
@@ -390,7 +390,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     }
 
     if (_activeFilters.brandKeyword.isNotEmpty) {
-      chips.add(_activeChip(_activeFilters.brandKeyword, cs, onRemove: () {
+      chips.add(_activeChip(_activeFilters.brandKeyword, onRemove: () {
         setState(() =>
             _activeFilters = _activeFilters.copyWith(brandKeyword: ''));
         _applyFiltersAndSearch();
@@ -400,7 +400,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     if (_activeFilters.readFilter != 'all') {
       final label =
           _activeFilters.readFilter == 'unread' ? 'Non lus' : 'Lus';
-      chips.add(_activeChip(label, cs, onRemove: () {
+      chips.add(_activeChip(label, onRemove: () {
         setState(() =>
             _activeFilters = _activeFilters.copyWith(readFilter: 'all'));
         _applyFiltersAndSearch();
@@ -410,20 +410,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     return chips;
   }
 
-  Widget _activeChip(String label, ColorScheme cs,
-      {required VoidCallback onRemove}) {
+  Widget _activeChip(String label, {required VoidCallback onRemove}) {
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: Chip(
-        label: Text(label, style: const TextStyle(fontSize: 12)),
-        deleteIcon: const Icon(Icons.close, size: 14),
-        onDeleted: onRemove,
-        backgroundColor: cs.primaryContainer,
-        labelStyle: TextStyle(color: cs.onPrimaryContainer),
-        deleteIconColor: cs.onPrimaryContainer,
-        visualDensity: VisualDensity.compact,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-      ),
+      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      child: AppChip(label: label, onDeleted: onRemove),
     );
   }
 
@@ -435,36 +425,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final cs = Theme.of(context).colorScheme;
-    final color = selected ? cs.primary : cs.surfaceContainerHighest;
-    final textColor = selected ? cs.onPrimary : cs.onSurface;
-    final iconColor = selected ? cs.onPrimary : cs.onSurfaceVariant;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: iconColor),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                color: textColor,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return AppChip(
+        label: label, icon: icon, selected: selected, onSelected: (_) => onTap());
   }
 
   /// Carte de résultat : composant partagé RappelCard (DSGN-04, D-03).
@@ -516,66 +478,52 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   Widget _buildCardShimmer() {
     final cs = Theme.of(context).colorScheme;
     final shimmerColor = cs.primaryContainer.withValues(alpha: 0.35);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: 10,
-                    width: 70,
-                    decoration: BoxDecoration(
-                      color: shimmerColor,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: shimmerColor,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Container(
-                    height: 14,
-                    width: 200,
-                    decoration: BoxDecoration(
-                      color: shimmerColor,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    height: 10,
-                    width: 120,
-                    decoration: BoxDecoration(
-                      color: shimmerColor,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                ],
-              ),
+    final barRadius = BorderRadius.circular(AppRadius.xs);
+    return AppCard(
+      margin: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 10,
+                  width: 70,
+                  decoration:
+                      BoxDecoration(color: shimmerColor, borderRadius: barRadius),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  height: 14,
+                  decoration:
+                      BoxDecoration(color: shimmerColor, borderRadius: barRadius),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Container(
+                  height: 14,
+                  width: 200,
+                  decoration:
+                      BoxDecoration(color: shimmerColor, borderRadius: barRadius),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Container(
+                  height: 10,
+                  width: 120,
+                  decoration:
+                      BoxDecoration(color: shimmerColor, borderRadius: barRadius),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Container(width: 90, height: 90, color: shimmerColor),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: Container(width: 90, height: 90, color: shimmerColor),
+          ),
+        ],
       ),
     );
   }
@@ -615,8 +563,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               ),
               if (_activeFilters.hasActiveFilters)
                 Positioned(
-                  right: 8,
-                  top: 8,
+                  right: AppSpacing.sm,
+                  top: AppSpacing.sm,
                   child: Container(
                     width: 8,
                     height: 8,
@@ -667,8 +615,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     itemCount: _suggestions.length,
                     itemBuilder: (_, i) => ListTile(
                       leading: const Icon(Icons.search),
-                      title:
-                          Text(_suggestions[i], style: const TextStyle(fontSize: 14)),
+                      title: Text(_suggestions[i],
+                          style: Theme.of(context).textTheme.bodyMedium),
                       onTap: () {
                         _searchController.text = _suggestions[i];
                         _performSearch(_suggestions[i]);
@@ -699,27 +647,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   Widget _buildShimmerList() {
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       itemCount: 6,
       itemBuilder: (_, __) => _buildCardShimmer(),
     );
   }
 
   Widget _buildIdleState(ColorScheme cs) {
+    final tt = Theme.of(context).textTheme;
     if (_searchHistory.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.history, size: 48, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text('Aucune recherche récente',
-                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                 textAlign: TextAlign.center),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text('Vos recherches apparaîtront ici.',
-                style: TextStyle(
-                    fontSize: 12, color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+                style: tt.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
                 textAlign: TextAlign.center),
           ],
         ),
@@ -730,14 +679,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.xs),
           child: Row(children: [
             Icon(Icons.history, size: 16, color: cs.onSurfaceVariant),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
                 child: Text('Recherches récentes',
-                    style: TextStyle(
-                        fontSize: 14,
+                    style: tt.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w500))),
             _confirmingClearHistory
@@ -754,14 +703,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                         }
                       },
                       child: Text('Confirmer ?',
-                          style: TextStyle(color: cs.error, fontSize: 12)),
+                          style: tt.bodySmall?.copyWith(color: cs.error)),
                     ),
                     TextButton(
                       onPressed: () {
                         _clearConfirmTimer?.cancel();
                         setState(() => _confirmingClearHistory = false);
                       },
-                      child: const Text('Annuler', style: TextStyle(fontSize: 12)),
+                      child: Text('Annuler', style: tt.bodySmall),
                     ),
                   ])
                 : TextButton(
@@ -771,8 +720,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                         if (mounted) setState(() => _confirmingClearHistory = false);
                       });
                     },
-                    child: const Text("Effacer l'historique",
-                        style: TextStyle(fontSize: 12)),
+                    child: Text("Effacer l'historique",
+                        style: tt.bodySmall),
                   ),
           ]),
         ),
@@ -783,7 +732,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               final query = _searchHistory[i];
               return ListTile(
                 leading: Icon(Icons.history, color: cs.onSurfaceVariant),
-                title: Text(query, style: const TextStyle(fontSize: 15)),
+                title: Text(query, style: tt.bodyLarge),
                 trailing: IconButton(
                   icon: Icon(Icons.north_west, size: 16, color: cs.onSurfaceVariant),
                   tooltip: 'Copier dans la recherche',
@@ -804,9 +753,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildEmptyState(ColorScheme cs) {
+    final tt = Theme.of(context).textTheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -815,19 +765,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               size: 64,
               color: cs.onSurfaceVariant.withValues(alpha: 0.4),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'Aucun résultat',
-              style: TextStyle(
-                fontSize: 18,
+              style: tt.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: cs.onSurface,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'Aucun rappel ne correspond à votre recherche. Essayez d\'autres mots-clés ou supprimez des filtres.',
-              style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
           ],
@@ -837,9 +786,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildErrorState(ColorScheme cs) {
+    final tt = Theme.of(context).textTheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -848,16 +798,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               size: 64,
               color: cs.error.withValues(alpha: 0.6),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'Impossible de charger les résultats. Vérifiez votre connexion et réessayez.',
-              style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              icon: const Icon(Icons.refresh),
-              label: const Text('Réessayer'),
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              label: 'Réessayer',
+              icon: Icons.refresh,
               onPressed: () => _performSearch(_searchController.text),
             ),
           ],
@@ -869,6 +819,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   Widget _buildResultsList(ColorScheme cs) {
     final count = _filteredResults.length;
     final total = _allResults.length;
+    final tt = Theme.of(context).textTheme;
     final label = count == total
         ? (count == 1 ? '1 résultat' : '$count résultats')
         : '$count / $total résultats';
@@ -876,17 +827,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       children: [
         if (_resultsFromLocal) const OfflineLimitNotice(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xs),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                  color: cs.onSurfaceVariant,
-                ),
+                style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
               ),
               Row(
                 children: [
@@ -898,7 +846,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       if (!_isNewestFirst) _toggleSort();
                     },
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.sm),
                   _buildSortChip(
                     label: 'Ancien',
                     icon: Icons.arrow_upward,
@@ -915,7 +863,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         // Chips actifs sous la SearchBar (si filtres actifs)
         if (_activeFilters.hasActiveFilters)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(children: _buildActiveFilterChips()),
@@ -923,7 +871,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.only(bottom: 80),
+            padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
             itemCount: _filteredResults.length,
             itemBuilder: (_, i) => _buildRappelCard(_filteredResults[i], i),
           ),
