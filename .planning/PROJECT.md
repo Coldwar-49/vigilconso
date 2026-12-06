@@ -4,7 +4,7 @@
 
 VigilConso est une application Flutter mobile (Android/iOS) et web qui permet aux consommateurs français de suivre les rappels de produits publiés par la DGCCRF via l'API gouvernementale RappelConso (data.economie.gouv.fr). L'app n'est pas encore publiée sur les stores — cette milestone vise à atteindre une qualité publiable (v2.0).
 
-L'app existe déjà avec des fonctionnalités de base opérationnelles. Ce projet est une **milestone d'amélioration complète** : nouvelles fonctionnalités, refonte UX, refactoring technique, et correction des dettes techniques critiques.
+**État actuel (v2.0 livrée le 2026-12-06) :** recherche globale avec filtres et historique, alertes personnalisées par marque / catégorie, mode offline (cache SQLite et synchro en arrière-plan), widget Android, architecture Riverpod, 403 tests et `flutter analyze` à 0 issue. L'app n'est pas encore publiée : il reste les prérequis store (voir Active).
 
 ## Core Value
 
@@ -14,60 +14,34 @@ Permettre à n'importe quel consommateur français d'être alerté rapidement et
 
 ### Validated
 
-<!-- Fonctionnalités déjà livrées et opérationnelles dans le codebase actuel -->
-
 - ✓ Parcourir les rappels par catégorie (10 catégories) — existant
 - ✓ Page de détail d'un rappel (images, risques, lien officiel, partage) — existant
 - ✓ Favoris locaux (sauvegarder / supprimer des rappels) — existant
 - ✓ Scan de code-barres (caméra + lookup par GTIN) — existant
-- ✓ Notifications push via OneSignal (mobile uniquement) — existant
-- ✓ Flux d'onboarding (premier lancement) — existant
-- ✓ Barre de recherche sur l'écran d'accueil — existant
-- ✓ Mode sombre / clair (Material 3) — existant
-- ✓ Backend newsletter Node.js (Express + nodemailer + cron) — existant
-- ✓ Tests unitaires et widget, `flutter analyze` à 0 issue (TECH-11/12/13) — Validé en Phase 6 : tests et qualité finale
+- ✓ Flux d'onboarding, mode sombre / clair (Material 3), backend newsletter Node.js — existant
+- ✓ Recherche globale, autocomplétion, historique, filtres risque / date / marque, tri, statut lu / non-lu — v2.0 (Phase 1)
+- ✓ Détails enrichis, shimmer homogène, navigation cohérente — v2.0 (Phase 2)
+- ✓ Refactoring : modèle `Rappel`, Riverpod, utilitaires extraits, scanner API v2.1, contact réel, OneSignal via `--dart-define`, favoris sérialisés, cycle de vie de la caméra — v2.0 (Phase 2, TECH-02 à TECH-10)
+- ✓ Alertes personnalisées marques / catégories, fil « Mes alertes », indicateur d'état de synchro — v2.0 (Phase 3-4)
+- ✓ Mode offline : cache SQLite (drift), synchro en arrière-plan, repli local — v2.0 (Phase 4)
+- ✓ Tests unitaires et widget, `flutter analyze` à 0 issue (TECH-11 à TECH-13) — v2.0 (Phase 6)
 
 ### Active
 
-<!-- Scope de la milestone v2.0 — améliorations et nouvelles fonctionnalités -->
+**À valider sur appareil (code livré en v2.0)**
+- [ ] Notification push réelle sur correspondance marque / catégorie, au premier plan et en arrière-plan (ALRT-03)
+- [ ] Widget Android : ajout depuis le sélecteur et clic vers la fiche (WDGT-01 à 03, UAT phase 5)
+- [ ] Contrôles de la phase 4 : migration, mode avion, job de fond, premier lancement hors ligne, web hors ligne
 
-**Recherche & Filtres**
-- [ ] Recherche globale toutes catégories simultanément (pas juste la catégorie courante)
-- [ ] Suggestions / autocomplétion sur marques et produits
-- [ ] Historique des recherches récentes
-- [ ] Filtres avancés : niveau de risque (grave / sérieux / bénin)
-- [ ] Filtres avancés : plage de dates (derniers 7j / 30j / 90j / personnalisé)
-- [ ] Filtres avancés : marque ou mot-clé précis
-- [ ] Statut lu / non-lu sur les rappels (marquer comme vu)
-- [ ] Tri des listes (date décroissante / croissante / pertinence)
+**Qualité technique (v2.1)**
+- [ ] Typage complet des écrans avec `Rappel` : retirer `dynamic` / `Map` de la page de détail, de l'accueil et des favoris (TECH-01, écart accepté en v2.0)
+- [ ] Traiter les warnings de la revue de code de la phase 6 (`parseDate` qui accepte `31/13/2026`, `getFavorites` sur JSON corrompu, chargements concurrents de l'accueil)
+- [ ] Ajouter une CI `flutter analyze` / `flutter test`
 
-**Nouvelles Fonctionnalités**
-- [ ] Alertes personnalisées : l'utilisateur peut suivre des marques et/ou catégories
-- [ ] Notification OneSignal automatique quand un rappel matche une marque/catégorie suivie
-- [ ] Mode offline : base de données locale (SQLite via `drift` ou Hive) pour accéder aux rappels sans connexion
-- [ ] Synchronisation en arrière-plan des rappels récents
-- [ ] Widget home screen (Android + iOS) affichant le dernier rappel en date
-
-**UX & Design**
-- [ ] Détails de rappel enrichis (meilleures infos sur le risque, dates clés, lot concerné)
-- [ ] Navigation repensée (plus intuitive entre écrans)
-- [ ] Design modernisé (cohérence visuelle, accessibilité améliorée)
-- [ ] Shimmer loading homogène (utiliser le widget partagé existant partout)
-
-**Qualité Technique**
-- [ ] Modèle `Rappel` typé (`fromJson` factory) — supprimer les `dynamic` partout
-- [ ] Refactoring architecture : introduire Riverpod pour séparer la logique UI des services
-- [ ] Extraire `_proxiedUrl()` dans `lib/utils/image_utils.dart` (dupliqué en 4 endroits)
-- [ ] Extraire `_parseDate()` dans `lib/utils/date_utils.dart` (dupliqué)
-- [ ] Déléguer tous les appels HTTP de `RappelListScreen` à `RappelService` (bypass cache actuel)
-- [ ] Migrer le barcode scanner vers l'API v2.1 (actuellement sur v1 dépréciée)
-- [ ] Vrai formulaire de contact branché à l'API newsletter-api (actuellement simulé avec Future.delayed)
-- [ ] Sécuriser OneSignal App ID via `--dart-define` (actuellement hardcodé)
-- [ ] Corriger la race condition sur les écritures de favoris (debounce ou Mutex)
-- [ ] Corriger le cycle de vie de la caméra dans `IndexedStack` (drain batterie)
-- [ ] Tests unitaires pour `RappelService`, `FavoritesService`, modèles
-- [ ] Tests widget pour les écrans principaux (HomeScreen, RappelListScreen, RappelDetailsPage)
-- [ ] Remplacer le widget test dummy (counter app) par de vrais tests VigilConso
+**Préparation store**
+- [ ] Choisir l'identifiant d'application définitif (`com.example.vigilconso` est refusé par le Play Store ; un renommage casse les abonnements push existants)
+- [ ] Créer un keystore de release hors dépôt, accepter les licences SDK
+- [ ] Widget iOS (WidgetKit) et vérification iOS
 
 ### Out of Scope
 
@@ -79,37 +53,28 @@ Permettre à n'importe quel consommateur français d'être alerté rapidement et
 
 ## Context
 
-**Codebase existante:** App Flutter fonctionnelle (`lib/`) + backend newsletter Node.js (`newsletter-api/`). Architecture actuelle : StatefulWidget + setState, services statiques, SharedPreferences pour la persistence locale. Pas de state management tiers.
+**Codebase :** app Flutter (`lib/`, environ 10 500 lignes Dart, 58 fichiers de test) + backend newsletter Node.js (`newsletter-api/`). Architecture : Riverpod (providers), services, cache SQLite via drift, synchro en arrière-plan avec Workmanager. Analyse détaillée dans `.planning/codebase/`.
 
-**Codebase map disponible:** `.planning/codebase/` contient l'analyse complète de l'architecture, des patterns, des dettes techniques et des préoccupations sécurité.
+**Livré en v2.0 :** voir `.planning/MILESTONES.md`. Archives dans `.planning/milestones/` (roadmap, exigences, audit).
 
-**Anti-patterns connus à corriger:**
-- `_proxiedUrl()` dupliqué dans 4 fichiers écrans
-- Logique HTTP et tri directement dans `RappelListScreen` (bypass du cache `RappelService`)
-- `_parseDate()` dupliqué dans 2 écrans
-- `dynamic` partout (pas de modèle `Rappel` typé)
-- Barcode scanner sur l'endpoint v1 (`rappelconso0`) — risque de coupure sans préavis
-- Contact form simulé (Future.delayed toujours succès)
-
-**Sécurité:** OneSignal App ID hardcodé en clair dans `lib/main.dart`. API newsletter sans rate limiting ni auth sur les endpoints write.
-
-**Tests:** Quasi-inexistants — seul `AppConstants` a des tests. Le `widget_test.dart` par défaut teste une counter app factice.
+**Dette connue :** voir Active et `STATE.md` (Deferred Items). Sécurité : API newsletter sans rate limiting ni auth sur les endpoints write.
 
 ## Constraints
 
 - **Tech Stack:** Flutter (Dart 3.x) — pas de changement de framework
 - **API:** Dépendance à l'API publique data.economie.gouv.fr v2.1 — pas de contrôle sur la disponibilité
-- **State Management:** Migration vers Riverpod envisagée — décision à confirmer avant Phase 1 technique
-- **Stores:** Signing release Android manquant (debug keystore actuellement) — à adresser avant publication
+- **State Management:** Riverpod (adopté en v2.0)
+- **Stores:** signature release Android toujours en clé debug et identifiant `com.example.vigilconso` — à adresser avant publication
 - **Locale:** Application en français, pour le marché français
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Riverpod pour la migration state management | Meilleure testabilité, séparation logique/UI, écosystème Flutter mature | — Pending |
-| SQLite via `drift` pour la BDD locale offline | Type-safe, génération de code, performant vs Hive (pas typé) | — Pending |
-| Widget home screen — Android uniquement d'abord | iOS HomeKit widget plus complexe, priorité à Android | — Pending |
+| Riverpod pour la migration state management | Meilleure testabilité, séparation logique/UI, écosystème Flutter mature | ✓ Good — adopté, 403 tests |
+| SQLite via `drift` pour la BDD locale offline | Type-safe, génération de code, performant vs Hive (pas typé) | ✓ Good — cache et repli local livrés |
+| Widget home screen — Android uniquement d'abord | iOS HomeKit widget plus complexe, priorité à Android | ✓ Good — livré, UAT appareil en attente |
+| TECH-01 : typage complet des écrans reporté en v2.1 | Favoris et cache stockés en `Map` ; refactor à tester à part | ⚠️ Revisit en v2.1 |
 
 ## Evolution
 
@@ -129,4 +94,4 @@ Ce document évolue à chaque transition de phase et à chaque milestone.
 4. Mettre à jour Context avec l'état actuel
 
 ---
-*Last updated: 2026-12-06 after Phase 6 (tests et qualité finale) — jalon v2.0 terminé ; prérequis store et UAT phase 5 en suspens*
+*Last updated: 2026-12-06 after v2.0 milestone*

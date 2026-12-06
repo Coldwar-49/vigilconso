@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
 status: Awaiting next milestone
-stopped_at: Completed 05-01-PLAN.md
+stopped_at: Milestone v2.0 archived and tagged
 last_updated: "2026-12-06T15:56:37.926Z"
 last_activity: 2026-12-06 — Milestone v2.0 completed and archived
 progress:
@@ -18,10 +18,10 @@ progress:
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-06-16)
+See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Milestone complete
+**Current focus:** Planning next milestone (v2.1)
 
 ## Current Status
 
