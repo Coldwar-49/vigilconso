@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/data/local_rappel_store.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/services/alerts_notifier.dart';
 import 'package:vigiconso/widgets/offline_image.dart';
@@ -195,81 +196,68 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
-  Widget _buildSectionTitle(String title, Color color) {
-    return Row(children: [
-      Container(width: 4, height: 22, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
-      const SizedBox(width: 10),
-      Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-    ]);
-  }
-
   Widget _buildHeader(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary],
+          colors: [cs.primary, cs.secondary],
         ),
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.shield, color: Colors.white, size: 28),
-                const SizedBox(width: 10),
-                const Text('VigilConso', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)),
+                Icon(Icons.shield, color: cs.onPrimary, size: 28),
+                const SizedBox(width: AppSpacing.md),
+                Text('VigilConso', style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.bold, color: cs.onPrimary)),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)),
-                  child: const Text('v1.1.0', style: TextStyle(color: Colors.white, fontSize: 12)),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                  child: Text('v1.1.0', style: tt.bodySmall?.copyWith(color: cs.onPrimary)),
                 ),
               ]),
-              const SizedBox(height: 6),
-              Text('Protegez-vous contre les produits rappeles', style: TextStyle(fontSize: 15, color: Colors.white.withValues(alpha: 0.9))),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sm),
+              Text('Protegez-vous contre les produits rappeles', style: tt.bodyLarge?.copyWith(color: cs.onPrimary.withValues(alpha: 0.9))),
+              const SizedBox(height: AppSpacing.lg),
               // Barre de recherche rapide
               TextField(
                 controller: _searchController,
                 onSubmitted: _submitSearch,
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(fontSize: 15),
+                style: tt.bodyLarge,
                 decoration: InputDecoration(
                   hintText: 'Rechercher un produit, une marque...',
-                  hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
-                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                  hintStyle: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  prefixIcon: Icon(Icons.search, color: cs.onSurfaceVariant),
                   suffixIcon: IconButton(
-                    icon: Icon(Icons.arrow_forward, color: Theme.of(context).colorScheme.primary),
+                    icon: Icon(Icons.arrow_forward, color: cs.primary),
                     onPressed: () => _submitSearch(_searchController.text),
                   ),
                   filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
+                  fillColor: cs.surface,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: AppSpacing.lg),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.pill), borderSide: BorderSide.none),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               Center(
-                child: Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(30),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BarcodeScannerPage())),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.qr_code_scanner, color: Theme.of(context).colorScheme.primary),
-                        const SizedBox(width: 12),
-                        Text('Scanner un produit', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 16)),
-                      ]),
-                    ),
-                  ),
+                child: AppCard(
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BarcodeScannerPage())),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.qr_code_scanner, color: cs.primary),
+                    const SizedBox(width: AppSpacing.md),
+                    Text('Scanner un produit', style: tt.titleMedium?.copyWith(color: cs.primary, fontWeight: FontWeight.bold)),
+                  ]),
                 ),
               ),
             ],
@@ -280,68 +268,70 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
   Widget _buildMainContent(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildLatestAlertsSection(context),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.xxl),
           _buildCategoriesSection(context),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.xxl),
           _buildFeatureGrid(context),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.xxl),
           _buildNewsletterCard(),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.xl),
         ],
       ),
     );
   }
 
   Widget _buildLatestAlertsSection(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SyncStatusBanner(),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          _buildSectionTitle('Dernieres alertes', Colors.red),
-          TextButton.icon(
+        SectionHeader(
+          title: 'Dernieres alertes',
+          trailing: TextButton.icon(
             icon: const Icon(Icons.refresh, size: 16),
             label: const Text('Rafraichir'),
             onPressed: _forceSync,
           ),
-        ]),
+        ),
         if (_newAlertsCount > 0) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
             decoration: BoxDecoration(
-              color: Colors.red.shade50,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.red.shade200),
+              color: cs.primaryContainer,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: cs.primary.withValues(alpha: 0.3)),
             ),
             child: Row(children: [
-              const Icon(Icons.new_releases_outlined, color: Colors.red, size: 20),
-              const SizedBox(width: 8),
+              Icon(Icons.new_releases_outlined, color: cs.onPrimaryContainer, size: 20),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   _newAlertsCount == 1
                       ? '1 nouvelle alerte depuis votre dernière visite'
                       : '$_newAlertsCount nouvelles alertes depuis votre dernière visite',
-                  style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 13),
+                  style: tt.labelLarge?.copyWith(color: cs.onPrimaryContainer),
                 ),
               ),
             ]),
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         if (_latestError != null)
-          Center(child: Text(_latestError!, style: TextStyle(color: Theme.of(context).colorScheme.error)))
+          Center(child: Text(_latestError!, style: TextStyle(color: cs.error)))
         else if (!_isLoadingLatest && _latestRappels.isEmpty)
           Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text('Aucune alerte disponible.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              child: Text('Aucune alerte disponible.', style: TextStyle(color: cs.onSurfaceVariant)),
             ),
           )
         else
@@ -349,7 +339,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             builder: (context, constraints) {
               final cardWidth = constraints.maxWidth * 0.50;
               final imageHeight = cardWidth / 2.64;
-              final cardHeight = imageHeight + 80;
+              final cardHeight = imageHeight + 96;
               if (_isLoadingLatest) {
                 return SizedBox(
                   height: cardHeight,
@@ -357,7 +347,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: EdgeInsets.zero,
                     itemCount: 5,
-                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                    separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
                     itemBuilder: (_, __) => _AlertCardShimmer(width: cardWidth, height: cardHeight),
                   ),
                 );
@@ -368,22 +358,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   controller: _alertPageController,
                   itemCount: _latestRappels.length,
                   itemBuilder: (_, i) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                     child: _buildLatestRappelCard(_latestRappels[i], context),
                   ),
                 ),
               );
             },
           ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.list_alt),
-            label: const Text('Voir tous les rappels'),
-            style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RappelListScreen(categoryKey: 'all', categoryTitle: 'Tous les rappels'))),
-          ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: 'Voir tous les rappels',
+          icon: Icons.list_alt,
+          variant: AppButtonVariant.secondary,
+          expand: true,
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RappelListScreen(categoryKey: 'all', categoryTitle: 'Tous les rappels'))),
         ),
       ],
     );
@@ -405,14 +393,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// Placeholder affiché quand aucune image n'est disponible
-  Widget _categoryPlaceholder(String? categorie, ColorScheme cs) {
+  Widget _categoryPlaceholder(String? categorie, ColorScheme cs, TextTheme tt) {
     return Container(
       color: cs.surfaceContainerHighest,
       child: Center(
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(Icons.image_not_supported_outlined, size: 22, color: cs.onSurfaceVariant),
-          const SizedBox(height: 2),
-          Text('Image indisponible', style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant)),
+          const SizedBox(height: AppSpacing.xxs),
+          Text('Image indisponible', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
         ]),
       ),
     );
@@ -424,6 +412,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final dateStr = rappel['date_publication'] ?? '';
     final categorie = rappel['categorie_de_produit'] as String?;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     String formattedDate = '';
     bool isNew = false;
     if (dateStr.isNotEmpty) {
@@ -435,75 +424,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     final rawImageUrl = _extractFirstImageUrl(rappel['liens_vers_les_images']);
 
-    return Card(
+    return AppCard(
       margin: EdgeInsets.zero,
-      clipBehavior: Clip.hardEdge,
-      child: InkWell(
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RappelDetailsPage(rappel: rappel))),
-        child: Column(children: [
-          // Image responsive (s'adapte à la largeur de la carte)
-          Stack(children: [
-            AspectRatio(
-              aspectRatio: 2.64,
-              child: rawImageUrl != null
-                  ? OfflineImage(
-                      ImageUtils.proxiedUrl(rawImageUrl),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_) => _categoryPlaceholder(categorie, cs),
-                    )
-                  : _categoryPlaceholder(categorie, cs),
+      padding: EdgeInsets.zero,
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RappelDetailsPage(rappel: rappel))),
+      child: Column(children: [
+        // Image responsive (s'adapte à la largeur de la carte)
+        Stack(children: [
+          AspectRatio(
+            aspectRatio: 2.64,
+            child: rawImageUrl != null
+                ? OfflineImage(
+                    ImageUtils.proxiedUrl(rawImageUrl),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_) => _categoryPlaceholder(categorie, cs, tt),
+                  )
+                : _categoryPlaceholder(categorie, cs, tt),
+          ),
+          if (isNew)
+            const Positioned(
+              top: AppSpacing.sm, right: AppSpacing.sm,
+              child: AppBadge(label: 'NOUVEAU'),
             ),
-            if (isNew)
-              Positioned(
-                top: 8, right: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(8)),
-                  child: Text('NOUVEAU', style: TextStyle(color: cs.onPrimary, fontSize: 10, fontWeight: FontWeight.bold)),
-                ),
-              ),
-          ]),
-          // Description centrée
-          Expanded(
-            child: ClipRect(
-              child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        ]),
+        // Description centrée
+        Expanded(
+          child: ClipRect(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, height: 1.3),
+                    style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                   ),
                   if (brand.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       brand,
-                      style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
+                      style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                     ),
                   ],
                   if (formattedDate.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(Icons.calendar_today_outlined, size: 12, color: cs.primary),
-                      const SizedBox(width: 4),
-                      Text(formattedDate, style: TextStyle(color: cs.primary, fontSize: 12, fontWeight: FontWeight.w600)),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(formattedDate, style: tt.labelMedium?.copyWith(color: cs.primary)),
                     ]),
                   ],
                 ],
               ),
             ),
-            ),
           ),
-        ]),
-      ),
+        ),
+      ]),
     );
   }
   Widget _buildCategoriesSection(BuildContext context) {
@@ -515,8 +498,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       {'icon': Icons.home, 'title': 'Maison', 'key': 'maison_habitat'},
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _buildSectionTitle('Explorer par categories', Theme.of(context).colorScheme.primary),
-      const SizedBox(height: 14),
+      const SectionHeader(title: 'Explorer par categories'),
+      const SizedBox(height: AppSpacing.lg),
       SizedBox(
         height: 100,
         child: ListView(
@@ -524,138 +507,125 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: cats.map((cat) => _buildCategoryItem(context, icon: cat['icon'] as IconData, title: cat['title'] as String, categoryKey: cat['key'] as String)).toList(),
         ),
       ),
-      const SizedBox(height: 12),
-      SizedBox(
-        width: double.infinity,
-        child: ElevatedButton.icon(
-          icon: const Icon(Icons.category),
-          label: const Text('Toutes les categories'),
-          style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CategoriesScreen())),
-        ),
+      const SizedBox(height: AppSpacing.md),
+      AppButton(
+        label: 'Toutes les categories',
+        icon: Icons.category,
+        expand: true,
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CategoriesScreen())),
       ),
     ]);
   }
 
   Widget _buildCategoryItem(BuildContext context, {required IconData icon, required String title, required String categoryKey}) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(right: 16),
+      padding: const EdgeInsets.only(right: AppSpacing.lg),
       child: GestureDetector(
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RappelListScreen(categoryKey: categoryKey, categoryTitle: title))),
         child: Column(children: [
           Container(
             width: 64, height: 64,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
+              color: cs.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: cs.primary.withValues(alpha: 0.2)),
             ),
-            child: Icon(icon, size: 30, color: Theme.of(context).colorScheme.primary),
+            child: Icon(icon, size: 30, color: cs.primary),
           ),
-          const SizedBox(height: 6),
-          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+          const SizedBox(height: AppSpacing.sm),
+          Text(title, style: tt.bodySmall?.copyWith(fontWeight: FontWeight.w500)),
         ]),
       ),
     );
   }
   Widget _buildFeatureGrid(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final brightness = Theme.of(context).brightness;
     final features = [
-      {'icon': Icons.notifications_active, 'title': 'Alertes temps reel', 'description': 'Donnees a jour a chaque connexion.', 'color': Colors.blue},
-      {'icon': Icons.qr_code_scanner, 'title': 'Scan produits', 'description': 'Verifiez par scan code-barres.', 'color': Colors.green},
-      {'icon': Icons.favorite, 'title': 'Favoris', 'description': 'Sauvegardez les rappels.', 'color': Colors.red},
-      {'icon': Icons.search, 'title': 'Recherche', 'description': 'Trouvez par marque ou ref.', 'color': Colors.orange},
+      {'icon': Icons.notifications_active, 'title': 'Alertes temps reel', 'description': 'Donnees a jour a chaque connexion.'},
+      {'icon': Icons.qr_code_scanner, 'title': 'Scan produits', 'description': 'Verifiez par scan code-barres.'},
+      {'icon': Icons.favorite, 'title': 'Favoris', 'description': 'Sauvegardez les rappels.'},
+      {'icon': Icons.search, 'title': 'Recherche', 'description': 'Trouvez par marque ou ref.'},
     ];
-    Widget featureCard(Map<String, dynamic> f) {
-      final color = f['color'] as Color;
+    Widget featureCard(int index) {
+      final f = features[index];
+      final color = AppColors.accent(index, brightness);
       return Expanded(
-        child: Card(
-          elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Container(
-                width: 44, height: 44,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-                child: Icon(f['icon'] as IconData, size: 24, color: color),
-              ),
-              const SizedBox(height: 10),
-              Text(f['title'] as String, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
-              const SizedBox(height: 4),
-              Text(f['description'] as String, style: const TextStyle(fontSize: 11, color: Colors.grey), textAlign: TextAlign.center),
-            ]),
-          ),
+        child: AppCard(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(
+              width: 44, height: 44,
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: Icon(f['icon'] as IconData, size: 24, color: color),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(f['title'] as String, style: tt.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+            const SizedBox(height: AppSpacing.xs),
+            Text(f['description'] as String, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant, fontWeight: FontWeight.w400), textAlign: TextAlign.center),
+          ]),
         ),
       );
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _buildSectionTitle('Fonctionnalites', Colors.purple),
-      const SizedBox(height: 14),
+      SectionHeader(title: 'Fonctionnalites', accentColor: cs.secondary),
+      const SizedBox(height: AppSpacing.lg),
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          featureCard(features[0]),
-          const SizedBox(width: 12),
-          featureCard(features[1]),
+          featureCard(0),
+          const SizedBox(width: AppSpacing.md),
+          featureCard(1),
         ]),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpacing.md),
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          featureCard(features[2]),
-          const SizedBox(width: 12),
-          featureCard(features[3]),
+          featureCard(2),
+          const SizedBox(width: AppSpacing.md),
+          featureCard(3),
         ]),
       ),
     ]);
   }
   Widget _buildNewsletterCard() {
     final cs = Theme.of(context).colorScheme;
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(Icons.notifications_active_outlined, color: cs.primary),
-            const SizedBox(width: 8),
-            const Text('Alertes instantanees', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          ]),
-          const SizedBox(height: 8),
-          Text(
-            _notificationsEnabled
-                ? 'Vous recevrez une notification des qu\'un nouveau rappel est publie.'
-                : 'Activez les notifications pour etre alerte des nouveaux rappels de produits.',
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: _notificationsEnabled
-                ? OutlinedButton.icon(
-                    icon: const Icon(Icons.notifications_off_outlined),
-                    label: const Text('Desactiver les notifications'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    onPressed: _isTogglingNotification ? null : _toggleNotifications,
-                  )
-                : ElevatedButton.icon(
-                    icon: _isTogglingNotification
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Icon(Icons.notifications_active),
-                    label: Text(_isTogglingNotification ? 'Activation...' : 'Activer les notifications'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    onPressed: _isTogglingNotification ? null : _toggleNotifications,
-                  ),
-          ),
+    final tt = Theme.of(context).textTheme;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.notifications_active_outlined, color: cs.primary),
+          const SizedBox(width: AppSpacing.sm),
+          Text('Alertes instantanees', style: tt.titleLarge),
         ]),
-      ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          _notificationsEnabled
+              ? 'Vous recevrez une notification des qu\'un nouveau rappel est publie.'
+              : 'Activez les notifications pour etre alerte des nouveaux rappels de produits.',
+          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _notificationsEnabled
+            ? AppButton(
+                label: 'Desactiver les notifications',
+                icon: Icons.notifications_off_outlined,
+                variant: AppButtonVariant.secondary,
+                expand: true,
+                onPressed: _isTogglingNotification ? null : _toggleNotifications,
+              )
+            : AppButton(
+                label: _isTogglingNotification ? 'Activation...' : 'Activer les notifications',
+                icon: Icons.notifications_active,
+                loading: _isTogglingNotification,
+                expand: true,
+                onPressed: _toggleNotifications,
+              ),
+      ]),
     );
   }
 
@@ -709,8 +679,9 @@ class _AlertCardShimmerState extends State<_AlertCardShimmer> with SingleTickerP
       builder: (_, __) => SizedBox(
         width: widget.width,
         height: widget.height,
-        child: Card(
+        child: AppCard(
         margin: EdgeInsets.zero,
+        padding: EdgeInsets.zero,
         child: Column(children: [
           AspectRatio(
             aspectRatio: 2.64, // comme l'image de la vraie carte
@@ -718,13 +689,13 @@ class _AlertCardShimmerState extends State<_AlertCardShimmer> with SingleTickerP
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(height: 12, width: double.infinity, decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: _anim.value), borderRadius: BorderRadius.circular(6))),
-                const SizedBox(height: 6),
-                Container(height: 12, width: 80, decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: _anim.value), borderRadius: BorderRadius.circular(6))),
+                Container(height: 12, width: double.infinity, decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: _anim.value), borderRadius: BorderRadius.circular(AppRadius.sm))),
+                const SizedBox(height: AppSpacing.sm),
+                Container(height: 12, width: 80, decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: _anim.value), borderRadius: BorderRadius.circular(AppRadius.sm))),
                 const Spacer(),
-                Container(height: 10, width: 70, decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: _anim.value), borderRadius: BorderRadius.circular(6))),
+                Container(height: 10, width: 70, decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: _anim.value), borderRadius: BorderRadius.circular(AppRadius.sm))),
               ]),
             ),
           ),
