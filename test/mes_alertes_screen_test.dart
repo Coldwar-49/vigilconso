@@ -6,9 +6,13 @@ import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/providers/mes_alertes_provider.dart';
 import 'package:vigiconso/screens/mes_alertes_screen.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'helpers/offline_overrides.dart';
 
 Widget _wrap(AsyncValue<List<Rappel>> value) => ProviderScope(
-      overrides: [mesAlertesProvider.overrideWith((ref) => value)],
+      overrides: [
+        ...offlineTestOverrides(),
+        mesAlertesProvider.overrideWith((ref) => value),
+      ],
       child: const MaterialApp(home: Scaffold(body: MesAlertesScreen())),
     );
 

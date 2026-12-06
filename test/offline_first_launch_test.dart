@@ -106,9 +106,13 @@ void main() {
 
       await t.tap(find.text('Alertes'));
       await t.pump(const Duration(milliseconds: 100));
-      expect(find.text(gateText), findsNothing);
       expect(find.byType(AlertesScreen), findsOneWidget);
-      expect(find.text('Abonnements'), findsWidgets);
+      // Plan 04-12 : seul le sous-onglet Fil affiche la vue D-08.
+      expect(find.text(gateText), findsOneWidget);
+      await t.tap(find.widgetWithText(Tab, 'Abonnements'));
+      await t.pump(const Duration(milliseconds: 600));
+      // Le sous-onglet Abonnements reste sélectionnable (non bloqué).
+      expect(find.widgetWithText(Tab, 'Abonnements'), findsOneWidget);
       await teardownTree(t);
     });
 

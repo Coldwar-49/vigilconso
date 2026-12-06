@@ -8,6 +8,7 @@ import 'package:vigiconso/providers/mes_alertes_provider.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 import 'package:vigiconso/screens/alertes_screen.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'helpers/offline_overrides.dart';
 
 class _LoadingSubscriptionNotifier extends SubscriptionNotifier {
   @override
@@ -25,6 +26,7 @@ class _FilledSubscriptionNotifier extends SubscriptionNotifier {
 Widget _app(SubscriptionNotifier Function() notifier, {bool loading = false}) {
   return ProviderScope(
     overrides: [
+      ...offlineTestOverrides(),
       subscriptionProvider.overrideWith(notifier),
       mesAlertesProvider.overrideWith((ref) => loading
           ? const AsyncValue.loading()
