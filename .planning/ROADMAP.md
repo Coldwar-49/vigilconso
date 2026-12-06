@@ -163,7 +163,7 @@ Plans:
 - [x] 04-10-PLAN.md — Tâche de fond workmanager 6 h, manifeste et exclusions de sauvegarde, config iOS
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 04-11-PLAN.md — (vague 5) Shell (init, déclencheurs, écran D-08 seulement sans réseau) et accueil BDD d'abord avec date de synchro
+- [x] 04-11-PLAN.md — (vague 5) Shell (init, déclencheurs, écran D-08 seulement sans réseau) et accueil BDD d'abord avec date de synchro
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 04-12-PLAN.md — (vague 6) Liste et Fil : bandeau/date, mention 30 jours et état vide hors ligne, synchro forcée, retrait de `CacheIndicator`
