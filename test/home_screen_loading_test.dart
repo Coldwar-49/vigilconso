@@ -9,6 +9,8 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/screens/home_screen.dart';
 
+import 'helpers/offline_overrides.dart';
+
 void main() {
   for (final size in const [Size(800, 600), Size(1280, 720)]) {
     testWidgets('chargement sans erreur en ${size.width.toInt()} px',
@@ -21,7 +23,9 @@ void main() {
 
       await http.runWithClient(() async {
         await tester.pumpWidget(
-            const ProviderScope(child: MaterialApp(home: HomeScreen())));
+            ProviderScope(
+            overrides: offlineTestOverrides(),
+            child: const MaterialApp(home: HomeScreen())));
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull);
 

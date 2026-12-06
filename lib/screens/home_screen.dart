@@ -4,7 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/data/local_rappel_store.dart';
+import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/services/alerts_notifier.dart';
+import 'package:vigiconso/widgets/offline_image.dart';
+import 'package:vigiconso/widgets/sync_status_banner.dart';
 import 'package:vigiconso/screens/barcode_scanner.dart';
 import 'package:vigiconso/screens/categories_screen.dart';
 import 'package:vigiconso/screens/rappel_screen.dart';
@@ -31,6 +35,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _isLoadingLatest = true;
   String? _latestError;
   int _newAlertsCount = 0;
+  DateTime? _sessionLastSeen;
+  bool _sessionLastSeenLoaded = false;
   bool _notificationsEnabled = false;
   bool _isTogglingNotification = false;
   final TextEditingController _searchController = TextEditingController();
@@ -64,10 +70,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
-  Future<void> _loadLatestRappels({bool forceRefresh = false}) async {
+  Future<void> _loadLatestRappels() async {
     setState(() { _isLoadingLatest = true; _latestError = null; });
     try {
-      final results = await RappelService.fetchLatestRappels(limit: 5);
+      final local = ref.read(localRappelStoreProvider);
+      List<dynamic> results = const [];
+      try {
+        results = await local.latest(limit: 5);
+      } catch (_) {
+        results = const [];
+      }
+      if (results.isEmpty) {
+        results = await RappelService.fetchLatestRappels(limit: 5, local: local);
+      }
       if (mounted) {
         final newCount = await _countNewAlerts(results);
         await _saveLastSeenDate(results);
@@ -85,12 +100,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  Future<void> _forceSync() async {
+    await ref.read(syncControllerProvider.notifier).sync(force: true);
+    await _loadLatestRappels();
+  }
+
   /// Compte les alertes plus récentes que la dernière visite
   Future<int> _countNewAlerts(List<dynamic> rappels) async {
-    final prefs = await SharedPreferences.getInstance();
-    final lastSeenStr = prefs.getString('last_seen_alert_date');
-    if (lastSeenStr == null) return 0;
-    final lastSeen = DateTime.tryParse(lastSeenStr);
+    if (!_sessionLastSeenLoaded) {
+      final prefs = await SharedPreferences.getInstance();
+      final lastSeenStr = prefs.getString('last_seen_alert_date');
+      _sessionLastSeen =
+          lastSeenStr == null ? null : DateTime.tryParse(lastSeenStr);
+      _sessionLastSeenLoaded = true;
+    }
+    final lastSeen = _sessionLastSeen;
     if (lastSeen == null) return 0;
     int count = 0;
     for (final r in rappels) {
@@ -140,6 +164,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
+    ref.listen(syncControllerProvider.select((s) => s.lastSuccessAt),
+        (prev, next) {
+      if (next != null && next != prev) _loadLatestRappels();
+    });
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
@@ -152,7 +180,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ? FloatingActionButton(mini: true, onPressed: _scrollToTop, backgroundColor: primaryColor, child: const Icon(Icons.arrow_upward))
           : null,
       body: RefreshIndicator(
-        onRefresh: () => _loadLatestRappels(forceRefresh: true),
+        onRefresh: _forceSync,
         child: SingleChildScrollView(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -273,12 +301,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SyncStatusBanner(),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           _buildSectionTitle('Dernieres alertes', Colors.red),
           TextButton.icon(
             icon: const Icon(Icons.refresh, size: 16),
             label: const Text('Rafraichir'),
-            onPressed: () => _loadLatestRappels(forceRefresh: true),
+            onPressed: _forceSync,
           ),
         ]),
         if (_newAlertsCount > 0) ...[
@@ -417,17 +446,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             AspectRatio(
               aspectRatio: 2.64,
               child: rawImageUrl != null
-                  ? Image.network(
+                  ? OfflineImage(
                       ImageUtils.proxiedUrl(rawImageUrl),
                       fit: BoxFit.cover,
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return Container(
-                          color: cs.primaryContainer,
-                          child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: cs.primary))),
-                        );
-                      },
-                      errorBuilder: (_, __, ___) => _categoryPlaceholder(categorie, cs),
+                      errorBuilder: (_) => _categoryPlaceholder(categorie, cs),
                     )
                   : _categoryPlaceholder(categorie, cs),
             ),
