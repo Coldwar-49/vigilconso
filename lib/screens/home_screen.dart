@@ -21,6 +21,12 @@ import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/services/read_status_service.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 
+/// Ratio largeur/hauteur de l'image des cartes d'alerte.
+const double _imageAspect = 2.64;
+
+/// Part de la largeur visible occupée par une carte d'alerte (moitié de l'ancienne).
+const double _cardFraction = 0.25;
+
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -45,7 +51,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _alertPageController = PageController(viewportFraction: 0.5);
+    _alertPageController = PageController(viewportFraction: _cardFraction);
     _scrollController.addListener(() {
       if (_scrollController.offset > 300 && !_showScrollToTopButton) {
         setState(() => _showScrollToTopButton = true);
@@ -226,7 +232,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ]),
               const SizedBox(height: AppSpacing.sm),
-              Text('Protegez-vous contre les produits rappeles', style: tt.bodyLarge?.copyWith(color: cs.onPrimary.withValues(alpha: 0.9))),
+              Text('Vos achats surveillés, votre famille protégée', style: tt.bodyLarge?.copyWith(color: cs.onPrimary.withValues(alpha: 0.9))),
               const SizedBox(height: AppSpacing.lg),
               // Barre de recherche rapide
               TextField(
@@ -337,9 +343,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         else
           LayoutBuilder(
             builder: (context, constraints) {
-              final cardWidth = constraints.maxWidth * 0.50;
-              final imageHeight = cardWidth / 2.64;
-              final cardHeight = imageHeight + 96;
+              final cardWidth = constraints.maxWidth * _cardFraction;
+              final imageHeight = cardWidth / _imageAspect;
+              final cardHeight = imageHeight + 112;
               if (_isLoadingLatest) {
                 return SizedBox(
                   height: cardHeight,
@@ -376,22 +382,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ],
     );
   }
-  /// Extrait la première URL d'image valide depuis le champ liens_vers_les_images
-  String? _extractFirstImageUrl(dynamic imagesData) {
-    if (imagesData is String && imagesData.isNotEmpty) {
-      final parts = imagesData.split(RegExp(r'[,;|\s]+'));
-      for (final part in parts) {
-        final trimmed = part.trim();
-        if (trimmed.startsWith('http')) return trimmed;
-      }
-    } else if (imagesData is List) {
-      for (final item in imagesData) {
-        if (item is String && item.startsWith('http')) return item;
-      }
-    }
-    return null;
-  }
-
   /// Placeholder affiché quand aucune image n'est disponible
   Widget _categoryPlaceholder(String? categorie, ColorScheme cs, TextTheme tt) {
     return Container(
@@ -422,7 +412,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         isNew = DateTime.now().difference(parsed).inDays <= 7;
       } catch (_) { formattedDate = dateStr; }
     }
-    final rawImageUrl = _extractFirstImageUrl(rappel['liens_vers_les_images']);
+    final rawImageUrl = ImageUtils.firstImageUrl(rappel['liens_vers_les_images']);
 
     return AppCard(
       margin: EdgeInsets.zero,
@@ -432,10 +422,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // Image responsive (s'adapte à la largeur de la carte)
         Stack(children: [
           AspectRatio(
-            aspectRatio: 2.64,
+            aspectRatio: _imageAspect,
             child: rawImageUrl != null
                 ? OfflineImage(
-                    ImageUtils.proxiedUrl(rawImageUrl),
+                    rawImageUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (_) => _categoryPlaceholder(categorie, cs, tt),
                   )
@@ -451,7 +441,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Expanded(
           child: ClipRect(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -684,7 +674,7 @@ class _AlertCardShimmerState extends State<_AlertCardShimmer> with SingleTickerP
         padding: EdgeInsets.zero,
         child: Column(children: [
           AspectRatio(
-            aspectRatio: 2.64, // comme l'image de la vraie carte
+            aspectRatio: _imageAspect, // comme l'image de la vraie carte
             child: Container(color: cs.primaryContainer.withValues(alpha: _anim.value)),
           ),
           Expanded(
