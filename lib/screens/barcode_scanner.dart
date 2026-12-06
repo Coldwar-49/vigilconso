@@ -3,6 +3,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../design/design.dart';
 import '../services/scan_lookup_service.dart';
 import '../widgets/scan_result_view.dart';
 
@@ -162,6 +163,9 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final rc = context.riskColors;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Vérification des rappels'),
@@ -169,26 +173,26 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
       body: SingleChildScrollView(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
                 Icon(
                   _result?.outcome == ScanOutcome.recalled
                       ? Icons.warning_amber_rounded
                       : Icons.qr_code_scanner,
                   size: 80,
                   color: _result?.outcome == ScanOutcome.recalled
-                      ? Colors.red
-                      : Theme.of(context).primaryColor,
+                      ? rc.grave
+                      : cs.primary,
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: AppSpacing.xxl),
                 if (_isLoading)
                   const Column(
                     children: [
                       CircularProgressIndicator(),
-                      SizedBox(height: 20),
+                      SizedBox(height: AppSpacing.xl),
                       Text('Consultation de la base de rappels...'),
                     ],
                   ),
@@ -196,35 +200,34 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                   ScanResultView(result: _result!),
                 if (!_isLoading && _result == null)
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.grey.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey),
+                      color: cs.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      border: Border.all(color: cs.outlineVariant),
                     ),
                     child: Text(
                       _statusMessage,
-                      style: const TextStyle(fontSize: 16, height: 1.5),
+                      style: tt.bodyLarge?.copyWith(height: 1.5),
                     ),
                   ),
-                const SizedBox(height: 40),
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('Scanner un produit'),
-                  onPressed: _isLoading ? null : _scanBarcode,
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 30, vertical: 15),
-                    minimumSize: const Size(250, 50),
+                const SizedBox(height: AppSpacing.xxxl),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 250),
+                  child: AppButton(
+                    label: 'Scanner un produit',
+                    icon: Icons.qr_code_scanner,
+                    onPressed: _isLoading ? null : _scanBarcode,
                   ),
                 ),
                 if (_lastScannedBarcode != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 16.0),
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Vérifier à nouveau'),
+                    padding: const EdgeInsets.only(top: AppSpacing.lg),
+                    child: AppButton(
+                      label: 'Vérifier à nouveau',
+                      icon: Icons.refresh,
+                      variant: AppButtonVariant.secondary,
                       onPressed: _isLoading
                           ? null
                           : () async {
