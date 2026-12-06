@@ -40,7 +40,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   Future<void> _checkFavoriteStatus() async {
-    final id = widget.rappel['reference_fiche'] ?? widget.rappel['libelle'] ?? '';
+    final id = FavoritesService.favoriteKey(Map<String, dynamic>.from(widget.rappel));
     final fav = await FavoritesService.isFavorite(id);
     if (mounted) setState(() => _isFavorite = fav);
   }
@@ -53,7 +53,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
 
   Future<void> _toggleFavorite() async {
     await FavoritesService.toggleFavorite(Map<String, dynamic>.from(widget.rappel));
-    final id = widget.rappel['reference_fiche'] ?? widget.rappel['libelle'] ?? '';
+    final id = FavoritesService.favoriteKey(Map<String, dynamic>.from(widget.rappel));
     final fav = await FavoritesService.isFavorite(id);
     if (mounted) {
       setState(() => _isFavorite = fav);

@@ -42,7 +42,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   Widget _buildFavCard(Map<String, dynamic> rappel) {
     final title = rappel['libelle'] ?? rappel['libelle_produit'] ?? 'Produit sans nom';
     final brand = rappel['marque_produit'] ?? rappel['nom_marque'] ?? '';
-    final id = rappel['reference_fiche'] ?? rappel['libelle'] ?? '';
+    final id = FavoritesService.favoriteKey(Map<String, dynamic>.from(rappel));
     final rawImageUrl = _extractFirstImageUrl(rappel['liens_vers_les_images']);
     final cs = Theme.of(context).colorScheme;
 
@@ -183,7 +183,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                       if (confirm == true) {
                         final maps = await FavoritesService.getFavorites();
                         for (final f in maps) {
-                          await FavoritesService.removeFavorite(f['reference_fiche'] ?? f['libelle'] ?? '');
+                          await FavoritesService.removeFavorite(FavoritesService.favoriteKey(Map<String, dynamic>.from(f)));
                         }
                         ref.invalidate(favoritesProvider);
                       }
