@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/app_database.dart';
 import '../data/local_rappel_store.dart';
+import '../utils/intl_init.dart';
 import '../utils/network_policy.dart';
 import 'image_store.dart';
 import 'sync_service.dart';
@@ -12,7 +13,8 @@ import 'widget_payload.dart';
 import 'widget_service.dart';
 
 /// Corps testable de la synchronisation en arrière-plan (sans workmanager).
-/// Retourne false en cas d'échec (le planificateur réessaiera).
+/// Retourne false si la synchro OU le rafraîchissement du widget échoue
+/// (le planificateur réessaiera).
 Future<bool> runBackgroundSync({
   AppDatabase? db,
   ImageStore? images,
@@ -21,6 +23,7 @@ Future<bool> runBackgroundSync({
 }) async {
   final database = db ?? AppDatabase();
   try {
+    await ensureFrDateFormatting(); // CR-01 : main() ne tourne pas dans l'isolate Workmanager
     final store = LocalRappelStore(database);
     final imgs = images ?? ImageStore();
 
@@ -42,15 +45,16 @@ Future<bool> runBackgroundSync({
         debugPrint('Background prefetch: $e');
       }
     }
-    if (result.success) {
-      // Avant database.close() ; un échec du widget ne change pas le retour.
-      try {
-        await (widgetRefresher ?? WidgetSync.refresh)(store);
-      } catch (e) {
-        debugPrint('Background widget refresh: $e');
-      }
+    if (!result.success) return false;
+    // Avant database.close(). Un échec du widget n'est plus silencieux :
+    // false => Workmanager réessaie (backoff) et l'erreur est journalisée.
+    try {
+      await (widgetRefresher ?? WidgetSync.refresh)(store);
+    } catch (e, st) {
+      debugPrint('BackgroundSync: widget refresh FAILED: $e\n$st');
+      return false;
     }
-    return result.success;
+    return true;
   } finally {
     await database.close();
   }

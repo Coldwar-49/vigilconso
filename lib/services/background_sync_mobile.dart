@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
 
+import '../utils/intl_init.dart';
 import 'background_sync_runner.dart';
 
 /// Point d'entrée du moteur Flutter d'arrière-plan.
@@ -10,8 +11,10 @@ import 'background_sync_runner.dart';
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
+      await ensureFrDateFormatting();
       return await runBackgroundSync();
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('BackgroundSync task "$task" FAILED: $e\n$st');
       return false;
     }
   });

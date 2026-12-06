@@ -11,6 +11,7 @@ import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/services/background_sync.dart';
 import 'package:vigiconso/services/background_sync_runner.dart';
 import 'package:vigiconso/services/image_store.dart';
+import 'package:vigiconso/services/widget_payload.dart';
 
 import 'helpers/test_database.dart';
 
@@ -109,7 +110,7 @@ void main() {
     expect(ok, isFalse);
   });
 
-  test('refresher appelé avant fermeture de la base ; échec sans effet',
+  test('refresher appelé avant fermeture de la base ; échec -> false',
       () async {
     final db = newTestDatabase();
     var calls = 0;
@@ -127,9 +128,29 @@ void main() {
       ),
       _ok,
     );
-    expect(ok, isTrue);
+    expect(ok, isFalse);
     expect(calls, 1);
     expect(countBeforeClose, 2);
+  });
+
+  test('refresher réel sans initialisation de la locale : true', () async {
+    final db = newTestDatabase();
+    Map<String, String>? captured;
+    final ok = await withClient(
+      () => runBackgroundSync(
+        db: db,
+        images: FakeImages(),
+        connectivity: () async => [ConnectivityResult.mobile],
+        widgetRefresher: (store) async {
+          final p = await WidgetPayload.build(store);
+          captured = p.toPrefs();
+        },
+      ),
+      _ok,
+    );
+    expect(ok, isTrue);
+    expect(captured!['date_pub'], isNotEmpty);
+    expect(captured!['rappel_id'], isNotEmpty);
   });
 
   test('refresher non appelé si la synchro échoue', () async {
