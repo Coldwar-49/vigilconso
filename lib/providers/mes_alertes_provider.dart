@@ -3,10 +3,24 @@
 // When subscriptions are empty, returns an empty list (never all rappels).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/services/subscription_service.dart';
+
+/// Indique si le dernier résultat du Fil provient de la base locale (D-14).
+class FilSourceNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool v) {
+    if (state != v) state = v;
+  }
+}
+
+final filFromLocalProvider =
+    NotifierProvider<FilSourceNotifier, bool>(FilSourceNotifier.new);
 
 /// Recalls fetched for the current subscriptions.
 final alertesRappelsProvider = FutureProvider<List<Rappel>>((ref) async {
@@ -14,6 +28,10 @@ final alertesRappelsProvider = FutureProvider<List<Rappel>>((ref) async {
   final results = await RappelService.fetchSubscribedRappels(
     brands: subs.brands,
     categories: subs.categories,
+    local: ref.read(localRappelStoreProvider),
+    // Appelé après l'attente HTTP : jamais pendant le build du provider.
+    onSource: (fromLocal) =>
+        ref.read(filFromLocalProvider.notifier).set(fromLocal),
   );
   return results.map(Rappel.fromJson).toList();
 });

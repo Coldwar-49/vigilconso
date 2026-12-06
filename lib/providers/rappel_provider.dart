@@ -5,6 +5,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart' show StateProvider;
+import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/services/rappel_service.dart';
 
@@ -53,6 +54,7 @@ class RappelNotifier extends AsyncNotifier<List<Rappel>> {
     final result = await RappelService.fetchRappels(
       categoryKey: categoryKey,
       forceRefresh: forceRefresh,
+      local: ref.read(localRappelStoreProvider),
     );
     // Side-effect: cache flag for CacheIndicator (UX-05)
     if (!isStale()) {

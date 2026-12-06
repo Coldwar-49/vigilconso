@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/models/rappel.dart';
+import 'helpers/test_database.dart';
 import 'package:vigiconso/providers/rappel_provider.dart';
 import 'package:vigiconso/screens/rappel_screen.dart';
 import 'package:vigiconso/services/rappel_service.dart';
@@ -98,7 +100,10 @@ void main() {
   test("le chargement initial n'écrase pas la catégorie demandée", () async {
     SharedPreferences.setMockInitialValues({});
     await http.runWithClient(() async {
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+          overrides: [
+            localRappelStoreProvider.overrideWithValue(LocalRappelStore(newTestDatabase())),
+          ]);
       addTearDown(container.dispose);
       container.listen(rappelServiceProvider, (_, __) {});
       await container
