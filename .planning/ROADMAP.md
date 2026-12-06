@@ -49,7 +49,7 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
 Plans:
 **Wave 1**
 
-- [ ] 07-01-PLAN.md — Tokens (couleurs, espacements, rayons), typographie Inter, RiskLevel/RiskColors, AppTheme clair/sombre, branchement main.dart (vague 1)
+- [x] 07-01-PLAN.md — Tokens (couleurs, espacements, rayons), typographie Inter, RiskLevel/RiskColors, AppTheme clair/sombre, branchement main.dart (vague 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -125,7 +125,7 @@ Plans:
 | 4. Mode Offline | v2.0 | 16/16 | Complete | 2026-12-06 |
 | 5. Widget Home Screen Android | v2.0 | 6/6 | Complete | 2026-12-06 |
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
-| 7. Système de design | v2.1 | 0/? | Not started | - |
+| 7. Système de design | v2.1 | 1/9 | In Progress|  |
 | 8. Nouvel accueil | v2.1 | 0/? | Not started | - |
 | 9. Refonte des écrans | v2.1 | 0/? | Not started | - |
 | 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
