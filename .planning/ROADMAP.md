@@ -42,7 +42,17 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
   3. En passant au thème sombre, l'utilisateur retrouve la même identité avec des textes et boutons lisibles
   4. Les écrans partagent les mêmes tailles de texte et les mêmes marges
   5. Les cartes, boutons, puces, badges de risque et en-têtes viennent de composants partagés, et les écrans existants les utilisent déjà là où ils remplacent un équivalent
-**Plans**: TBD
+**Plans**: 9 plans
+Plans:
+- [ ] 07-01-PLAN.md — Tokens (couleurs, espacements, rayons), typographie Inter, RiskLevel/RiskColors, AppTheme clair/sombre, branchement main.dart (vague 1)
+- [ ] 07-02-PLAN.md — Police Inter embarquée + licence OFL, déclaration pubspec (vague 2)
+- [ ] 07-03-PLAN.md — Composants partagés AppCard/AppButton/AppChip/AppBadge/RiskBadge/SectionHeader + helpers de test pumpThemed et style_scan (vague 2)
+- [ ] 07-04-PLAN.md — Migration RappelCard, squelettes, résultat de scan, scanner (vague 3)
+- [ ] 07-05-PLAN.md — Migration recherche (carte partagée) et panneau de filtres (vague 3)
+- [ ] 07-06-PLAN.md — Migration accueil et catégories (vague 3)
+- [ ] 07-07-PLAN.md — Migration fiche détail, favoris, liste par catégorie (vague 3)
+- [ ] 07-08-PLAN.md — Migration onboarding, contact, À propos, alertes, widgets d'état (vague 3)
+- [ ] 07-09-PLAN.md — Garde globale anti-styles en dur, suite complète, validation visuelle clair/sombre (vague 4)
 **UI hint**: yes
 
 ### Phase 8: Nouvel accueil
