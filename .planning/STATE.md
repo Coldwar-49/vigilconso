@@ -2,9 +2,10 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
-status: milestone_complete
-stopped_at: Milestone complete (Phase 06 was final phase)
-last_updated: 2026-12-06T15:32:01.291Z
+status: Awaiting next milestone
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-12-06T15:56:37.926Z"
+last_activity: 2026-12-06 — Milestone v2.0 completed and archived
 progress:
   total_phases: 6
   completed_phases: 6
@@ -82,3 +83,32 @@ See: `.planning/PROJECT.md` (updated 2026-06-16)
 Last session: 2026-12-06T15:03:41.470Z
 Stopped at: Completed 05-01-PLAN.md
 Next: run the device checks when a phone is available, then /gsd-verify-work 4. Otherwise /gsd-discuss-phase 5. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.
+
+## Deferred Items
+
+Items acknowledged and deferred at milestone close on 2026-12-06:
+
+| Category | Item | Status |
+|----------|------|--------|
+| uat_gap | 01-HUMAN-UAT.md | partial |
+| uat_gap | 03-UAT.md | partial |
+| uat_gap | 05-UAT.md | partial |
+| uat_gap | 06-HUMAN-UAT.md | partial |
+| verification_gap | 01-VERIFICATION.md | human_needed |
+| verification_gap | 02-VERIFICATION.md | human_needed |
+| verification_gap | 03-VERIFICATION.md | human_needed |
+| verification_gap | 04-VERIFICATION.md | human_needed |
+| verification_gap | 05-VERIFICATION.md | human_needed |
+| verification_gap | 06-VERIFICATION.md | human_needed |
+| accepted_deviation | TECH-01 (typage complet des écrans, reporté en v2.1) | override dans 02-VERIFICATION.md |
+
+## Current Position
+
+Phase: Milestone v2.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-06 — Milestone v2.0 completed and archived
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
