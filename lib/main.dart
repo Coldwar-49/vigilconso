@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/app_theme.dart';
+import 'package:vigiconso/design/font_license.dart';
 import 'package:vigiconso/screens/main_screen.dart';
 import 'package:vigiconso/screens/onboarding_screen.dart';
 import 'package:vigiconso/services/background_sync.dart';
@@ -20,6 +21,7 @@ const String _oneSignalAppId = String.fromEnvironment(
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   await initializeDateFormatting('fr_FR');
   // Tâche de fond (mobile uniquement, ne lève jamais). La 1re sync est lancée
   // par SyncTriggerHost après le premier frame, jamais attendue ici (D-09).
