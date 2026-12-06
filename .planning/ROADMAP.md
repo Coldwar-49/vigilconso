@@ -172,7 +172,7 @@ Plans:
 - [x] 04-13-PLAN.md — (vague 7) Recherche hors ligne avec mention « 30 derniers jours », y compris sans résultat
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 04-14-PLAN.md — (vague 8) Favoris, fiche et cartes : photos hors ligne, téléchargement à l'ajout (D-19)
+- [x] 04-14-PLAN.md — (vague 8) Favoris, fiche et cartes : photos hors ligne, téléchargement à l'ajout (D-19)
 
 **Wave 9** *(blocked on Wave 8 completion)*
 - [ ] 04-15-PLAN.md — (vague 9) Enrichissement des anciens favoris par id sans perte, déclenché par une synchro réussie de la session
