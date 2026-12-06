@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vigiconso/models/rappel.dart';
 
@@ -66,6 +68,43 @@ void main() {
       expect(json['libelle'], 'Produit');
       expect(json['marque_produit'], 'Marque');
       expect(json['conditionnements'], 'Lot A, Lot B');
+    });
+
+    test('toJson keeps every API field (B4)', () {
+      final map = <String, dynamic>{
+        'id': 3,
+        'libelle': 'P',
+        'marque_produit': 'M',
+        'sous_categorie_produit': 'Lait',
+        'distributeurs': 'Leclerc',
+        'identification_produits': ['a', 'b'],
+        'numero_contact': '0123',
+      };
+      final json = Rappel.fromJson(map).toJson();
+      expect(json['sous_categorie_produit'], 'Lait');
+      expect(json['distributeurs'], 'Leclerc');
+      expect(json['identification_produits'], ['a', 'b']);
+      expect(json['numero_contact'], '0123');
+    });
+
+    test('toJson libelle fallback preserved', () {
+      expect(Rappel.fromJson({'modeles_ou_references': 'Ref X'}).toJson()['libelle'], 'Ref X');
+      final j = Rappel.fromJson(<String, dynamic>{}).toJson();
+      expect(j['libelle'], 'Produit inconnu');
+      expect(j['id'], 0);
+    });
+
+    test('const Rappel yields 17-key map', () {
+      const r = Rappel(id: 1, libelle: 'A', marqueProduit: 'B');
+      expect(r.toJson().length, 17);
+    });
+
+    test('toJson is encodable and a fresh map', () {
+      final r = Rappel.fromJson(<String, dynamic>{'id': 1, 'libelle': 'A', 'x': 1});
+      final j = r.toJson();
+      expect(() => jsonEncode(j), returnsNormally);
+      j['x'] = 2;
+      expect(r.raw['x'], 1);
     });
   });
 }
