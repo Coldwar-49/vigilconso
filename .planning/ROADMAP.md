@@ -178,7 +178,7 @@ Plans:
 - [x] 04-15-PLAN.md — (vague 9) Enrichissement des anciens favoris par id sans perte, déclenché par une synchro réussie de la session
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 04-16-PLAN.md — (vague 10) Porte de phase : suite complète, comptage live, APK, web, contrôle Image.network global, mise à jour sur l'APK de référence, vérification sur appareil
+- [x] 04-16-PLAN.md — (vague 10) Porte de phase : partie automatique verte ; vérification sur appareil Android reportée par l'utilisateur
 
 ---
 
