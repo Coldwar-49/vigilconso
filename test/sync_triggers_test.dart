@@ -112,6 +112,29 @@ void main() {
       e.dispose();
     });
 
+    test('W-4: syncSuccessTick bumped only by a real successful sync', () async {
+      final e = _Env();
+      int tick() => e.container.read(syncSuccessTickProvider);
+      e.store.last = DateTime.now().toUtc();
+      await Future<void>.delayed(Duration.zero);
+      await e.ctrl.refreshStatus();
+      expect(e.st.lastSuccessAt, isNotNull);
+      expect(tick(), 0); // build/refreshStatus
+      await e.ctrl.onResume(); // throttled -> skipped
+      expect(e.service.calls, 0);
+      expect(tick(), 0);
+      e.service.result =
+          const SyncResult(success: false, error: 'x', networkError: true);
+      await e.ctrl.sync(force: true); // failed
+      expect(tick(), 0);
+      e.service.result = const SyncResult(success: true);
+      await e.ctrl.sync(force: true);
+      expect(tick(), 1);
+      await e.ctrl.sync(); // throttled again
+      expect(tick(), 1);
+      e.dispose();
+    });
+
     test('network failure: failed AND offline, last success kept', () async {
       final e = _Env();
       final old = DateTime.now().toUtc().subtract(const Duration(days: 1));

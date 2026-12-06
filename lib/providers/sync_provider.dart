@@ -15,6 +15,18 @@ final syncServiceProvider = Provider<SyncService>((ref) => SyncService(
       images: ref.watch(imageStoreProvider),
     ));
 
+class SyncSuccessTick extends Notifier<int> {
+  @override
+  int build() => 0;
+  void bump() => state++;
+}
+
+/// Incrémenté après chaque SyncController.sync() réellement réussi (non
+/// ignoré) de cette session. Jamais touché par build(), refreshStatus(),
+/// le rechargement de statut d'onResume() ni par une sync échouée/ignorée.
+final syncSuccessTickProvider =
+    NotifierProvider<SyncSuccessTick, int>(SyncSuccessTick.new);
+
 class SyncController extends Notifier<SyncStatus> {
   static const throttle = Duration(minutes: 5);
   static const _reconnectDebounce = Duration(seconds: 2);
@@ -168,6 +180,7 @@ class SyncController extends Notifier<SyncStatus> {
         offline: false,
         clearError: true,
       );
+      if (!result.skipped) ref.read(syncSuccessTickProvider.notifier).bump();
     } else {
       state = state.copyWith(
         phase: SyncPhase.failed,

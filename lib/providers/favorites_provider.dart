@@ -5,15 +5,41 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/models/rappel.dart';
+import 'package:vigiconso/providers/sync_provider.dart';
+import 'package:vigiconso/services/favorites_enrichment.dart';
 import 'package:vigiconso/services/favorites_service.dart';
 import 'package:vigiconso/services/image_store_provider.dart';
 import 'package:vigiconso/utils/image_utils.dart';
 
+// État de session de l'enrichissement (D-02) : hors du notifier pour survivre
+// aux rebuilds (invalidateSelf).
+bool _enrichedThisSession = false;
+bool _enrichmentRunning = false;
+
 class FavoritesNotifier extends AsyncNotifier<List<Rappel>> {
+  @visibleForTesting
+  static void resetEnrichmentSessionForTest() {
+    _enrichedThisSession = false;
+    _enrichmentRunning = false;
+  }
+
   @override
   Future<List<Rappel>> build() async {
+    // Déclenché uniquement par une vraie sync réussie de la session (W-4).
+    ref.listen<int>(syncSuccessTickProvider, (prev, next) {
+      if (next > 0 && !_enrichedThisSession && !_enrichmentRunning) {
+        _enrichmentRunning = true;
+        unawaited(FavoritesEnrichment.run(local: ref.read(localRappelStoreProvider))
+            .then((o) {
+          if (o.complete) _enrichedThisSession = true;
+          if (o.enriched > 0) ref.invalidateSelf();
+        }).catchError((_) {}).whenComplete(() => _enrichmentRunning = false));
+      }
+    });
     final maps = await FavoritesService.getFavorites();
     return maps.map((m) => Rappel.fromJson(m)).toList();
   }
