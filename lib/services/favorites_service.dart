@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synchronized/synchronized.dart';
 
@@ -52,6 +53,50 @@ class FavoritesService {
   static Future<void> removeFavorite(String id) async {
     await _lock.synchronized(() async {
       await _removeFavoriteUnlocked(id);
+    });
+  }
+
+  static bool _isEmptyValue(dynamic v) =>
+      v == null ||
+      (v is String && v.trim().isEmpty) ||
+      (v is List && v.isEmpty) ||
+      (v is Map && v.isEmpty);
+
+  /// Complète des favoris existants avec des enregistrements frais (D-02).
+  /// Ne remplace que les entrées dont la clé correspond, au même rang ; une
+  /// valeur fraîche nulle/vide n'écrase jamais une valeur stockée. Retourne le
+  /// nombre d'entrées remplacées ; 0 sans écriture en cas d'abandon.
+  static Future<int> mergeEnriched(
+      Map<String, Map<String, dynamic>> freshByKey) async {
+    if (freshByKey.isEmpty) return 0;
+    return _lock.synchronized(() async {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_key);
+      if (raw == null) return 0;
+      final List<dynamic> stored = jsonDecode(raw) as List<dynamic>;
+      var replaced = 0;
+      final merged = <dynamic>[];
+      for (final f in stored) {
+        final entry = Map<String, dynamic>.from(f as Map);
+        final fresh = freshByKey[favoriteKey(entry)];
+        if (fresh == null) {
+          merged.add(f);
+          continue;
+        }
+        final cleaned = <String, dynamic>{
+          for (final e in fresh.entries)
+            if (!_isEmptyValue(e.value)) e.key: e.value,
+        };
+        merged.add({...entry, ...cleaned});
+        replaced++;
+      }
+      if (merged.length != stored.length) {
+        debugPrint('mergeEnriched: longueur modifiée, abandon');
+        return 0;
+      }
+      if (replaced == 0) return 0;
+      await prefs.setString(_key, jsonEncode(merged));
+      return replaced;
     });
   }
 
