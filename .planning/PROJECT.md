@@ -25,6 +25,7 @@ Permettre à n'importe quel consommateur français d'être alerté rapidement et
 - ✓ Barre de recherche sur l'écran d'accueil — existant
 - ✓ Mode sombre / clair (Material 3) — existant
 - ✓ Backend newsletter Node.js (Express + nodemailer + cron) — existant
+- ✓ Tests unitaires et widget, `flutter analyze` à 0 issue (TECH-11/12/13) — Validé en Phase 6 : tests et qualité finale
 
 ### Active
 
@@ -128,4 +129,4 @@ Ce document évolue à chaque transition de phase et à chaque milestone.
 4. Mettre à jour Context avec l'état actuel
 
 ---
-*Last updated: 2026-06-16 after initialization*
+*Last updated: 2026-12-06 after Phase 6 (tests et qualité finale) — jalon v2.0 terminé ; prérequis store et UAT phase 5 en suspens*
