@@ -2,57 +2,34 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
-status: planning
-last_updated: "2026-12-06T16:05:42.756Z"
+status: ready_to_plan
+last_updated: "2026-12-06T16:30:00.000Z"
 last_activity: 2026-12-06
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
   percent: 0
 ---
 
-# Project State: VigilConso v2.0
+# Project State: VigilConso v2.1
 
 ## Project Reference
 
 See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Planning next milestone (v2.1)
+**Current focus:** Phase 7 — Système de design
 
-## Current Status
+## Current Position
 
-**Active Phase:** Phase 5 — Widget Home Screen (Phase 4 implemented and merged; device checks pending)
-**Phase Goal:** L'utilisateur reçoit automatiquement des notifications pour les rappels qui le concernent.
+Phase: 7 of 10 (Système de design)
+Plan: — 
+Status: Ready to plan
+Last activity: 2026-12-06 — Roadmap v2.1 créé (4 phases, 16/16 exigences mappées)
 
-**What's done:**
-
-- [x] PROJECT.md initialisé
-- [x] config.json configuré (YOLO, standard, parallel, balanced)
-- [x] REQUIREMENTS.md défini (38 requirements v1)
-- [x] ROADMAP.md créé (6 phases)
-- [x] Phase 1 — Recherche & Filtres COMPLETE (4/4 plans, 35/35 tests, human UAT pending)
-  - SearchScreen + RappelService refactorisé
-  - FilterPanel + persistance filtres (19 tests)
-  - SearchHistoryService + autocomplétion (6 tests)
-  - ReadStatusService + badge NON LU (10 tests)
-- [x] Phase 2 — Refactoring & Qualité IMPLEMENTED (4/4 plans, 74/74 tests, **human checkpoint pending**)
-  - Rappel model typé + ImageUtils + DateUtils (02-01)
-  - Riverpod providers + FavoritesScreen shimmer (02-02)
-  - Bug fixes: barcode v2.1, contact HTTP POST, Lock favoris, camera lifecycle (02-03)
-  - RappelDetailsPage enrichi: dates, lots, action bar sticky, URL fix + favorites_shimmer_test (02-04)
-
-**What's next:**
-
-- Phase 3 — **Discuss → Plan → Execute**
-  - ALRT-01: Suivre des marques
-  - ALRT-02: Suivre des catégories
-  - ALRT-03: Notification push lors d'un match
-  - ALRT-04: Gestion des abonnements (CRUD)
-  - ALRT-05: Fil dédié aux rappels suivis
-  - UX-05: Indicateur cache vs. temps réel
+Progress: [░░░░░░░░░░] 0%
 
 ## Workflow
 
@@ -63,25 +40,29 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 - **Plan check:** Yes
 - **Verifier:** Yes
 
-## Phase History
+## Contrainte transverse
+
+Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque phase.
+
+## Phase History (v2.1)
 
 | Phase | Status | Completed |
 |-------|--------|-----------|
-| 1 — Recherche & Filtres | ✅ Complete | 2026-06-18 |
-| 2 — Refactoring & Qualité | ✅ Complete | 2026-06-20 |
-| 3 — Alertes Personnalisées | ⚠ Gaps found (4/4 plans executed, verification gaps_found) | — |
-| 4 — Mode Offline | ✅ Implemented, merged to main (16/16 plans; auto gate green; **device checks deferred**) | 2026-12-06 |
-| 5 — Widget Home Screen | ⬜ Pending | — |
-| 6 — Tests & Qualité Finale | ⬜ Pending | — |
+| 7 — Système de design | ⬜ Pending | — |
+| 8 — Nouvel accueil | ⬜ Pending | — |
+| 9 — Refonte des écrans | ⬜ Pending | — |
+| 10 — Finitions et accessibilité | ⬜ Pending | — |
 
----
-*State initialized: 2026-06-16*
+## Accumulated Context
 
-## Session Continuity
+### Decisions
 
-Last session: 2026-12-06T15:03:41.470Z
-Stopped at: Completed 05-01-PLAN.md
-Next: run the device checks when a phone is available, then /gsd-verify-work 4. Otherwise /gsd-discuss-phase 5. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.
+- v2.0 livrée (phases 1-6) ; v2.1 continue la numérotation à la phase 7.
+- v2.1 ne change que le design et la présentation : pas de nouvelle fonctionnalité métier.
+
+### Blockers/Concerns
+
+- Aucun pour le design. Dette v2.0 hors périmètre (TECH-01, QUAL-01/02, STORE-01, DEVC-01, IOS-01) : voir Future Requirements.
 
 ## Deferred Items
 
@@ -93,21 +74,11 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 | uat_gap | 03-UAT.md | partial |
 | uat_gap | 05-UAT.md | partial |
 | uat_gap | 06-HUMAN-UAT.md | partial |
-| verification_gap | 01-VERIFICATION.md | human_needed |
-| verification_gap | 02-VERIFICATION.md | human_needed |
-| verification_gap | 03-VERIFICATION.md | human_needed |
-| verification_gap | 04-VERIFICATION.md | human_needed |
-| verification_gap | 05-VERIFICATION.md | human_needed |
-| verification_gap | 06-VERIFICATION.md | human_needed |
-| accepted_deviation | TECH-01 (typage complet des écrans, reporté en v2.1) | override dans 02-VERIFICATION.md |
+| verification_gap | 01-VERIFICATION.md à 06-VERIFICATION.md | human_needed |
+| accepted_deviation | TECH-01 (typage complet des écrans, reporté) | override dans 02-VERIFICATION.md |
 
-## Current Position
+## Session Continuity
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-06 — Milestone v2.1 started
-
-## Operator Next Steps
-
-- Start the next milestone with /gsd-new-milestone
+Last session: 2026-12-06
+Stopped at: Roadmap v2.1 créé
+Next: `/gsd-plan-phase 7`

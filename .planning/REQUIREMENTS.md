@@ -61,31 +61,31 @@ Les 403 tests existants et `flutter analyze` à 0 issue restent verts à la fin 
 
 ## Traceability
 
-*Rempli par le roadmapper.*
+*Rempli par le roadmapper (2026-12-06).*
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DSGN-01 | — | Pending |
-| DSGN-02 | — | Pending |
-| DSGN-03 | — | Pending |
-| DSGN-04 | — | Pending |
-| HOME-01 | — | Pending |
-| HOME-02 | — | Pending |
-| HOME-03 | — | Pending |
-| HOME-04 | — | Pending |
-| SCRN-01 | — | Pending |
-| SCRN-02 | — | Pending |
-| SCRN-03 | — | Pending |
-| SCRN-04 | — | Pending |
-| POLISH-01 | — | Pending |
-| POLISH-02 | — | Pending |
-| POLISH-03 | — | Pending |
-| POLISH-04 | — | Pending |
+| DSGN-01 | Phase 7 | Pending |
+| DSGN-02 | Phase 7 | Pending |
+| DSGN-03 | Phase 7 | Pending |
+| DSGN-04 | Phase 7 | Pending |
+| HOME-01 | Phase 8 | Pending |
+| HOME-02 | Phase 8 | Pending |
+| HOME-03 | Phase 8 | Pending |
+| HOME-04 | Phase 8 | Pending |
+| SCRN-01 | Phase 9 | Pending |
+| SCRN-02 | Phase 9 | Pending |
+| SCRN-03 | Phase 9 | Pending |
+| SCRN-04 | Phase 9 | Pending |
+| POLISH-01 | Phase 10 | Pending |
+| POLISH-02 | Phase 10 | Pending |
+| POLISH-03 | Phase 10 | Pending |
+| POLISH-04 | Phase 10 | Pending |
 
 **Coverage:**
 - v2.1 requirements: 16 total
-- Mapped to phases: 0
-- Unmapped: 16
+- Mapped to phases: 16
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-06*

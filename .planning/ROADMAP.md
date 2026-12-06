@@ -3,6 +3,7 @@
 ## Milestones
 
 - ✅ **v2.0 Recherche, alertes, offline et widget** — Phases 1-6 (shipped 2026-12-06)
+- 🚧 **v2.1 Design** — Phases 7-10 (en cours)
 
 ## Phases
 
@@ -20,6 +21,66 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
 
 </details>
 
+### 🚧 v2.1 Design (En cours)
+
+**Contrainte transverse :** les 403 tests existants et `flutter analyze` à 0 issue restent verts à la fin de chaque phase.
+
+- [ ] **Phase 7: Système de design** - Thème clair et sombre, échelle typographique, espacements et composants partagés
+- [ ] **Phase 8: Nouvel accueil** - Recherche en avant, dernières alertes, scan et résumé de « Mes alertes suivies »
+- [ ] **Phase 9: Refonte des écrans** - Listes, détail, alertes et favoris, scanner, À propos, contact et onboarding
+- [ ] **Phase 10: Finitions et accessibilité** - États homogènes, libellés, accessibilité AA et animations sobres
+
+## Phase Details
+
+### Phase 7: Système de design
+**Goal**: L'app dispose d'une identité visuelle claire et rassurante, en clair et en sombre, portée par des composants partagés prêts à être utilisés par tous les écrans
+**Depends on**: Nothing (première phase du jalon v2.1)
+**Requirements**: DSGN-01, DSGN-02, DSGN-03, DSGN-04
+**Success Criteria** (what must be TRUE):
+  1. En thème clair, l'utilisateur voit une identité blanche, bleu profond et accents verts sur les écrans existants
+  2. Les niveaux de risque grave, modéré et faible ont la même couleur sur tous les écrans qui les affichent
+  3. En passant au thème sombre, l'utilisateur retrouve la même identité avec des textes et boutons lisibles
+  4. Les écrans partagent les mêmes tailles de texte et les mêmes marges
+  5. Les cartes, boutons, puces, badges de risque et en-têtes viennent de composants partagés, et les écrans existants les utilisent déjà là où ils remplacent un équivalent
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 8: Nouvel accueil
+**Goal**: L'utilisateur trouve dès l'ouverture de l'app les actions et informations les plus utiles : chercher, voir les dernières alertes, scanner et suivre ses alertes
+**Depends on**: Phase 7
+**Requirements**: HOME-01, HOME-02, HOME-03, HOME-04
+**Success Criteria** (what must be TRUE):
+  1. L'utilisateur voit une barre de recherche mise en avant en haut de l'accueil et lance une recherche en un geste
+  2. L'utilisateur voit les dernières alertes sous forme de cartes soignées dès l'ouverture
+  3. L'utilisateur lance le scan d'un produit depuis l'accueil, sans changer d'onglet
+  4. L'utilisateur voit un résumé de « Mes alertes suivies » avec le nombre de nouveautés par marque ou catégorie
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 9: Refonte des écrans
+**Goal**: Tous les écrans de l'app, au-delà de l'accueil, adoptent le nouveau design de façon cohérente
+**Depends on**: Phase 8
+**Requirements**: SCRN-01, SCRN-02, SCRN-03, SCRN-04
+**Success Criteria** (what must be TRUE):
+  1. L'utilisateur voit les listes de rappels, les filtres et les résultats de recherche au nouveau design
+  2. L'utilisateur voit la page de détail d'un rappel (risque, dates, lots, actions) au nouveau design
+  3. L'utilisateur voit les abonnements, « Mes alertes » et les favoris au nouveau design
+  4. L'utilisateur voit le scanner et son résultat, l'écran À propos, le contact et l'onboarding au nouveau design
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 10: Finitions et accessibilité
+**Goal**: L'app est homogène dans ses états, correctement rédigée, accessible à tous et agréable grâce à des animations sobres
+**Depends on**: Phase 9
+**Requirements**: POLISH-01, POLISH-02, POLISH-03, POLISH-04
+**Success Criteria** (what must be TRUE):
+  1. L'utilisateur voit les mêmes états de chargement, de liste vide et d'erreur sur tous les écrans
+  2. L'utilisateur lit des libellés correctement accentués, la même version d'application sur l'accueil et À propos, et une description d'À propos exacte
+  3. L'utilisateur dispose d'un contraste conforme AA, de cibles tactiles d'au moins 48 dp, d'un texte agrandi qui reste utilisable et de libellés lus correctement par un lecteur d'écran
+  4. L'utilisateur voit des transitions et micro-animations sobres, qui se réduisent quand l'option système « réduire les animations » est activée
+**Plans**: TBD
+**UI hint**: yes
+
 ## Progress
 
 | Phase | Milestone | Plans | Status | Completed |
@@ -30,3 +91,7 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
 | 4. Mode Offline | v2.0 | 16/16 | Complete | 2026-12-06 |
 | 5. Widget Home Screen Android | v2.0 | 6/6 | Complete | 2026-12-06 |
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
+| 7. Système de design | v2.1 | 0/? | Not started | - |
+| 8. Nouvel accueil | v2.1 | 0/? | Not started | - |
+| 9. Refonte des écrans | v2.1 | 0/? | Not started | - |
+| 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
