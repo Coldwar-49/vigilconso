@@ -226,10 +226,12 @@ Plans:
 3. Aucun test factice (counter app) dans la suite de tests
 4. `flutter analyze` retourne 0 issues sur l'ensemble du projet
 
-**Plans:**
-1. Tests unitaires — modèle `Rappel`, `RappelService`, `FavoritesService`
-2. Tests widget — `HomeScreen`, `RappelListScreen`, `RappelDetailsPage`
-3. Revue finale qualité — analyze, lints, release build Android
+**Plans:** 3 plans
+
+Plans:
+- [ ] 06-01-PLAN.md — Tests unitaires `RappelService` (HTTP/cache/parseDate), `FavoritesService`, suppression de `widget_test.dart`
+- [ ] 06-02-PLAN.md — Tests widget loading/error/data `HomeScreen`, `RappelListScreen`, `RappelDetailsPage`
+- [ ] 06-03-PLAN.md — `withValues`, analyze 0 issue, couverture, rapport de préparation release
 
 ---
 
