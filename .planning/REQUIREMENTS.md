@@ -57,9 +57,9 @@
 - [ ] **TECH-08**: L'OneSignal App ID est chargé via `--dart-define` (suppression du hardcoding dans `lib/main.dart`)
 - [ ] **TECH-09**: La race condition sur les favoris est corrigée (debounce ou sérialisation des écritures)
 - [ ] **TECH-10**: Le cycle de vie de la caméra dans `IndexedStack` est corrigé (plus de drain batterie)
-- [ ] **TECH-11**: Les tests unitaires couvrent `RappelService`, `FavoritesService`, et le modèle `Rappel`
+- [x] **TECH-11**: Les tests unitaires couvrent `RappelService`, `FavoritesService`, et le modèle `Rappel`
 - [ ] **TECH-12**: Les tests widget couvrent `HomeScreen`, `RappelListScreen`, et `RappelDetailsPage`
-- [ ] **TECH-13**: Le `widget_test.dart` factice est remplacé par de vrais tests VigilConso
+- [x] **TECH-13**: Le `widget_test.dart` factice est remplacé par de vrais tests VigilConso
 
 ## v2 Requirements
 
@@ -125,9 +125,9 @@
 | TECH-08 | Phase 2 | Pending |
 | TECH-09 | Phase 2 | Pending |
 | TECH-10 | Phase 2 | Pending |
-| TECH-11 | Phase 6 | Pending |
+| TECH-11 | Phase 6 | Complete |
 | TECH-12 | Phase 6 | Pending |
-| TECH-13 | Phase 6 | Pending |
+| TECH-13 | Phase 6 | Complete |
 
 **Coverage:**
 - v1 requirements: 38 total
