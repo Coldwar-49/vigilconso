@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
 status: Executing Phase 04
-stopped_at: 04-06 COMPLETE (SyncService + network_policy). Branch wip/phase-4-mode-offline.
+stopped_at: 04-07 COMPLETE (RappelService network-first + local fallback). Branch wip/phase-4-mode-offline.
 last_updated: "2026-12-06T11:10:01.277Z"
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 28
-  completed_plans: 18
-  percent: 64
+  completed_plans: 19
+  percent: 68
 ---
 
 # Project State: VigilConso v2.0
@@ -24,7 +24,7 @@ See: `.planning/PROJECT.md` (updated 2026-06-16)
 
 ## Current Status
 
-**Active Phase:** Phase 4 — Mode Offline (6 of 16 plans done: 04-01..04-06)
+**Active Phase:** Phase 4 — Mode Offline (7 of 16 plans done: 04-01..04-07)
 **Phase Goal:** L'utilisateur reçoit automatiquement des notifications pour les rappels qui le concernent.
 
 **What's done:**
@@ -80,5 +80,5 @@ See: `.planning/PROJECT.md` (updated 2026-06-16)
 ## Session Continuity
 
 Last session: 2026-12-06T11:10:01.258Z
-Stopped at: 04-06 COMPLETE (SyncService + network_policy). Branch wip/phase-4-mode-offline.
-Next: /gsd-execute-phase 4 (continue from 04-07). Merge into main (2 bot commits behind) only after builds pass: a push to main deploys the web app. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.
+Stopped at: 04-07 COMPLETE (RappelService network-first + local fallback). Branch wip/phase-4-mode-offline.
+Next: /gsd-execute-phase 4 (continue from 04-08). Merge into main (2 bot commits behind) only after builds pass: a push to main deploys the web app. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.
