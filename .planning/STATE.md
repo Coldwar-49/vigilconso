@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
-status: Phase 04 implemented (device checks pending)
-stopped_at: Phase 4 merged to main (2026-12-06); device checks of 04-16 Task 2 deferred by user
-last_updated: "2026-12-06T11:57:54.257Z"
+status: Executing Phase 05
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-12-06T12:54:24.049Z"
 progress:
   total_phases: 6
   completed_phases: 4
-  total_plans: 28
-  completed_plans: 28
-  percent: 100
+  total_plans: 32
+  completed_plans: 29
+  percent: 91
 ---
 
 # Project State: VigilConso v2.0
@@ -20,7 +20,7 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-06-16)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Phase 04 — mode-offline
+**Current focus:** Phase 05 — widget-home-screen
 
 ## Current Status
 
@@ -79,6 +79,6 @@ See: `.planning/PROJECT.md` (updated 2026-06-16)
 
 ## Session Continuity
 
-Last session: 2026-12-06
-Stopped at: Phase 4 merged into main and pushed (c7acc0d). 04-16 Task 2 (Android device checks, see .planning/phases/04-mode-offline/04-16-GATE-RESULTS.md) deferred by the user; iOS unverified.
+Last session: 2026-12-06T12:54:24.036Z
+Stopped at: Completed 05-01-PLAN.md
 Next: run the device checks when a phone is available, then /gsd-verify-work 4. Otherwise /gsd-discuss-phase 5. Still open for Phase 3: re-verification, foreground push test on a device, UAT test 6 (slow Fil), warnings WR-01 to WR-05 in 03-REVIEW.md.
