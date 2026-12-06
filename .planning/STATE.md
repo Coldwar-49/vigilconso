@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
 status: Executing Phase 04
-stopped_at: Phase 4 planned (16 plans, 10 waves)
-last_updated: "2026-12-05T17:55:58.396Z"
+stopped_at: 04-02 COMPLETE (drift database, LocalRappelStore, normalizeGtin; 16 tests pass). Branch wip/phase-4-mode-offline.
+last_updated: "2026-12-06T12:00:00.000Z"
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 28
-  completed_plans: 12
-  percent: 43
+  completed_plans: 14
+  percent: 50
 ---
 
 # Project State: VigilConso v2.0

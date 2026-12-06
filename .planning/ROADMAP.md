@@ -145,7 +145,7 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 04-01-PLAN.md — Wave 0 : APK de référence sauvegardé, toolchain Android, paquets offline, assets web drift, build APK prouvé
+- [x] 04-01-PLAN.md — Wave 0 : APK de référence sauvegardé, toolchain Android, paquets offline, assets web drift, build APK prouvé
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 04-02-PLAN.md — Base `drift` (schéma, code généré commité, export du schéma v1 + test de schéma), `LocalRappelStore`, normalisation GTIN
