@@ -58,7 +58,7 @@
 - [ ] **TECH-09**: La race condition sur les favoris est corrigée (debounce ou sérialisation des écritures)
 - [ ] **TECH-10**: Le cycle de vie de la caméra dans `IndexedStack` est corrigé (plus de drain batterie)
 - [x] **TECH-11**: Les tests unitaires couvrent `RappelService`, `FavoritesService`, et le modèle `Rappel`
-- [ ] **TECH-12**: Les tests widget couvrent `HomeScreen`, `RappelListScreen`, et `RappelDetailsPage`
+- [x] **TECH-12**: Les tests widget couvrent `HomeScreen`, `RappelListScreen`, et `RappelDetailsPage`
 - [x] **TECH-13**: Le `widget_test.dart` factice est remplacé par de vrais tests VigilConso
 
 ## v2 Requirements
@@ -126,7 +126,7 @@
 | TECH-09 | Phase 2 | Pending |
 | TECH-10 | Phase 2 | Pending |
 | TECH-11 | Phase 6 | Complete |
-| TECH-12 | Phase 6 | Pending |
+| TECH-12 | Phase 6 | Complete |
 | TECH-13 | Phase 6 | Complete |
 
 **Coverage:**
