@@ -13,7 +13,7 @@
 | 2 | Refactoring & Qualité Technique | Code propre, typé, sans duplications, architecture Riverpod | TECH-01 à TECH-10, UX-02 à UX-04 | 4 |
 | 3 | Alertes Personnalisées | L'utilisateur est notifié automatiquement pour ses marques/catégories suivies | ALRT-01 à ALRT-05, UX-05 | 4 |
 | 4 | Mode Offline | 8/16 | In Progress|  |
-| 5 | Widget Home Screen | L'utilisateur voit le dernier rappel directement sur son écran d'accueil Android | WDGT-01 à WDGT-03 | 3 |
+| 5 | Widget Home Screen | 6/6 | Complete    | 2026-12-06 |
 | 6 | Tests & Qualité Finale | L'app est testée et prête pour publication v2.0 | TECH-11 à TECH-13 | 3 |
 
 ---
@@ -199,7 +199,7 @@ Plans:
 3. Appuyer sur le widget ouvre la page de détail du rappel correspondant dans l'app
 4. Le widget se met à jour automatiquement (toutes les heures) — *Déviation acceptée (05-CONTEXT D-01/D-02) : réaffichage natif horaire (updatePeriodMillis=3600000) depuis la base locale ; données rafraîchies par la synchro de fond Workmanager toutes les 6 h et à chaque synchro au premier plan. Retard API max ~6 h accepté par l'utilisateur.*
 
-**Plans:**
+**Plans:**6/6 plans complete
 1. Intégration `home_widget` — configuration Android AppWidget
 2. Layout XML du widget (titre, catégorie, date, icône)
 3. Service de mise à jour du widget (déclenché par la sync offline)

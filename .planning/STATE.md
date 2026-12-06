@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
-status: Executing Phase 05
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-12-06T13:16:35.411Z"
+status: ready_to_plan
+stopped_at: Phase 5 complete (6/6) — ready to discuss Phase 6
+last_updated: 2026-12-06T14:29:15.779Z
 progress:
   total_phases: 6
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 32
-  completed_plans: 31
-  percent: 97
+  completed_plans: 34
+  percent: 83
 ---
 
 # Project State: VigilConso v2.0
@@ -20,7 +20,7 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-06-16)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Phase 05 — widget-home-screen
+**Current focus:** Phase 6 — tests & qualité finale
 
 ## Current Status
 
