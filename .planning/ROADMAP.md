@@ -160,7 +160,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 04-09-PLAN.md — Connectivité, `SyncController` (lancement, reprise, retour réseau sans limite de 5 min, forçage), bandeau
-- [ ] 04-10-PLAN.md — Tâche de fond workmanager 6 h, manifeste et exclusions de sauvegarde, config iOS
+- [x] 04-10-PLAN.md — Tâche de fond workmanager 6 h, manifeste et exclusions de sauvegarde, config iOS
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 04-11-PLAN.md — (vague 5) Shell (init, déclencheurs, écran D-08 seulement sans réseau) et accueil BDD d'abord avec date de synchro
