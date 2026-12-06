@@ -27,26 +27,11 @@ class SearchScreen extends ConsumerStatefulWidget {
       Set<String> riskLevels, List<dynamic> results) {
     if (riskLevels.isEmpty) return results;
     return results.where((r) {
-      final risque = (r['risques_encourus'] ?? '').toString().toLowerCase();
-      for (final level in riskLevels) {
-        if (level == 'grave' &&
-            (risque.contains('grave') ||
-                risque.contains('sérieux') ||
-                risque.contains('serieux') ||
-                risque.contains('élevé') ||
-                risque.contains('eleve'))) {
-          return true;
-        }
-        if (level == 'modéré' &&
-            (risque.contains('modéré') ||
-                risque.contains('moderé') ||
-                risque.contains('moyen'))) {
-          return true;
-        }
-        if (level == 'faible' &&
-            (risque.contains('faible') ||
-                risque.contains('bénin') ||
-                risque.contains('benin'))) {
+      final level = RiskLevel.fromText(r['risques_encourus']?.toString());
+      for (final wanted in riskLevels) {
+        if ((wanted == 'grave' && level == RiskLevel.grave) ||
+            (wanted == 'modéré' && level == RiskLevel.modere) ||
+            (wanted == 'faible' && level == RiskLevel.faible)) {
           return true;
         }
       }

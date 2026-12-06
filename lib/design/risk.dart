@@ -22,10 +22,15 @@ enum RiskLevel {
     if (r.contains('grave') ||
         r.contains('sérieux') ||
         r.contains('serieux') ||
-        r.contains('élevé')) {
+        r.contains('élevé') ||
+        r.contains('eleve')) {
       return RiskLevel.grave;
     }
-    if (r.contains('modéré') || r.contains('moyen')) return RiskLevel.modere;
+    if (r.contains('modéré') ||
+        r.contains('moderé') ||
+        r.contains('moyen')) {
+      return RiskLevel.modere;
+    }
     if (r.contains('faible') || r.contains('bénin') || r.contains('benin')) {
       return RiskLevel.faible;
     }
