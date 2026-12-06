@@ -166,7 +166,7 @@ Plans:
 - [x] 04-11-PLAN.md — (vague 5) Shell (init, déclencheurs, écran D-08 seulement sans réseau) et accueil BDD d'abord avec date de synchro
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 04-12-PLAN.md — (vague 6) Liste et Fil : bandeau/date, mention 30 jours et état vide hors ligne, synchro forcée, retrait de `CacheIndicator`
+- [x] 04-12-PLAN.md — (vague 6) Liste et Fil : bandeau/date, mention 30 jours et état vide hors ligne, synchro forcée, retrait de `CacheIndicator`
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 04-13-PLAN.md — (vague 7) Recherche hors ligne avec mention « 30 derniers jours », y compris sans résultat
