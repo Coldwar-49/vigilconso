@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/models/sync_status.dart';
@@ -133,6 +134,16 @@ class SyncController extends Notifier<SyncStatus> {
     return f;
   }
 
+  /// D-02 : un échec du widget ne change jamais le résultat de la synchro.
+  Future<void> _refreshWidget() async {
+    try {
+      await ref.read(widgetRefresherProvider)(
+          ref.read(localRappelStoreProvider));
+    } catch (e) {
+      debugPrint('Widget refresh: $e');
+    }
+  }
+
   Future<SyncResult> _doSync(bool force) async {
     List<ConnectivityResult> current;
     try {
@@ -148,6 +159,8 @@ class SyncController extends Notifier<SyncStatus> {
         !state.offline &&
         last != null &&
         DateTime.now().toUtc().difference(last.toUtc()) < throttle) {
+      // WR-01 : un widget ajouté après la dernière synchro doit s'afficher.
+      await _refreshWidget();
       return const SyncResult(success: true, skipped: true);
     }
 
@@ -186,13 +199,9 @@ class SyncController extends Notifier<SyncStatus> {
         offline: false,
         clearError: true,
       );
+      await _refreshWidget();
+      if (_disposed) return result;
       if (!result.skipped) {
-        // D-02 : un échec du widget ne change jamais le résultat de la synchro.
-        try {
-          await ref.read(widgetRefresherProvider)(
-              ref.read(localRappelStoreProvider));
-        } catch (_) {}
-        if (_disposed) return result;
         ref.read(syncSuccessTickProvider.notifier).bump();
       }
     } else {

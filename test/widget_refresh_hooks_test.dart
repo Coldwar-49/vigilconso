@@ -19,6 +19,11 @@ class _Store extends LocalRappelStore {
   Future<bool> isEmpty() async => false;
 }
 
+class _RecentStore extends _Store {
+  @override
+  Future<DateTime?> lastSuccessAt() async => DateTime.now().toUtc();
+}
+
 class _Service extends SyncService {
   _Service(super.store, this.result);
   final SyncResult result;
@@ -66,6 +71,35 @@ void main() {
     final r = await c.read(syncControllerProvider.notifier).sync(force: true);
     expect(r.success, isTrue);
     expect(c.read(syncSuccessTickProvider), 1);
+  });
+
+  test('synchro ignorée (throttle) : refresher appelé, tick inchangé',
+      () async {
+    var calls = 0;
+    final store = _RecentStore();
+    final c = ProviderContainer(overrides: [
+      localRappelStoreProvider.overrideWithValue(store),
+      connectivitySourceProvider.overrideWithValue(FakeConnectivity()),
+      syncServiceProvider.overrideWithValue(
+          _Service(store, const SyncResult(success: true, recordCount: 1))),
+      widgetRefresherProvider.overrideWithValue((_) async => calls++),
+    ]);
+    addTearDown(c.dispose);
+    final r = await c.read(syncControllerProvider.notifier).sync();
+    expect(r.skipped, isTrue);
+    expect(calls, 1);
+    expect(c.read(syncSuccessTickProvider), 0);
+  });
+
+  test('résultat skipped du service : refresher appelé, tick inchangé',
+      () async {
+    var calls = 0;
+    final c = _container(
+        const SyncResult(success: true, skipped: true), (_) async => calls++);
+    addTearDown(c.dispose);
+    await c.read(syncControllerProvider.notifier).sync(force: true);
+    expect(calls, 1);
+    expect(c.read(syncSuccessTickProvider), 0);
   });
 
   testWidgets('SyncTriggerHost : refresher appelé au lancement',
