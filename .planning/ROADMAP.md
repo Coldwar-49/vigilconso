@@ -197,7 +197,7 @@ Plans:
 1. Le widget est disponible dans le sélecteur de widgets Android
 2. Le widget affiche le titre et la date du rappel le plus récent
 3. Appuyer sur le widget ouvre la page de détail du rappel correspondant dans l'app
-4. Le widget se met à jour automatiquement (toutes les heures)
+4. Le widget se met à jour automatiquement (toutes les heures) — *Déviation acceptée (05-CONTEXT D-01/D-02) : réaffichage natif horaire (updatePeriodMillis=3600000) depuis la base locale ; données rafraîchies par la synchro de fond Workmanager toutes les 6 h et à chaque synchro au premier plan. Retard API max ~6 h accepté par l'utilisateur.*
 
 **Plans:**
 1. Intégration `home_widget` — configuration Android AppWidget
