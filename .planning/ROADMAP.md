@@ -159,7 +159,7 @@ Plans:
 - [x] 04-08-PLAN.md — Scanner : bug B2 (zéros initiaux), recherche locale, « Vérification incomplète hors ligne »
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 04-09-PLAN.md — Connectivité, `SyncController` (lancement, reprise, retour réseau sans limite de 5 min, forçage), bandeau
+- [x] 04-09-PLAN.md — Connectivité, `SyncController` (lancement, reprise, retour réseau sans limite de 5 min, forçage), bandeau
 - [ ] 04-10-PLAN.md — Tâche de fond workmanager 6 h, manifeste et exclusions de sauvegarde, config iOS
 
 **Wave 5** *(blocked on Wave 4 completion)*
