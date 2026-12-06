@@ -1,9 +1,9 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/design/app_theme.dart';
 import 'package:vigiconso/screens/main_screen.dart';
 import 'package:vigiconso/screens/onboarding_screen.dart';
 import 'package:vigiconso/services/background_sync.dart';
@@ -66,9 +66,6 @@ class RappelConsoApp extends StatelessWidget {
   final bool showOnboarding;
   const RappelConsoApp({super.key, this.showOnboarding = false});
 
-  // Couleur primaire : rouge sécurité, identitaire pour une app d'alertes
-  static const Color _brandRed = Color(0xFFCC1421);
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -76,64 +73,8 @@ class RappelConsoApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.system,
 
-      // Thème clair
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _brandRed,
-          brightness: Brightness.light,
-        ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-            TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
-            TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
-            TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          },
-        ),
-        cardTheme: CardThemeData(
-          elevation: 3,
-          shadowColor: Colors.black26,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          elevation: 8,
-          shadowColor: Colors.black26,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        ),
-      ),
-
-      // Thème sombre
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _brandRed,
-          brightness: Brightness.dark,
-        ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-            TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
-            TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
-            TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          },
-        ),
-        cardTheme: CardThemeData(
-          elevation: 3,
-          shadowColor: Colors.black54,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          elevation: 8,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        ),
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
 
       navigatorKey: appNavigatorKey,
       builder: (context, child) => SyncTriggerHost(
