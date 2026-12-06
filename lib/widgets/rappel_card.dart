@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/utils/image_utils.dart';
+import 'package:vigiconso/widgets/offline_image.dart';
 
 class RappelCard extends StatelessWidget {
   final dynamic rappel;
@@ -26,7 +27,7 @@ class RappelCard extends StatelessWidget {
     final categorie = (rappel['categorie_produit'] ?? '').toString();
     final risque = rappel['risques_encourus']?.toString() ??
         rappel['risque_produit']?.toString();
-    final imageUrl = _extractFirstImageUrl(rappel);
+    final imageUrl = ImageUtils.firstImageUrl(rappel['liens_vers_les_images']);
     final cs = Theme.of(context).colorScheme;
 
     DateTime? parsedDate;
@@ -197,50 +198,15 @@ class RappelCard extends StatelessWidget {
     );
   }
 
-  /// Extrait la première URL valide depuis liens_vers_les_images (String ou List)
-  String? _extractFirstImageUrl(dynamic rappel) {
-    final dynamic imagesData = rappel['liens_vers_les_images'];
-    if (imagesData == null) return null;
-
-    if (imagesData is String && imagesData.isNotEmpty) {
-      final rawUrls = imagesData.split(RegExp(r'[,;|\s]+'));
-      for (var url in rawUrls) {
-        final trimmed = url.trim().replaceAll('"', '').replaceAll("'", "");
-        if (trimmed.startsWith('http')) return trimmed;
-      }
-    } else if (imagesData is List) {
-      for (final item in imagesData) {
-        if (item is String && item.trim().startsWith('http')) {
-          return item.trim();
-        }
-      }
-    }
-    return null;
-  }
-
   Widget _buildNetworkImageWithFallback(
     String url, {
     BoxFit fit = BoxFit.cover,
     Widget Function(BuildContext)? errorBuilder,
   }) {
-    final imageUrl = ImageUtils.proxiedUrl(url);
-    return Image.network(
-      imageUrl,
+    return OfflineImage(
+      url,
       fit: fit,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        return Container(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          child: const Center(
-            child: SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
+      errorBuilder: (context) {
         if (errorBuilder != null) return errorBuilder(context);
         final cs = Theme.of(context).colorScheme;
         return Container(
