@@ -12,7 +12,7 @@
 | 1 | ~~Recherche & Filtres~~ ✅ | L'utilisateur peut trouver n'importe quel rappel en quelques secondes | SRCH-01 à SRCH-08, UX-01 | 5/5 ✅ |
 | 2 | Refactoring & Qualité Technique | Code propre, typé, sans duplications, architecture Riverpod | TECH-01 à TECH-10, UX-02 à UX-04 | 4 |
 | 3 | Alertes Personnalisées | L'utilisateur est notifié automatiquement pour ses marques/catégories suivies | ALRT-01 à ALRT-05, UX-05 | 4 |
-| 4 | Mode Offline | L'app fonctionne sans connexion avec données récentes synchronisées | OFFL-01 à OFFL-04 | 4 |
+| 4 | Mode Offline | 8/16 | In Progress|  |
 | 5 | Widget Home Screen | L'utilisateur voit le dernier rappel directement sur son écran d'accueil Android | WDGT-01 à WDGT-03 | 3 |
 | 6 | Tests & Qualité Finale | L'app est testée et prête pour publication v2.0 | TECH-11 à TECH-13 | 3 |
 
@@ -141,7 +141,7 @@ Plans:
 3. L'app se synchronise automatiquement au retour de la connexion (sans action utilisateur)
 4. La BDD locale contient les rappels des 30 derniers jours après la première sync complète
 
-**Plans:** 16 plans (10 waves : 1 = 04-01 ; 2 = 04-02..05 ; 3 = 04-06..08 ; 4 = 04-09, 04-10 ; puis 04-11 à 04-16 une par vague)
+**Plans:** 8/16 plans executed
 
 Plans:
 **Wave 1**
@@ -156,7 +156,7 @@ Plans:
 **Wave 3** *(blocked on Wave 2 completion)*
 - [x] 04-06-PLAN.md — `SyncService` : instantané 30 jours, purge, images (rétention, préchargement Wi-Fi)
 - [x] 04-07-PLAN.md — `RappelService` réseau d'abord + repli BDD (liste, recherche, Fil, accueil), signal « Fil depuis la BDD », bug B1
-- [ ] 04-08-PLAN.md — Scanner : bug B2 (zéros initiaux), recherche locale, « Vérification incomplète hors ligne »
+- [x] 04-08-PLAN.md — Scanner : bug B2 (zéros initiaux), recherche locale, « Vérification incomplète hors ligne »
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 04-09-PLAN.md — Connectivité, `SyncController` (lancement, reprise, retour réseau sans limite de 5 min, forçage), bandeau
