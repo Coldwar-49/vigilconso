@@ -14,7 +14,7 @@
 | 3 | Alertes Personnalisées | L'utilisateur est notifié automatiquement pour ses marques/catégories suivies | ALRT-01 à ALRT-05, UX-05 | 4 |
 | 4 | Mode Offline | 8/16 | In Progress|  |
 | 5 | Widget Home Screen | 6/6 | Complete    | 2026-12-06 |
-| 6 | Tests & Qualité Finale | 2/3 | In Progress|  |
+| 6 | Tests & Qualité Finale | 3/3 | Complete   | 2026-12-06 |
 
 ---
 
@@ -226,12 +226,12 @@ Plans:
 3. Aucun test factice (counter app) dans la suite de tests
 4. `flutter analyze` retourne 0 issues sur l'ensemble du projet
 
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 - [x] 06-01-PLAN.md — Tests unitaires `RappelService` (HTTP/cache/parseDate), `FavoritesService`, suppression de `widget_test.dart`
 - [x] 06-02-PLAN.md — Tests widget loading/error/data `HomeScreen`, `RappelListScreen`, `RappelDetailsPage`
-- [ ] 06-03-PLAN.md — `withValues`, analyze 0 issue, couverture, rapport de préparation release
+- [x] 06-03-PLAN.md — `withValues`, analyze 0 issue, couverture, rapport de préparation release
 
 ---
 
