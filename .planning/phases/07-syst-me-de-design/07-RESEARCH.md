@@ -117,7 +117,7 @@ Une fonction `_build(ColorScheme cs)` partagée par light/dark (supprime la dupl
 - Sombre : fond bleu nuit `#0B1426`, surface `#121E36`, primary bleu clair `#8FB4FF`, vert clair `#6FD3A0`.
 - Risque clair : rouge `#B71C1C`, orange `#E65100` (existants, déjà sombres ; contraste texte blanc ok), vert `#1B5E20`. Sombre : variantes éclaircies (`#FF8A80`, `#FFB74D`, `#81C784`) pour lisibilité sur bleu nuit.
 - Utiliser `ColorScheme.fromSeed(seedColor: bleu, ...).copyWith(primary:..., surface:..., ...)` ; ne pas se fier au seul seed (donne des teintes pastel / `surfaceTint` violacé). [ASSUMED]
-- Le rouge ne doit plus servir de couleur de marque : `onboarding_screen.dart` (0xFFCC1421), `home_screen` ("Dernieres alertes" en `Colors.red`), icône favori `Colors.red` (cœur : conserver rouge ? décision recommandée : cœur = `colorScheme.error` ou primary ; à trancher, voir Open Questions).
+- Le rouge ne doit plus servir de couleur de marque : `onboarding_screen.dart` (0xFFCC1421), `home_screen` ("Dernieres alertes" en `Colors.red`), icône favori `Colors.red` (cœur : conserver rouge ? décision recommandée : cœur = `colorScheme.error` ou primary ; tranché : bleu primary, voir Open Questions RESOLVED).
 
 ### Anti-patterns
 - Passer `Colors.*` ou `fontSize:` dans les écrans : utiliser `Theme.of(context).textTheme.*` / tokens.
@@ -189,11 +189,14 @@ Typo : `titleLarge 22/w700`, `titleMedium 16/w600`, `bodyLarge 16`, `bodyMedium 
 | A3 | Teintes hex proposées respectent ~AA | Patterns | Vérification formelle phase 10 |
 | A4 | Pas de goldens dans les tests (grep partiel) | Pitfalls | Tests visuels à régénérer |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. Cœur de favori : rouge (erreur/grave réservés) ou bleu/primary ? Recommandation : `colorScheme.error` rouge conservé pour le cœur plein est toléré (convention universelle) ; à confirmer par l'utilisateur.
+   RESOLVED: cœur = bleu `colorScheme.primary` par défaut (plan 07-07) ; le rouge reste réservé au risque grave et aux erreurs. Choix du planificateur, absent de CONTEXT.md — modifiable avant exécution.
 2. Icône d'app / `logo.png` rouges ? Hors périmètre, à signaler à l'utilisateur.
+   RESOLVED: hors périmètre, signalé au checkpoint du plan 07-09.
 3. Taille minimale de police : monter les micro-textes (9-10 px) à 11 px : accord implicite via D-06.
+   RESOLVED: 11 px minimum (`labelSmall`), plan 07-01.
 
 ## Environment Availability
 

@@ -33,61 +33,85 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
 ## Phase Details
 
 ### Phase 7: Système de design
+
 **Goal**: L'app dispose d'une identité visuelle claire et rassurante, en clair et en sombre, portée par des composants partagés prêts à être utilisés par tous les écrans
 **Depends on**: Nothing (première phase du jalon v2.1)
 **Requirements**: DSGN-01, DSGN-02, DSGN-03, DSGN-04
 **Success Criteria** (what must be TRUE):
+
   1. En thème clair, l'utilisateur voit une identité blanche, bleu profond et accents verts sur les écrans existants
   2. Les niveaux de risque grave, modéré et faible ont la même couleur sur tous les écrans qui les affichent
   3. En passant au thème sombre, l'utilisateur retrouve la même identité avec des textes et boutons lisibles
   4. Les écrans partagent les mêmes tailles de texte et les mêmes marges
   5. Les cartes, boutons, puces, badges de risque et en-têtes viennent de composants partagés, et les écrans existants les utilisent déjà là où ils remplacent un équivalent
+
 **Plans**: 9 plans
 Plans:
+**Wave 1**
+
 - [ ] 07-01-PLAN.md — Tokens (couleurs, espacements, rayons), typographie Inter, RiskLevel/RiskColors, AppTheme clair/sombre, branchement main.dart (vague 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 07-02-PLAN.md — Police Inter embarquée + licence OFL, déclaration pubspec (vague 2)
 - [ ] 07-03-PLAN.md — Composants partagés AppCard/AppButton/AppChip/AppBadge/RiskBadge/SectionHeader + helpers de test pumpThemed et style_scan (vague 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 07-04-PLAN.md — Migration RappelCard, squelettes, résultat de scan, scanner (vague 3)
 - [ ] 07-05-PLAN.md — Migration recherche (carte partagée) et panneau de filtres (vague 3)
 - [ ] 07-06-PLAN.md — Migration accueil et catégories (vague 3)
 - [ ] 07-07-PLAN.md — Migration fiche détail, favoris, liste par catégorie (vague 3)
 - [ ] 07-08-PLAN.md — Migration onboarding, contact, À propos, alertes, widgets d'état (vague 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 07-09-PLAN.md — Garde globale anti-styles en dur, suite complète, validation visuelle clair/sombre (vague 4)
+
 **UI hint**: yes
 
 ### Phase 8: Nouvel accueil
+
 **Goal**: L'utilisateur trouve dès l'ouverture de l'app les actions et informations les plus utiles : chercher, voir les dernières alertes, scanner et suivre ses alertes
 **Depends on**: Phase 7
 **Requirements**: HOME-01, HOME-02, HOME-03, HOME-04
 **Success Criteria** (what must be TRUE):
+
   1. L'utilisateur voit une barre de recherche mise en avant en haut de l'accueil et lance une recherche en un geste
   2. L'utilisateur voit les dernières alertes sous forme de cartes soignées dès l'ouverture
   3. L'utilisateur lance le scan d'un produit depuis l'accueil, sans changer d'onglet
   4. L'utilisateur voit un résumé de « Mes alertes suivies » avec le nombre de nouveautés par marque ou catégorie
+
 **Plans**: TBD
 **UI hint**: yes
 
 ### Phase 9: Refonte des écrans
+
 **Goal**: Tous les écrans de l'app, au-delà de l'accueil, adoptent le nouveau design de façon cohérente
 **Depends on**: Phase 8
 **Requirements**: SCRN-01, SCRN-02, SCRN-03, SCRN-04
 **Success Criteria** (what must be TRUE):
+
   1. L'utilisateur voit les listes de rappels, les filtres et les résultats de recherche au nouveau design
   2. L'utilisateur voit la page de détail d'un rappel (risque, dates, lots, actions) au nouveau design
   3. L'utilisateur voit les abonnements, « Mes alertes » et les favoris au nouveau design
   4. L'utilisateur voit le scanner et son résultat, l'écran À propos, le contact et l'onboarding au nouveau design
+
 **Plans**: TBD
 **UI hint**: yes
 
 ### Phase 10: Finitions et accessibilité
+
 **Goal**: L'app est homogène dans ses états, correctement rédigée, accessible à tous et agréable grâce à des animations sobres
 **Depends on**: Phase 9
 **Requirements**: POLISH-01, POLISH-02, POLISH-03, POLISH-04
 **Success Criteria** (what must be TRUE):
+
   1. L'utilisateur voit les mêmes états de chargement, de liste vide et d'erreur sur tous les écrans
   2. L'utilisateur lit des libellés correctement accentués, la même version d'application sur l'accueil et À propos, et une description d'À propos exacte
   3. L'utilisateur dispose d'un contraste conforme AA, de cibles tactiles d'au moins 48 dp, d'un texte agrandi qui reste utilisable et de libellés lus correctement par un lecteur d'écran
   4. L'utilisateur voit des transitions et micro-animations sobres, qui se réduisent quand l'option système « réduire les animations » est activée
+
 **Plans**: TBD
 **UI hint**: yes
 
