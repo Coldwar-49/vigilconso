@@ -21,6 +21,9 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
   bool _isLoading = false;
   late MobileScannerController _controller;
   String? _lastScannedBarcode;
+  // Vrai uniquement pendant que l'écran de scan est ouvert : la caméra ne doit
+  // jamais redémarrer (reprise de l'app) hors de ce cas (TECH-10).
+  bool _scanning = false;
 
   @override
   void initState() {
@@ -49,7 +52,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _controller.start();
+      if (_scanning) _controller.start();
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
       _controller.stop();
@@ -89,6 +92,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
 
     try {
       // Démarrer le scanner et ouvrir un nouvel écran de scan
+      _scanning = true;
       await _controller.start();
 
       if (!mounted) return;
@@ -117,6 +121,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
       );
 
       // Arrêter le scanner quand on quitte l'écran de scan
+      _scanning = false;
       await _controller.stop();
 
       if (!mounted) return;
@@ -136,6 +141,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
       // Vérifier le rappel via l'API
       await _checkProductRecall(result);
     } catch (e) {
+      _scanning = false;
       if (!mounted) return;
       setState(() {
         _result = null;

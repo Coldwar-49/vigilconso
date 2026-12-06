@@ -84,7 +84,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const SelectableText(
-                    'Email: vigilconso@gamil.com\nSite web: www.vigiconso.fr',
+                    'Email: vigilconso@gmail.com\nSite web: www.vigiconso.fr',
                     style: TextStyle(fontSize: 16),
                   ),
                   const SizedBox(height: 24),

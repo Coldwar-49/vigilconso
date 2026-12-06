@@ -661,12 +661,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _toggleNotifications() async {
     setState(() => _isTogglingNotification = true);
-    if (_notificationsEnabled) {
-      await NotificationService.unsubscribe();
-      setState(() { _notificationsEnabled = false; _isTogglingNotification = false; });
-    } else {
-      final granted = await NotificationService.subscribe();
-      setState(() { _notificationsEnabled = granted; _isTogglingNotification = false; });
+    try {
+      final bool enabled;
+      if (_notificationsEnabled) {
+        await NotificationService.unsubscribe();
+        enabled = false;
+      } else {
+        enabled = await NotificationService.subscribe();
+      }
+      if (mounted) setState(() => _notificationsEnabled = enabled);
+    } catch (e) {
+      debugPrint('Bascule des notifications échouée : $e');
+    } finally {
+      if (mounted) setState(() => _isTogglingNotification = false);
     }
   }
 }
