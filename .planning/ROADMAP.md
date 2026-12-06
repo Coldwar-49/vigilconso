@@ -150,7 +150,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 04-02-PLAN.md — Base `drift` (schéma, code généré commité, export du schéma v1 + test de schéma), `LocalRappelStore`, normalisation GTIN
 - [x] 04-03-PLAN.md — Bugs B3 (clé favoris unique) et B4 (`Rappel.toJson` garde tous les champs)
-- [ ] 04-04-PLAN.md — `SyncStatus`, format de date D-16, `SyncStatusBar` (priorité synchro > échec > hors ligne), écran premier lancement D-08
+- [x] 04-04-PLAN.md — `SyncStatus`, format de date D-16, `SyncStatusBar` (priorité synchro > échec > hors ligne), écran premier lancement D-08
 - [ ] 04-05-PLAN.md — Stockage d'images épinglé, `OfflineImage`, parseur d'URL partagé
 
 **Wave 3** *(blocked on Wave 2 completion)*

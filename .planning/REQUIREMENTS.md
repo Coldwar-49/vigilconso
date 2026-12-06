@@ -36,7 +36,7 @@
 
 - [x] **OFFL-01**: L'utilisateur peut consulter les rappels récents sans connexion internet
 - [ ] **OFFL-02**: L'app synchronise automatiquement les données en arrière-plan quand la connexion est disponible
-- [ ] **OFFL-03**: L'utilisateur voit clairement un indicateur quand il consulte des données en cache (date de dernière sync)
+- [x] **OFFL-03**: L'utilisateur voit clairement un indicateur quand il consulte des données en cache (date de dernière sync)
 - [x] **OFFL-04**: Les rappels récents (derniers 30 jours) sont stockés localement dans une base de données SQLite
 
 ### Widget Home Screen
@@ -110,7 +110,7 @@
 | ALRT-05 | Phase 3 | Complete |
 | OFFL-01 | Phase 4 | Complete |
 | OFFL-02 | Phase 4 | Pending |
-| OFFL-03 | Phase 4 | Pending |
+| OFFL-03 | Phase 4 | Complete |
 | OFFL-04 | Phase 4 | Complete |
 | WDGT-01 | Phase 5 | Pending |
 | WDGT-02 | Phase 5 | Pending |
