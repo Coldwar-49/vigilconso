@@ -76,3 +76,8 @@ serviceAccountKey.json
 
 # Heap dumps (JVM OOM)
 *.hprof
+
+# Artefacts JVM / couverture
+hs_err_pid*.log
+replay_pid*.log
+coverage/
