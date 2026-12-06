@@ -58,11 +58,11 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 07-04-PLAN.md — Migration RappelCard, squelettes, résultat de scan, scanner (vague 3)
-- [ ] 07-05-PLAN.md — Migration recherche (carte partagée) et panneau de filtres (vague 3)
-- [ ] 07-06-PLAN.md — Migration accueil et catégories (vague 3)
-- [ ] 07-07-PLAN.md — Migration fiche détail, favoris, liste par catégorie (vague 3)
-- [ ] 07-08-PLAN.md — Migration onboarding, contact, À propos, alertes, widgets d'état (vague 3)
+- [x] 07-04-PLAN.md — Migration RappelCard, squelettes, résultat de scan, scanner (vague 3)
+- [x] 07-05-PLAN.md — Migration recherche (carte partagée) et panneau de filtres (vague 3)
+- [x] 07-06-PLAN.md — Migration accueil et catégories (vague 3)
+- [x] 07-07-PLAN.md — Migration fiche détail, favoris, liste par catégorie (vague 3)
+- [x] 07-08-PLAN.md — Migration onboarding, contact, À propos, alertes, widgets d'état (vague 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -125,7 +125,7 @@ Plans:
 | 4. Mode Offline | v2.0 | 16/16 | Complete | 2026-12-06 |
 | 5. Widget Home Screen Android | v2.0 | 6/6 | Complete | 2026-12-06 |
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
-| 7. Système de design | v2.1 | 3/9 | In Progress|  |
+| 7. Système de design | v2.1 | 8/9 | In Progress|  |
 | 8. Nouvel accueil | v2.1 | 0/? | Not started | - |
 | 9. Refonte des écrans | v2.1 | 0/? | Not started | - |
 | 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
