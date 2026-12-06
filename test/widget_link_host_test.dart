@@ -33,9 +33,10 @@ void main() {
     WidgetTester tester, {
     Uri? initial,
     bool enabled = true,
+    LocalRappelStore? store,
   }) async {
     await tester.pumpWidget(ProviderScope(
-      overrides: offlineTestOverrides(store: _Store()),
+      overrides: offlineTestOverrides(store: store ?? _Store()),
       child: MaterialApp(
         navigatorKey: key,
         home: const Scaffold(body: Text('accueil')),
@@ -97,5 +98,32 @@ void main() {
     clicks.add(Uri.parse('vigilconso://rappel?id=2'));
     await tester.pumpAndSettle();
     expect(find.byType(RappelDetailsPage), findsNothing);
+  });
+
+  testWidgets(
+      'lien initial pendant onboarding : ouvert quand enabled passe à true',
+      (tester) async {
+    final store = _Store();
+    final uri = Uri.parse('vigilconso://rappel?id=1');
+    await pump(tester, initial: uri, enabled: false, store: store);
+    await tester.pumpAndSettle();
+    expect(find.byType(RappelDetailsPage), findsNothing);
+    await pump(tester, initial: uri, store: store);
+    await tester.pumpAndSettle();
+    expect(find.byType(RappelDetailsPage), findsOneWidget);
+  });
+
+  testWidgets(
+      'clic pendant onboarding : le dernier clic est ouvert à l activation',
+      (tester) async {
+    final store = _Store();
+    await pump(tester, enabled: false, store: store);
+    clicks.add(Uri.parse('vigilconso://rappel?id=2'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RappelDetailsPage), findsNothing);
+    await pump(tester, store: store);
+    await tester.pumpAndSettle();
+    expect(find.byType(RappelDetailsPage), findsOneWidget);
+    expect(find.text('Produit 2'), findsWidgets);
   });
 }

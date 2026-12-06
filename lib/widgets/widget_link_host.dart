@@ -30,9 +30,15 @@ class WidgetLinkHost extends ConsumerStatefulWidget {
 
 class _WidgetLinkHostState extends ConsumerState<WidgetLinkHost> {
   StreamSubscription<Uri?>? _sub;
+  Uri? _pending;
 
   Future<void> _open(Uri? uri) async {
-    if (!widget.enabled) return;
+    // WR-02 : mémorisé pendant l'onboarding, rejoué à l'activation. Le lien
+    // repasse toujours par openWidgetLink (validation stricte, T-5-01/T-5-13).
+    if (!widget.enabled) {
+      if (uri != null) _pending = uri;
+      return;
+    }
     await openWidgetLink(uri, ref.read(localRappelStoreProvider),
         key: widget.navigatorKey);
   }
@@ -42,16 +48,34 @@ class _WidgetLinkHostState extends ConsumerState<WidgetLinkHost> {
     super.initState();
     try {
       _sub = (widget.clicks ?? WidgetSync.clicks)()
-          .listen((u) => unawaited(_open(u)), onError: (_) {});
-    } catch (_) {}
+          .listen((u) => unawaited(_open(u)),
+              onError: (Object e) => debugPrint('WidgetLinkHost clicks: $e'));
+    } catch (e) {
+      debugPrint('WidgetLinkHost clicks: $e');
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted || !widget.enabled) return;
+      if (!mounted) return;
       try {
         final uri = await (widget.initialLink ?? WidgetSync.initialLink)();
         if (!mounted) return;
         await _open(uri);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('WidgetLinkHost initialLink: $e');
+      }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant WidgetLinkHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.enabled && widget.enabled && _pending != null) {
+      final uri = _pending;
+      _pending = null;
+      // Après le frame : le nouveau `home` (MainScreen) doit être monté.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_open(uri));
+      });
+    }
   }
 
   @override

@@ -25,7 +25,8 @@ Future<void> openWidgetLink(
     nav.push(MaterialPageRoute<void>(
       builder: (_) => RappelDetailsPage(rappel: rappel),
     ));
-  } catch (_) {
+  } catch (e) {
     // Jamais de propagation : un lien invalide ne doit rien casser.
+    debugPrint('openWidgetLink: $e');
   }
 }
