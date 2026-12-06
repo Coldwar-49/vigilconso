@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 import 'package:vigiconso/screens/mes_alertes_screen.dart';
 import 'package:vigiconso/utils/constants.dart';
@@ -44,7 +45,8 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen> {
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Annuler'),
           ),
-          FilledButton(
+          AppButton(
+            label: 'Suivre',
             onPressed: () {
               final brand = _addBrandController.text.trim();
               if (brand.isNotEmpty) {
@@ -52,7 +54,6 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen> {
               }
               Navigator.pop(dialogContext);
             },
-            child: const Text('Suivre'),
           ),
         ],
       ),
@@ -68,7 +69,7 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen> {
       ),
       error: (e, _) => Center(child: Text('Erreur : $e')),
       data: (subs) => ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -86,7 +87,7 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen> {
           ),
           if (subs.brands.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Text(
                 'Aucune marque suivie.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -119,15 +120,15 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen> {
             'Catégories suivies',
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: AppConstants.categories.entries
                 .where((e) => e.key != 'all')
                 .map(
-                  (e) => FilterChip(
-                    label: Text(e.value),
+                  (e) => AppChip(
+                    label: e.value,
                     selected: subs.categories.contains(e.key),
                     onSelected: (selected) {
                       final notifier = ref.read(subscriptionProvider.notifier);

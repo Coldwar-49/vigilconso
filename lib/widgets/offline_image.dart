@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/design.dart';
 import '../services/image_store_provider.dart';
 import 'local_image_web.dart' if (dart.library.io) 'local_image_io.dart';
 
@@ -74,9 +75,12 @@ class _OfflineImageState extends ConsumerState<OfflineImage> {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(Icons.image_not_supported_outlined,
               size: 22, color: cs.onSurfaceVariant),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           Text('Image indisponible',
-              style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant)),
+              style: Theme.of(context)
+                  .textTheme
+                  .labelSmall
+                  ?.copyWith(color: cs.onSurfaceVariant)),
         ]),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/screens/contact_screen.dart';
 import 'package:vigiconso/screens/about_screen.dart';
 
@@ -37,7 +38,7 @@ class AppMenu extends StatelessWidget {
             child: Row(
               children: [
                 Icon(Icons.contact_mail_outlined),
-                SizedBox(width: 12),
+                SizedBox(width: AppSpacing.md),
                 Text('Contact'),
               ],
             ),
@@ -47,7 +48,7 @@ class AppMenu extends StatelessWidget {
             child: Row(
               children: [
                 Icon(Icons.info_outline),
-                SizedBox(width: 12),
+                SizedBox(width: AppSpacing.md),
                 Text('À propos'),
               ],
             ),
