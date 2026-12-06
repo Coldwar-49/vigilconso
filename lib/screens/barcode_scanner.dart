@@ -1,20 +1,23 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:http/http.dart' as http;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-class BarcodeScannerPage extends StatefulWidget {
+import '../services/scan_lookup_service.dart';
+import '../widgets/scan_result_view.dart';
+
+class BarcodeScannerPage extends ConsumerStatefulWidget {
   const BarcodeScannerPage({super.key});
 
   @override
   // ignore: library_private_types_in_public_api
-  _BarcodeScannerPageState createState() => _BarcodeScannerPageState();
+  ConsumerState<BarcodeScannerPage> createState() => _BarcodeScannerPageState();
 }
 
-class _BarcodeScannerPageState extends State<BarcodeScannerPage>
+class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
     with WidgetsBindingObserver {
-  String _scanResult = 'Scannez un code-barres pour vérifier les rappels';
+  String _statusMessage = 'Scannez un code-barres pour vérifier les rappels';
+  ScanLookupResult? _result;
   bool _isLoading = false;
   late MobileScannerController _controller;
   String? _lastScannedBarcode;
@@ -70,7 +73,8 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       status = await Permission.camera.request();
       if (!status.isGranted) {
         setState(() {
-          _scanResult =
+          _result = null;
+          _statusMessage =
               'Permission de la caméra refusée. Veuillez activer la caméra dans les paramètres de l\'application.';
         });
         return;
@@ -79,7 +83,8 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
 
     setState(() {
       _isLoading = true;
-      _scanResult = 'Scan en cours...';
+      _result = null;
+      _statusMessage = 'Scan en cours...';
     });
 
     try {
@@ -114,10 +119,13 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       // Arrêter le scanner quand on quitte l'écran de scan
       await _controller.stop();
 
+      if (!mounted) return;
+
       // Gérer le cas où l'utilisateur annule le scan
       if (result == null) {
         setState(() {
-          _scanResult = 'Scan annulé';
+          _result = null;
+          _statusMessage = 'Scan annulé';
           _isLoading = false;
         });
         return;
@@ -128,87 +136,22 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
       // Vérifier le rappel via l'API
       await _checkProductRecall(result);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _scanResult = 'Erreur lors du scan: ${e.toString()}';
+        _result = null;
+        _statusMessage = 'Erreur lors du scan. Réessayez.';
         _isLoading = false;
       });
     }
   }
 
   Future<void> _checkProductRecall(String barcode) async {
-    try {
-      // API RappelConso v2.1 — dataset GTIN trie pour recherche exacte par code-barres
-      const String gtinDataset = 'rappelconso-v2-gtin-trie';
-      final encodedWhere = Uri.encodeQueryComponent('gtin="$barcode"');
-      final apiUrl =
-          'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/$gtinDataset/records'
-          '?where=$encodedWhere&limit=5';
-
-      final response = await http
-          .get(Uri.parse(apiUrl))
-          .timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final results = List<dynamic>.from(data['results'] ?? []);
-
-        if (results.isEmpty) {
-          setState(() {
-            _scanResult =
-                '✅ Aucun rappel trouvé pour ce produit (code-barres: $barcode)';
-            _isLoading = false;
-          });
-          return;
-        }
-
-        // Construction du message détaillé à partir des champs v2.1
-        final StringBuffer result = StringBuffer();
-        result.writeln('⚠️ ATTENTION: Produit rappelé!');
-        result.writeln('Code-barres: $barcode');
-
-        for (int i = 0; i < results.length; i++) {
-          final item = results[i] as Map<String, dynamic>;
-          result.writeln('\n--- Rappel ${i + 1} ---');
-          result.writeln(
-              'Produit: ${item['libelle'] ?? item['modeles_ou_references'] ?? 'Non spécifié'}');
-          result.writeln(
-              'Marque: ${item['marque_produit'] ?? 'Non spécifiée'}');
-          result.writeln(
-              'Raison: ${item['motif_rappel'] ?? 'Non spécifiée'}');
-          result.writeln(
-              'Date: ${item['date_publication'] ?? 'Non spécifiée'}');
-
-          // Utiliser directement l'URL complète v2.1 (lien_vers_la_fiche_rappel)
-          final officialUrl =
-              item['lien_vers_la_fiche_rappel']?.toString() ?? '';
-          if (officialUrl.isNotEmpty) {
-            result.writeln('Plus d\'infos: $officialUrl');
-          }
-        }
-
-        // Indiquer s'il y a potentiellement plus de résultats
-        final totalCount = data['total_count'] as int? ?? results.length;
-        if (totalCount > 5) {
-          result.writeln('\nNB: ${totalCount - 5} autres rappels trouvés.');
-        }
-
-        setState(() {
-          _scanResult = result.toString();
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _scanResult =
-              'Erreur API (${response.statusCode}). Réessayez.';
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      setState(() {
-        _scanResult = 'Erreur de connexion: ${e.toString()}';
-        _isLoading = false;
-      });
-    }
+    final r = await ref.read(scanLookupServiceProvider).lookup(barcode);
+    if (!mounted) return;
+    setState(() {
+      _result = r;
+      _isLoading = false;
+    });
   }
 
   @override
@@ -226,11 +169,11 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
               children: <Widget>[
                 const SizedBox(height: 20),
                 Icon(
-                  _scanResult.contains('ATTENTION')
+                  _result?.outcome == ScanOutcome.recalled
                       ? Icons.warning_amber_rounded
                       : Icons.qr_code_scanner,
                   size: 80,
-                  color: _scanResult.contains('ATTENTION')
+                  color: _result?.outcome == ScanOutcome.recalled
                       ? Colors.red
                       : Theme.of(context).primaryColor,
                 ),
@@ -243,34 +186,20 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                       Text('Consultation de la base de rappels...'),
                     ],
                   ),
-                if (!_isLoading)
+                if (!_isLoading && _result != null)
+                  ScanResultView(result: _result!),
+                if (!_isLoading && _result == null)
                   Container(
                     padding: const EdgeInsets.all(16),
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: _scanResult.contains('ATTENTION')
-                          ? Colors.red.withValues(alpha: 0.1)
-                          : _scanResult.contains('✅')
-                              ? Colors.green.withValues(alpha: 0.1)
-                              : Colors.grey.withValues(alpha: 0.1),
+                      color: Colors.grey.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: _scanResult.contains('ATTENTION')
-                            ? Colors.red
-                            : _scanResult.contains('✅')
-                                ? Colors.green
-                                : Colors.grey,
-                      ),
+                      border: Border.all(color: Colors.grey),
                     ),
                     child: Text(
-                      _scanResult,
-                      style: TextStyle(
-                        fontSize: 16,
-                        height: 1.5,
-                        color: _scanResult.contains('ATTENTION')
-                            ? Colors.red
-                            : null,
-                      ),
+                      _statusMessage,
+                      style: const TextStyle(fontSize: 16, height: 1.5),
                     ),
                   ),
                 const SizedBox(height: 40),
@@ -295,7 +224,8 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
                           : () async {
                               setState(() {
                                 _isLoading = true;
-                                _scanResult = 'Vérification en cours...';
+                                _result = null;
+                                _statusMessage = 'Vérification en cours...';
                               });
                               await _checkProductRecall(_lastScannedBarcode!);
                             },
