@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/utils/image_utils.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
 import 'package:vigiconso/providers/favorites_provider.dart';
@@ -135,7 +136,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                 IconButton(
                   icon: Icon(
                     _isFavorite ? Icons.favorite : Icons.favorite_border,
-                    color: _isFavorite ? Colors.red : null,
+                    color: _isFavorite ? Theme.of(context).colorScheme.primary : null,
                   ),
                   tooltip: _isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
                   onPressed: _toggleFavorite,
@@ -152,27 +153,27 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       body: _isFullScreenImage
           ? _buildFullScreenImage()
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildImagesSection(imageUrls),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.xl),
                   _buildHeaderSection(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.xl),
                   _buildProductInfoSection(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.xl),
                   _buildRiskSection(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.xl),
                   _buildConsumerActions(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.xl),
                   _buildDatesSection(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.xl),
                   Builder(builder: (_) {
                     final lots = _buildLotsSection();
                     return lots ?? const SizedBox.shrink();
                   }),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.xl),
                   _buildContactInfo(),
                 ],
               ),
@@ -209,8 +210,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
           ),
         ),
         Positioned(
-          top: 40,
-          right: 20,
+          top: AppSpacing.xxxl,
+          right: AppSpacing.xl,
           child: GestureDetector(
             onTap: () => setState(() => _isFullScreenImage = false),
             child: Container(
@@ -218,7 +219,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                 color: Colors.black.withValues(alpha: 0.5),
                 shape: BoxShape.circle,
               ),
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               child: const Icon(
                 Icons.close,
                 color: Colors.white,
@@ -233,6 +234,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
 
   Widget _buildImagesSection(List<String> imageUrls) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     // Placeholder si aucune image
     if (imageUrls.isEmpty) {
@@ -241,13 +243,13 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         width: double.infinity,
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Center(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.image_not_supported, size: 50, color: cs.outline),
-            const SizedBox(height: 8),
-            Text('Aucune image disponible', style: TextStyle(color: cs.onSurfaceVariant)),
+            const SizedBox(height: AppSpacing.sm),
+            Text('Aucune image disponible', style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
           ]),
         ),
       );
@@ -260,7 +262,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         height: 280,
         decoration: BoxDecoration(
           color: cs.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         clipBehavior: Clip.hardEdge,
         child: imageUrls.length == 1
@@ -296,32 +298,32 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       ),
       // Indicateur de pages (points) si plusieurs images
       if (imageUrls.length > 1) ...[
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.md),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(imageUrls.length, (i) => AnimatedContainer(
             duration: const Duration(milliseconds: 250),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
+            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
             width: _currentImagePage == i ? 14 : 7,
             height: 7,
             decoration: BoxDecoration(
               color: _currentImagePage == i ? cs.primary : cs.outline,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
           )),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Image ${_currentImagePage + 1} / ${imageUrls.length}  •  appuyez pour agrandir',
-          style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
+          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
       ] else
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
           child: Text(
             'Appuyez sur l\'image pour l\'agrandir',
-            style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
         ),
@@ -341,18 +343,14 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   Widget _buildSectionCard({required String title, required Widget content, Color? cardColor}) {
-    return Card(
+    return AppCard(
       color: cardColor,
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const Divider(),
-          content,
-        ]),
-      ),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(title: title, compact: true),
+        const Divider(),
+        content,
+      ]),
     );
   }
 
@@ -380,7 +378,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       title: 'Lots concernés',
       content: Text(
         lots,
-        style: const TextStyle(fontSize: 14, height: 1.5),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.5),
       ),
     );
   }
@@ -398,7 +396,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         'Via VigilConso\n$officialUrl';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, -2))],
@@ -408,13 +406,12 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         children: [
           if (offline)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Text(
                 'Liens disponibles avec une connexion',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
             ),
           Row(
@@ -422,13 +419,13 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
           // Voir la fiche officielle — primary action
           Expanded(
             flex: 2,
-            child: FilledButton.icon(
-              icon: const Icon(Icons.open_in_new, size: 16),
-              label: const Text('Fiche officielle', overflow: TextOverflow.ellipsis),
+            child: AppButton(
+              label: 'Fiche officielle',
+              icon: Icons.open_in_new,
               onPressed: (officialUrl.isEmpty || offline) ? null : _openOfficialPage,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           // Télécharger PDF — shown only if URL available
           if (pdfUrl.isNotEmpty) ...[
             IconButton.outlined(
@@ -443,7 +440,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                 }
               },
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
           ],
           // Partager
           IconButton.outlined(
@@ -459,41 +456,32 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   Widget _buildHeaderSection() {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.rappel['libelle'] ?? 'Produit non spécifié',
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            _buildInfoRow('Marque', widget.rappel['marque_produit']),
-            _buildInfoRow('Référence', widget.rappel['modeles_ou_references']),
-          ],
-        ),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.rappel['libelle'] ?? 'Produit non spécifié',
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _buildInfoRow('Marque', widget.rappel['marque_produit']),
+          _buildInfoRow('Référence', widget.rappel['modeles_ou_references']),
+        ],
       ),
     );
   }
 
   Widget _buildProductInfoSection() {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+    return _buildSectionCard(
+      title: 'Informations produit',
+      content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Informations produit',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const Divider(),
             _buildInfoRow('Distributeur', widget.rappel['distributeurs']),
             _buildInfoRow('Catégorie', widget.rappel['categorie_produit']),
             _buildInfoRow(
@@ -515,7 +503,6 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                 'Conservation', widget.rappel['temperature_conservation']),
           ],
         ),
-      ),
     );
   }
 
@@ -536,55 +523,43 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     final descComp = (widget.rappel['description_complementaire_risque'] ?? '').toString().trim();
 
     final cs = Theme.of(context).colorScheme;
-    return Card(
+    final tt = Theme.of(context).textTheme;
+    return AppCard(
       color: cs.tertiaryContainer.withValues(alpha: 0.5),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: cs.error),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
                   'Risque identifié',
-                  style: TextStyle(
-                    fontSize: 18,
+                  style: tt.titleMedium?.copyWith(
                     color: cs.error,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             if (risques.isEmpty)
               Text('Information non disponible',
-                  style: TextStyle(fontSize: 15, color: cs.onSurfaceVariant))
+                  style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant))
             else
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: risques.map((r) => Chip(
-                  label: Text(
-                    _capitalize(r),
-                    style: TextStyle(fontSize: 13, color: cs.onErrorContainer, fontWeight: FontWeight.w600),
-                  ),
-                  backgroundColor: cs.errorContainer,
-                  side: BorderSide(color: cs.error.withValues(alpha: 0.4)),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                )).toList(),
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: risques.map((r) => RiskBadge(text: _capitalize(r))).toList(),
               ),
             if (descComp.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 12.0),
-                child: Text(descComp, style: const TextStyle(fontSize: 15, height: 1.5)),
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: Text(descComp, style: tt.bodyLarge?.copyWith(height: 1.5)),
               ),
           ],
         ),
-      ),
     );
   }
 
@@ -608,40 +583,37 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     }
 
     final cs = Theme.of(context).colorScheme;
-    return Card(
+    final tt = Theme.of(context).textTheme;
+    return AppCard(
       color: cs.errorContainer.withValues(alpha: 0.5),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Consignes de sécurité',
-              style: TextStyle(
-                fontSize: 18,
+              style: tt.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: cs.error,
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.md),
             if (actionsList.isEmpty)
               Text('Information non disponible',
-                  style: TextStyle(fontSize: 15, color: cs.onSurfaceVariant))
+                  style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant))
             else
               ...actionsList.map(
                 (action) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5.0),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(Icons.arrow_forward_ios, size: 14, color: cs.error),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           _capitalize(action),
-                          style: const TextStyle(fontSize: 15, height: 1.4),
+                          style: tt.bodyLarge?.copyWith(height: 1.4),
                         ),
                       ),
                     ],
@@ -650,28 +622,18 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
               ),
           ],
         ),
-      ),
     );
   }
 
   Widget _buildContactInfo() {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Informations complémentaires',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const Divider(),
-            _buildInfoRow('Contact', widget.rappel['numero_contact']),
-            _buildInfoRow('Compensation', widget.rappel['modalites_de_compensation']),
-          ],
-        ),
+    return _buildSectionCard(
+      title: 'Informations complémentaires',
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildInfoRow('Contact', widget.rappel['numero_contact']),
+          _buildInfoRow('Compensation', widget.rappel['modalites_de_compensation']),
+        ],
       ),
     );
   }
@@ -688,7 +650,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       textValue = str.isEmpty ? 'Non spécifié' : str;
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -696,7 +658,10 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
             width: 140,
             child: Text(
               '$label :',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           Expanded(

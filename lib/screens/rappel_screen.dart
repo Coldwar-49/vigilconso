@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/providers/rappel_provider.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/services/rappel_service.dart';
@@ -104,35 +105,11 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final cs = Theme.of(context).colorScheme;
-    final color = selected ? cs.primary : cs.surfaceContainerHighest;
-    final textColor = selected ? cs.onPrimary : cs.onSurface;
-    final iconColor = selected ? cs.onPrimary : cs.onSurfaceVariant;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: iconColor),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                color: textColor,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return AppChip(
+      label: label,
+      icon: icon,
+      selected: selected,
+      onSelected: (_) => onTap(),
     );
   }
 
@@ -195,7 +172,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
         children: [
           // Barre de recherche unifiée
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
             child: SearchBar(
               controller: _searchController,
               hintText: 'Rechercher un produit...',
@@ -210,10 +187,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                       _loadRappels();
                     },
                   ),
-                FilledButton(
-                  onPressed: _loadRappels,
-                  child: const Text('OK'),
-                ),
+                AppButton(label: 'OK', onPressed: _loadRappels),
               ],
               onChanged: (value) => setState(() => _searchQuery = value),
               onSubmitted: (_) => _loadRappels(),
@@ -234,7 +208,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
               },
               child: rappelsAsync.when(
               loading: () => ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 itemCount: 6,
                 itemBuilder: (_, __) => const RappelCardShimmer(),
               ),
@@ -271,17 +245,17 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                   children: [
                     // Compteur + tri
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xs),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             '${filtered.length} résultats',
-                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colorScheme.onSurfaceVariant),
+                            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant),
                           ),
                           Row(children: [
                             _buildSortChip(label: 'Récent', icon: Icons.arrow_downward, selected: _isNewestFirst, onTap: () { setState(() => _isNewestFirst = true); }),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: AppSpacing.sm),
                             _buildSortChip(label: 'Ancien', icon: Icons.arrow_upward, selected: !_isNewestFirst, onTap: () { setState(() => _isNewestFirst = false); }),
                           ]),
                         ],
@@ -291,7 +265,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                     Expanded(
                       child: ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.only(bottom: 80),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xxxl + AppSpacing.xxl),
                         itemCount: _paginatedRappels.length,
                         itemBuilder: (_, i) => _buildRappelCard(_paginatedRappels[i], i),
                       ),
@@ -299,7 +273,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                     // Pagination
                     if (filtered.length > _pageSize)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -310,9 +284,9 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                                   : null,
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                               child: Text('Page ${_currentPage + 1} / ${(filtered.length / _pageSize).ceil()}',
-                                style: const TextStyle(fontWeight: FontWeight.w600)),
+                                style: Theme.of(context).textTheme.labelLarge),
                             ),
                             IconButton.outlined(
                               icon: const Icon(Icons.chevron_right),
@@ -343,36 +317,32 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
     final colorScheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
                 color: colorScheme.errorContainer,
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.wifi_off_rounded, size: 48, color: colorScheme.onErrorContainer),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.xl),
             Text(
               'Impossible de charger les données',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colorScheme.onSurface),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: colorScheme.onSurface),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               _errorMessage!,
-              style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: _loadRappels,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Réessayer'),
-            ),
+            const SizedBox(height: AppSpacing.xl),
+            AppButton(label: 'Réessayer', icon: Icons.refresh, onPressed: _loadRappels),
           ],
         ),
       ),
@@ -383,35 +353,31 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
     final colorScheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
                 color: colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.search_off_rounded, size: 48, color: colorScheme.onPrimaryContainer),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.xl),
             Text(
               'Aucun rappel trouvé',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colorScheme.onSurface),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: colorScheme.onSurface),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'dans la catégorie "${widget.categoryTitle}"',
-              style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
-            OutlinedButton.icon(
-              onPressed: _loadRappels,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Rafraîchir'),
-            ),
+            const SizedBox(height: AppSpacing.xl),
+            AppButton(label: 'Rafraîchir', icon: Icons.refresh, variant: AppButtonVariant.secondary, onPressed: _loadRappels),
           ],
         ),
       ),

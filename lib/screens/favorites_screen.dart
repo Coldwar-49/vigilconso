@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/providers/favorites_provider.dart';
 import 'package:vigiconso/services/favorites_service.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
@@ -32,6 +33,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     final id = FavoritesService.favoriteKey(Map<String, dynamic>.from(rappel));
     final rawImageUrl = ImageUtils.firstImageUrl(rappel['liens_vers_les_images']);
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     String formattedDate = '';
     bool isNew = false;
@@ -44,12 +46,11 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       } catch (_) { formattedDate = dateStr; }
     }
 
-    return Card(
+    return AppCard(
       margin: EdgeInsets.zero,
-      clipBehavior: Clip.hardEdge,
-      child: InkWell(
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RappelDetailsPage(rappel: rappel))),
-        child: Column(children: [
+      padding: EdgeInsets.zero,
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RappelDetailsPage(rappel: rappel))),
+      child: Column(children: [
           Stack(children: [
             AspectRatio(
               aspectRatio: 2.64,
@@ -62,36 +63,32 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                   : _imagePlaceholder(cs),
             ),
             if (isNew)
-              Positioned(top: 6, left: 6, child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(6)),
-                child: Text('NOUVEAU', style: TextStyle(color: cs.onPrimary, fontSize: 9, fontWeight: FontWeight.bold)),
-              )),
-            Positioned(top: 4, right: 4, child: GestureDetector(
+              const Positioned(top: AppSpacing.sm, left: AppSpacing.sm, child: AppBadge(label: 'NOUVEAU')),
+            Positioned(top: AppSpacing.xs, right: AppSpacing.xs, child: GestureDetector(
               onTap: () => _removeFavorite(id),
               child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
-                child: const Icon(Icons.favorite, color: Colors.white, size: 14),
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                decoration: BoxDecoration(color: cs.primary, shape: BoxShape.circle),
+                child: Icon(Icons.favorite, color: cs.onPrimary, size: 14),
               ),
             )),
           ]),
           Expanded(
             child: ClipRect(
               child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+                Text(title, style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
                 if (brand.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(brand, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(brand, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
                 ],
                 if (formattedDate.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.calendar_today_outlined, size: 11, color: cs.primary),
-                    const SizedBox(width: 3),
-                    Text(formattedDate, style: TextStyle(color: cs.primary, fontSize: 11, fontWeight: FontWeight.w500)),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Text(formattedDate, style: tt.labelSmall?.copyWith(color: cs.primary, fontWeight: FontWeight.w500)),
                   ]),
                 ],
               ]),
@@ -99,7 +96,6 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
             ),
           ),
         ]),
-      ),
     );
   }
 
@@ -107,16 +103,16 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     color: cs.surfaceContainerHighest,
     child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(Icons.image_not_supported_outlined, size: 22, color: cs.onSurfaceVariant),
-      const SizedBox(height: 2),
-      Text('Image indisponible', style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant)),
+      const SizedBox(height: AppSpacing.xxs),
+      Text('Image indisponible', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
     ])),
   );
 
   Widget _buildEmptyState(ColorScheme cs) => Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
     Icon(Icons.favorite_border, size: 80, color: cs.surfaceContainerHighest),
-    const SizedBox(height: 16),
-    Text('Aucun favori pour le moment', style: TextStyle(fontSize: 18, color: cs.onSurfaceVariant)),
-    const SizedBox(height: 8),
+    const SizedBox(height: AppSpacing.lg),
+    Text('Aucun favori pour le moment', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: cs.onSurfaceVariant)),
+    const SizedBox(height: AppSpacing.sm),
     Text('Ajoutez des rappels depuis leur page détail.', style: TextStyle(color: cs.onSurfaceVariant), textAlign: TextAlign.center),
   ]));
 
@@ -125,7 +121,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       final cardWidth = (constraints.maxWidth - 32 - 10) / 2;
       final ratio = cardWidth / (cardWidth / 2.64 + 90);
       return GridView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: ratio),
         itemCount: favorites.length,
@@ -162,7 +158,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                           content: const Text('Supprimer tous vos favoris ?'),
                           actions: [
                             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-                            ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('Supprimer')),
+                            AppButton(label: 'Supprimer', onPressed: () => Navigator.pop(context, true)),
                           ],
                         ),
                       );
