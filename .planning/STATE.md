@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
-status: executing
-stopped_at: Phase 7 context gathered
-last_updated: "2026-12-06T16:46:58.827Z"
+status: ready_to_plan
+stopped_at: Phase 07 complete (9/9) — ready to discuss Phase 8
+last_updated: 2026-12-06T17:41:36.024Z
 last_activity: 2026-12-06 -- Phase 07 execution started
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 9
-  completed_plans: 0
+  completed_plans: 9
   percent: 0
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Phase 07 — syst-me-de-design
+**Current focus:** Phase 8 — nouvel accueil
 
 ## Current Position
 
-Phase: 07 (syst-me-de-design) — EXECUTING
-Plan: 1 of 9
-Status: Executing Phase 07
-Last activity: 2026-12-06 -- Phase 07 execution started
+Phase: 8
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-06
 
 Progress: [░░░░░░░░░░] 0%
 

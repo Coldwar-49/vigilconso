@@ -66,7 +66,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 07-09-PLAN.md — Garde globale anti-styles en dur, suite complète, validation visuelle clair/sombre (vague 4)
+- [x] 07-09-PLAN.md — Garde globale anti-styles en dur, suite complète, validation visuelle clair/sombre (vague 4)
 
 **UI hint**: yes
 
