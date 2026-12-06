@@ -175,7 +175,7 @@ Plans:
 - [x] 04-14-PLAN.md — (vague 8) Favoris, fiche et cartes : photos hors ligne, téléchargement à l'ajout (D-19)
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 04-15-PLAN.md — (vague 9) Enrichissement des anciens favoris par id sans perte, déclenché par une synchro réussie de la session
+- [x] 04-15-PLAN.md — (vague 9) Enrichissement des anciens favoris par id sans perte, déclenché par une synchro réussie de la session
 
 **Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 04-16-PLAN.md — (vague 10) Porte de phase : suite complète, comptage live, APK, web, contrôle Image.network global, mise à jour sur l'APK de référence, vérification sur appareil
