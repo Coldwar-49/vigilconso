@@ -2,9 +2,10 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
-status: ready_to_plan
-last_updated: "2026-12-06T16:30:00.000Z"
-last_activity: 2026-12-06
+status: planning
+stopped_at: Phase 7 context gathered
+last_updated: "2026-12-06T16:10:54.747Z"
+last_activity: 2026-12-06 — Roadmap v2.1 créé (4 phases, 16/16 exigences mappées)
 progress:
   total_phases: 4
   completed_phases: 0
@@ -79,6 +80,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-06
-Stopped at: Roadmap v2.1 créé
+Last session: 2026-12-06T16:10:54.731Z
+Stopped at: Phase 7 context gathered
 Next: `/gsd-plan-phase 7`
