@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vigiconso/design/design.dart';
 
 // ---------------------------------------------------------------------------
 // FilterState — value object représentant l'état courant des filtres.
@@ -142,6 +143,8 @@ class _FilterPanelState extends State<FilterPanel> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final sectionStyle = tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
     return DraggableScrollableSheet(
       initialChildSize: 0.65,
       minChildSize: 0.4,
@@ -151,89 +154,77 @@ class _FilterPanelState extends State<FilterPanel> {
         return Container(
           decoration: BoxDecoration(
             color: cs.surface,
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(16)),
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppRadius.lg)),
           ),
           child: ListView(
             controller: scrollController,
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               // Handle
               Center(
                 child: Container(
                   width: 40,
                   height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
+                  margin: const EdgeInsets.only(bottom: AppSpacing.lg),
                   decoration: BoxDecoration(
                     color: cs.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                 ),
               ),
               // Titre
-              const Text(
+              Text(
                 'Filtres',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               const Divider(),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               // Section Niveau de risque
-              Text(
-                'Niveau de risque',
-                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, children: [
-                _riskChip('grave', 'Grave', cs),
-                _riskChip('modéré', 'Modéré', cs),
-                _riskChip('faible', 'Faible', cs),
+              Text('Niveau de risque', style: sectionStyle),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(spacing: AppSpacing.sm, children: [
+                _riskChip('grave', 'Grave'),
+                _riskChip('modéré', 'Modéré'),
+                _riskChip('faible', 'Faible'),
               ]),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xl),
               // Section Période
-              Text(
-                'Période',
-                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, children: [
-                _dateDaysChip(7, '7 jours', cs),
-                _dateDaysChip(30, '30 jours', cs),
-                _dateDaysChip(90, '90 jours', cs),
-                _customDateChip(cs),
+              Text('Période', style: sectionStyle),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(spacing: AppSpacing.sm, children: [
+                _dateDaysChip(7, '7 jours'),
+                _dateDaysChip(30, '30 jours'),
+                _dateDaysChip(90, '90 jours'),
+                _customDateChip(),
               ]),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xl),
               // Section Marque / mot-clé
-              Text(
-                'Marque / mot-clé',
-                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: 8),
+              Text('Marque / mot-clé', style: sectionStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: _brandController,
                 decoration: const InputDecoration(
                   hintText: 'Ex : Danone, Samsung',
                   border: OutlineInputBorder(),
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  contentPadding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md, vertical: AppSpacing.md),
                 ),
-                style: const TextStyle(fontSize: 14),
+                style: tt.bodyMedium,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xl),
               // Section Statut (locked decision CONTEXT.md)
-              Text(
-                'Statut',
-                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, children: [
-                _readFilterChip('all', 'Tout', cs),
-                _readFilterChip('unread', 'Non lus', cs),
-                _readFilterChip('read', 'Lus', cs),
+              Text('Statut', style: sectionStyle),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(spacing: AppSpacing.sm, children: [
+                _readFilterChip('all', 'Tout'),
+                _readFilterChip('unread', 'Non lus'),
+                _readFilterChip('read', 'Lus'),
               ]),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xl),
               const Divider(),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               // Boutons d'action
               Row(children: [
                 TextButton(
@@ -243,11 +234,12 @@ class _FilterPanelState extends State<FilterPanel> {
                   },
                   child: const Text('Réinitialiser'),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: FilledButton(
+                  child: AppButton(
+                    label: 'Appliquer les filtres',
                     onPressed: _applyAndClose,
-                    child: const Text('Appliquer les filtres'),
+                    expand: true,
                   ),
                 ),
               ]),
@@ -260,10 +252,14 @@ class _FilterPanelState extends State<FilterPanel> {
 
   // ── Chip helpers ──────────────────────────────────────────────────────────
 
-  Widget _riskChip(String level, String label, ColorScheme cs) {
+  Widget _riskChip(String level, String label) {
     final selected = _riskLevels.contains(level);
-    return FilterChip(
-      label: Text(label),
+    final lvl = RiskLevel.fromText(level);
+    final rc = context.riskColors;
+    return AppChip(
+      label: label,
+      icon: lvl.icon,
+      iconColor: rc.colorFor(lvl),
       selected: selected,
       onSelected: (v) => setState(() {
         if (v) {
@@ -272,37 +268,29 @@ class _FilterPanelState extends State<FilterPanel> {
           _riskLevels = _riskLevels.difference({level});
         }
       }),
-      selectedColor: cs.primary,
-      labelStyle: TextStyle(color: selected ? cs.onPrimary : cs.onSurface),
-      backgroundColor: cs.surfaceContainerHighest,
-      showCheckmark: false,
     );
   }
 
-  Widget _dateDaysChip(int days, String label, ColorScheme cs) {
+  Widget _dateDaysChip(int days, String label) {
     final selected = _dateDays == days && _customDateRange == null;
-    return FilterChip(
-      label: Text(label),
+    return AppChip(
+      label: label,
       selected: selected,
       onSelected: (v) => setState(() {
         _dateDays = v ? days : null;
         _customDateRange = null; // mutuellement exclusif
       }),
-      selectedColor: cs.primary,
-      labelStyle: TextStyle(color: selected ? cs.onPrimary : cs.onSurface),
-      backgroundColor: cs.surfaceContainerHighest,
-      showCheckmark: false,
     );
   }
 
-  Widget _customDateChip(ColorScheme cs) {
+  Widget _customDateChip() {
     final hasCustom = _customDateRange != null;
     final label = hasCustom
         ? '${_customDateRange!.start.day.toString().padLeft(2, '0')}/${_customDateRange!.start.month.toString().padLeft(2, '0')} – '
             '${_customDateRange!.end.day.toString().padLeft(2, '0')}/${_customDateRange!.end.month.toString().padLeft(2, '0')}'
         : 'Personnalisé...';
-    return FilterChip(
-      label: Text(label),
+    return AppChip(
+      label: label,
       selected: hasCustom,
       onSelected: (_) async {
         final range = await showDateRangePicker(
@@ -317,24 +305,16 @@ class _FilterPanelState extends State<FilterPanel> {
           });
         }
       },
-      selectedColor: cs.primary,
-      labelStyle: TextStyle(color: hasCustom ? cs.onPrimary : cs.onSurface),
-      backgroundColor: cs.surfaceContainerHighest,
-      showCheckmark: false,
     );
   }
 
   /// Section Statut : Tout / Non lus / Lus (locked decision CONTEXT.md)
-  Widget _readFilterChip(String value, String label, ColorScheme cs) {
+  Widget _readFilterChip(String value, String label) {
     final selected = _readFilter == value;
-    return FilterChip(
-      label: Text(label),
+    return AppChip(
+      label: label,
       selected: selected,
       onSelected: (_) => setState(() => _readFilter = value),
-      selectedColor: cs.primary,
-      labelStyle: TextStyle(color: selected ? cs.onPrimary : cs.onSurface),
-      backgroundColor: cs.surfaceContainerHighest,
-      showCheckmark: false,
     );
   }
 
