@@ -11,6 +11,7 @@ import 'package:vigiconso/providers/rappel_provider.dart';
 import 'package:vigiconso/screens/mes_alertes_screen.dart';
 import 'package:vigiconso/screens/rappel_screen.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
+import 'helpers/offline_overrides.dart';
 
 const _rappel = Rappel(
   id: 1,
@@ -46,6 +47,7 @@ void main() {
   testWidgets('le Fil affiche la carte complète', (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...offlineTestOverrides(),
         mesAlertesProvider
             .overrideWith((ref) => const AsyncValue.data([_rappel])),
       ],
@@ -62,6 +64,7 @@ void main() {
     var fetches = 0;
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...offlineTestOverrides(),
         alertesRappelsProvider.overrideWith((ref) async {
           fetches++;
           return const [_rappel];
@@ -81,7 +84,10 @@ void main() {
       (tester) async {
     final spy = _SpyNotifier();
     await tester.pumpWidget(ProviderScope(
-      overrides: [rappelServiceProvider.overrideWith(() => spy)],
+      overrides: [
+        ...offlineTestOverrides(),
+        rappelServiceProvider.overrideWith(() => spy),
+      ],
       child: const MaterialApp(
         home: RappelListScreen(
             categoryKey: 'all', categoryTitle: 'Tous les rappels'),

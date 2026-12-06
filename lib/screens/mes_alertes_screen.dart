@@ -4,12 +4,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vigiconso/models/rappel.dart';
+import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/providers/mes_alertes_provider.dart';
+import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/services/read_status_service.dart';
+import 'package:vigiconso/widgets/first_launch_offline_view.dart';
+import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/sync_status_banner.dart';
 
 class MesAlertesScreen extends ConsumerStatefulWidget {
   const MesAlertesScreen({super.key});
@@ -88,6 +93,32 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final status = ref.watch(syncControllerProvider);
+    final fromLocal = ref.watch(filFromLocalProvider);
+
+    // Un Fil réussi après une sync : recharge depuis le réseau.
+    ref.listen(syncControllerProvider.select((s) => s.lastSuccessAt), (p, n) {
+      if (n != null && n != p) ref.invalidate(alertesRappelsProvider);
+    });
+    // D-14 : la source du Fil pilote le bandeau unique.
+    ref.listen(filFromLocalProvider, (p, n) {
+      final c = ref.read(syncControllerProvider.notifier);
+      if (n) {
+        c.reportRequestFailure();
+      } else {
+        c.reportRequestSuccess();
+      }
+    });
+
+    // D-08 : seul le Fil est bloqué ; l'onglet Abonnements reste utilisable.
+    if (status.needsFirstSync) {
+      return FirstLaunchOfflineView(
+        onRetry: () =>
+            ref.read(syncControllerProvider.notifier).sync(force: true),
+        retrying: status.phase == SyncPhase.syncing,
+      );
+    }
+
     final alertesAsync = ref.watch(mesAlertesProvider);
     final content = alertesAsync.when(
       loading: () => ListView.builder(
@@ -100,7 +131,11 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
           // Scrollable so that pull-to-refresh also works when empty.
           ? CustomScrollView(
               slivers: [
-                SliverFillRemaining(child: _buildEmptyState(context)),
+                SliverFillRemaining(
+                  child: fromLocal
+                      ? const OfflineEmptyState()
+                      : _buildEmptyState(context),
+                ),
               ],
             )
           : ListView.builder(
@@ -110,9 +145,22 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
               itemBuilder: (_, i) => _buildCard(rappels[i]),
             ),
     );
-    return PullToRefresh(
-      onRefresh: () => ref.refresh(alertesRappelsProvider.future),
-      child: content,
+    return Column(
+      children: [
+        const SyncStatusBanner(),
+        if (fromLocal) const OfflineLimitNotice(),
+        Expanded(
+          child: PullToRefresh(
+            onRefresh: () async {
+              await Future.wait([
+                ref.read(syncControllerProvider.notifier).sync(force: true),
+                ref.refresh(alertesRappelsProvider.future),
+              ]);
+            },
+            child: content,
+          ),
+        ),
+      ],
     );
   }
 }

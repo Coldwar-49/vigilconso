@@ -5,6 +5,7 @@ import 'package:vigiconso/providers/favorites_provider.dart';
 import 'package:vigiconso/services/favorites_service.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/utils/image_utils.dart';
+import 'package:vigiconso/widgets/offline_image.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {
@@ -25,25 +26,11 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     }
   }
 
-  String? _extractFirstImageUrl(dynamic imagesData) {
-    if (imagesData is String && imagesData.isNotEmpty) {
-      for (final part in imagesData.split(RegExp(r'[,;|\s]+'))) {
-        final t = part.trim();
-        if (t.startsWith('http')) return t;
-      }
-    } else if (imagesData is List) {
-      for (final item in imagesData) {
-        if (item is String && item.startsWith('http')) return item;
-      }
-    }
-    return null;
-  }
-
   Widget _buildFavCard(Map<String, dynamic> rappel) {
     final title = rappel['libelle'] ?? rappel['libelle_produit'] ?? 'Produit sans nom';
     final brand = rappel['marque_produit'] ?? rappel['nom_marque'] ?? '';
-    final id = rappel['reference_fiche'] ?? rappel['libelle'] ?? '';
-    final rawImageUrl = _extractFirstImageUrl(rappel['liens_vers_les_images']);
+    final id = FavoritesService.favoriteKey(Map<String, dynamic>.from(rappel));
+    final rawImageUrl = ImageUtils.firstImageUrl(rappel['liens_vers_les_images']);
     final cs = Theme.of(context).colorScheme;
 
     String formattedDate = '';
@@ -67,11 +54,10 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
             AspectRatio(
               aspectRatio: 2.64,
               child: rawImageUrl != null
-                  ? Image.network(
-                      ImageUtils.proxiedUrl(rawImageUrl),
+                  ? OfflineImage(
+                      rawImageUrl,
                       fit: BoxFit.cover,
-                      loadingBuilder: (_, child, p) => p == null ? child : Container(color: cs.primaryContainer, child: const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))),
-                      errorBuilder: (_, __, ___) => _imagePlaceholder(cs),
+                      errorBuilder: (_) => _imagePlaceholder(cs),
                     )
                   : _imagePlaceholder(cs),
             ),
@@ -183,7 +169,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                       if (confirm == true) {
                         final maps = await FavoritesService.getFavorites();
                         for (final f in maps) {
-                          await FavoritesService.removeFavorite(f['reference_fiche'] ?? f['libelle'] ?? '');
+                          await FavoritesService.removeFavorite(FavoritesService.favoriteKey(Map<String, dynamic>.from(f)));
                         }
                         ref.invalidate(favoritesProvider);
                       }

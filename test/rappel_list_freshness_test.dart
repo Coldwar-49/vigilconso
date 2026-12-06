@@ -9,6 +9,7 @@ import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/providers/rappel_provider.dart';
 import 'package:vigiconso/screens/rappel_screen.dart';
 import 'package:vigiconso/services/rappel_service.dart';
+import 'helpers/offline_overrides.dart';
 
 /// Modifie l'état comme le vrai refresh(), sans réseau.
 class _SpyNotifier extends RappelNotifier {
@@ -34,7 +35,10 @@ Future<_SpyNotifier> _openList(WidgetTester tester,
   SharedPreferences.setMockInitialValues({});
   final spy = _SpyNotifier(rappels);
   await tester.pumpWidget(ProviderScope(
-    overrides: [rappelServiceProvider.overrideWith(() => spy)],
+    overrides: [
+      ...offlineTestOverrides(),
+      rappelServiceProvider.overrideWith(() => spy),
+    ],
     child: const MaterialApp(
       home: RappelListScreen(
           categoryKey: 'all', categoryTitle: 'Tous les rappels'),
@@ -98,7 +102,7 @@ void main() {
   test("le chargement initial n'écrase pas la catégorie demandée", () async {
     SharedPreferences.setMockInitialValues({});
     await http.runWithClient(() async {
-      final container = ProviderContainer();
+      final container = ProviderContainer(overrides: offlineTestOverrides());
       addTearDown(container.dispose);
       container.listen(rappelServiceProvider, (_, __) {});
       await container

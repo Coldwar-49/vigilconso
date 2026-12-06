@@ -22,6 +22,9 @@ class Rappel {
   final String? lienVersAffichettePdf;
   final String? zoneGeographiqueDeVente;
 
+  /// Enregistrement brut de l'API (tous les champs, D-17 / B4).
+  final Map<String, dynamic> raw;
+
   const Rappel({
     required this.id,
     required this.libelle,
@@ -40,6 +43,7 @@ class Rappel {
     this.lienVersFicheRappel,
     this.lienVersAffichettePdf,
     this.zoneGeographiqueDeVente,
+    this.raw = const {},
   });
 
   factory Rappel.fromJson(dynamic json) {
@@ -65,12 +69,20 @@ class Rappel {
       lienVersFicheRappel: map['lien_vers_la_fiche_rappel'] as String?,
       lienVersAffichettePdf: map['lien_vers_affichette_pdf'] as String?,
       zoneGeographiqueDeVente: map['zone_geographique_de_vente'] as String?,
+      raw: Map<String, dynamic>.from(map),
     );
   }
 
   /// Backwards-compatible map for screens not yet migrated to typed Rappel.
   /// Used by FavoritesService which still stores a dynamic map.
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson() {
+    if (raw.isNotEmpty) {
+      return {...raw, 'id': id, 'libelle': libelle};
+    }
+    return _legacyJson();
+  }
+
+  Map<String, dynamic> _legacyJson() => {
     'id': id,
     'libelle': libelle,
     'marque_produit': marqueProduit,

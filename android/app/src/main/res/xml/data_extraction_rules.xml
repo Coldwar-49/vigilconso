@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="rappel_images/"/>
+        <exclude domain="file" path="vigilconso.sqlite"/>
+        <exclude domain="file" path="vigilconso.sqlite-wal"/>
+        <exclude domain="file" path="vigilconso.sqlite-shm"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="rappel_images/"/>
+        <exclude domain="file" path="vigilconso.sqlite"/>
+        <exclude domain="file" path="vigilconso.sqlite-wal"/>
+        <exclude domain="file" path="vigilconso.sqlite-shm"/>
+    </device-transfer>
+</data-extraction-rules>

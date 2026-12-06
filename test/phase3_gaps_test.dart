@@ -8,10 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/providers/mes_alertes_provider.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/services/subscription_service.dart';
+import 'helpers/offline_overrides.dart';
+import 'helpers/test_database.dart';
 
 /// Category key -> real `categorie_produit` value (API group_by, 2026-12-04).
 const _apiValues = {
@@ -102,7 +105,10 @@ void main() {
         'subscription_categories': '["sport_loisirs"]',
       });
       await http.runWithClient(() async {
-        final container = ProviderContainer();
+        final container = ProviderContainer(
+          overrides: [
+            localRappelStoreProvider.overrideWithValue(LocalRappelStore(newTestDatabase())),
+          ]);
         addTearDown(container.dispose);
         container.listen(mesAlertesProvider, (_, __) {});
         await container.read(alertesRappelsProvider.future);
@@ -118,7 +124,10 @@ void main() {
 
     test('makes no request without subscriptions', () async {
       await http.runWithClient(() async {
-        final container = ProviderContainer();
+        final container = ProviderContainer(
+          overrides: [
+            localRappelStoreProvider.overrideWithValue(LocalRappelStore(newTestDatabase())),
+          ]);
         addTearDown(container.dispose);
         container.listen(mesAlertesProvider, (_, __) {});
         expect(await container.read(alertesRappelsProvider.future), isEmpty);
@@ -132,7 +141,7 @@ void main() {
     // OneSignal tag sync never completes on an unmocked channel here.
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('OneSignal#user'), (_) async => null);
-    final container = ProviderContainer();
+    final container = ProviderContainer(overrides: offlineTestOverrides());
     addTearDown(container.dispose);
     container.listen(subscriptionProvider, (_, __) {});
     await container.read(subscriptionProvider.future);

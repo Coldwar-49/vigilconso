@@ -4,7 +4,10 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vigiconso/utils/image_utils.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
+import 'package:vigiconso/providers/favorites_provider.dart';
+import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/services/favorites_service.dart';
+import 'package:vigiconso/widgets/offline_image.dart';
 import 'package:vigiconso/services/read_status_service.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 
@@ -40,7 +43,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   Future<void> _checkFavoriteStatus() async {
-    final id = widget.rappel['reference_fiche'] ?? widget.rappel['libelle'] ?? '';
+    final id = FavoritesService.favoriteKey(Map<String, dynamic>.from(widget.rappel));
     final fav = await FavoritesService.isFavorite(id);
     if (mounted) setState(() => _isFavorite = fav);
   }
@@ -52,9 +55,9 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   Future<void> _toggleFavorite() async {
-    await FavoritesService.toggleFavorite(Map<String, dynamic>.from(widget.rappel));
-    final id = widget.rappel['reference_fiche'] ?? widget.rappel['libelle'] ?? '';
-    final fav = await FavoritesService.isFavorite(id);
+    final fav = await ref
+        .read(favoritesProvider.notifier)
+        .toggle(Map<String, dynamic>.from(widget.rappel));
     if (mounted) {
       setState(() => _isFavorite = fav);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -177,26 +180,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     );
   }
 
-  List<String> _extractImageUrls() {
-    final dynamic imagesData = widget.rappel['liens_vers_les_images'];
-    final List<String> imageUrls = [];
-
-    if (imagesData is String && imagesData.isNotEmpty) {
-      final rawUrls = imagesData.split(RegExp(r'[,;|\s]+'));
-      for (var url in rawUrls) {
-        final trimmedUrl = url.trim();
-        if (trimmedUrl.startsWith('http')) {
-          imageUrls.add(trimmedUrl);
-        }
-      }
-    } else if (imagesData is List) {
-      imageUrls.addAll(
-        imagesData.whereType<String>().where((url) => url.startsWith('http')),
-      );
-    }
-
-    return imageUrls;
-  }
+  List<String> _extractImageUrls() =>
+      ImageUtils.extractImageUrls(widget.rappel['liens_vers_les_images']);
 
   Widget _buildFullScreenImage() {
     return Stack(
@@ -348,30 +333,10 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     BoxFit fit = BoxFit.cover,
     required Widget Function(BuildContext) hasError,
   }) {
-    final imageUrl = ImageUtils.proxiedUrl(url);
-
-    return Image.network(
-      imageUrl,
+    return OfflineImage(
+      url,
       fit: fit,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        return Container(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          child: Center(
-            child: CircularProgressIndicator(
-              value: loadingProgress.expectedTotalBytes != null
-                  ? loadingProgress.cumulativeBytesLoaded /
-                      loadingProgress.expectedTotalBytes!
-                  : null,
-              strokeWidth: 2,
-            ),
-          ),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
-        debugPrint('Erreur image: $error');
-        return hasError(context);
-      },
+      errorBuilder: hasError,
     );
   }
 
@@ -427,6 +392,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   Widget _buildStickyActionBar() {
     final officialUrl = widget.rappel['lien_vers_la_fiche_rappel']?.toString() ?? '';
     final pdfUrl = widget.rappel['lien_vers_affichette_pdf']?.toString() ?? '';
+    final offline = ref.watch(syncControllerProvider).offline;
     final shareText = '${widget.rappel['libelle'] ?? 'Rappel'} — '
         '${widget.rappel['marque_produit'] ?? ''}\n'
         'Via VigilConso\n$officialUrl';
@@ -437,7 +403,21 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         color: Theme.of(context).colorScheme.surface,
         boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, -2))],
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (offline)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                'Liens disponibles avec une connexion',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          Row(
         children: [
           // Voir la fiche officielle — primary action
           Expanded(
@@ -445,7 +425,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
             child: FilledButton.icon(
               icon: const Icon(Icons.open_in_new, size: 16),
               label: const Text('Fiche officielle', overflow: TextOverflow.ellipsis),
-              onPressed: officialUrl.isEmpty ? null : _openOfficialPage,
+              onPressed: (officialUrl.isEmpty || offline) ? null : _openOfficialPage,
             ),
           ),
           const SizedBox(width: 8),
@@ -454,7 +434,9 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
             IconButton.outlined(
               icon: const Icon(Icons.picture_as_pdf_outlined),
               tooltip: 'Affichette PDF',
-              onPressed: () async {
+              onPressed: offline
+                  ? null
+                  : () async {
                 final uri = Uri.parse(pdfUrl);
                 if (await canLaunchUrl(uri)) {
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -469,6 +451,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
             tooltip: 'Partager',
             onPressed: () => Share.share(shareText),
           ),
+        ],
+      ),
         ],
       ),
     );

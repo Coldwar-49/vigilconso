@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/utils/constants.dart';
 
 /// Service centralisé pour récupérer les rappels depuis l'API gouvernementale.
@@ -29,14 +30,18 @@ class RappelService {
     int limit = 100,
     bool newestFirst = true,
     bool forceRefresh = false,
+    LocalRappelStore? local,
   }) async {
+    // Liste simple (sans recherche ni filtre de date) : seule celle-ci
+    // utilise le cache SharedPreferences (B1, Point 5).
+    final plain = searchQuery.isEmpty && dateFrom == null && dateTo == null;
     final cacheKey = '$_cacheKey$categoryKey';
     final lastFetchKey = '$_lastFetchKey$categoryKey';
 
     // Vérifier si le cache est encore valide (moins de 5 min)
-    if (!forceRefresh) {
+    if (!forceRefresh && plain) {
       final cached = await _getCached(cacheKey, lastFetchKey);
-      if (cached != null && searchQuery.isEmpty) {
+      if (cached != null) {
         return {'results': cached, 'fromCache': true};
       }
     }
@@ -58,8 +63,8 @@ class RappelService {
       if (searchQuery.isNotEmpty) {
         final query = searchQuery.replaceAll('"', '');
         filters.add(
-          '(libelle like "%$query%" or libelle_produit like "%$query%" or '
-          'nom_marque like "%$query%" or modeles_ou_references like "%$query%")',
+          '(libelle like "%$query%" or modeles_ou_references like "%$query%" '
+          'or marque_produit like "%$query%")',
         );
       }
 
@@ -96,27 +101,86 @@ class RappelService {
           return newestFirst ? dateB.compareTo(dateA) : dateA.compareTo(dateB);
         });
 
-        // Mettre en cache uniquement si pas de recherche
-        if (searchQuery.isEmpty) {
+        // Mettre en cache uniquement les listes simples
+        if (plain) {
           await _saveCache(cacheKey, lastFetchKey, results);
         }
 
         return {'results': results, 'fromCache': false};
       } else {
+        return await _fallback(
+          plain: plain,
+          local: local,
+          categoryKey: categoryKey,
+          searchQuery: searchQuery,
+          dateFrom: dateFrom,
+          dateTo: dateTo,
+          newestFirst: newestFirst,
+          cacheKey: cacheKey,
+          error: 'Erreur API: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      debugPrint('RappelService error: $e');
+      return _fallback(
+        plain: plain,
+        local: local,
+        categoryKey: categoryKey,
+        searchQuery: searchQuery,
+        dateFrom: dateFrom,
+        dateTo: dateTo,
+        newestFirst: newestFirst,
+        cacheKey: cacheKey,
+        error: 'Erreur réseau: $e',
+      );
+    }
+  }
+
+  /// Ordre de repli (D-18, Point 6) : instantané local drift, puis ancien
+  /// cache SharedPreferences (liste simple uniquement), puis erreur.
+  static Future<Map<String, dynamic>> _fallback({
+    required bool plain,
+    required LocalRappelStore? local,
+    required String categoryKey,
+    required String searchQuery,
+    required String? dateFrom,
+    required String? dateTo,
+    required bool newestFirst,
+    required String cacheKey,
+    required String error,
+  }) async {
+    if (local != null) {
+      try {
+        if (!await local.isEmpty()) {
+          final r = plain
+              ? await local.byCategory(categoryKey, newestFirst: newestFirst)
+              : await local.search(
+                  query: searchQuery,
+                  categoryKey: categoryKey,
+                  dateFrom: dateFrom,
+                  dateTo: dateTo,
+                  newestFirst: newestFirst,
+                );
+          return {
+            'results': r,
+            'fromCache': true,
+            'fromLocal': true,
+            'apiError': true,
+          };
+        }
+      } catch (e) {
+        debugPrint('RappelService local fallback error: $e');
+      }
+    }
+    if (plain) {
+      try {
         final cached = await _getCachedAnyAge(cacheKey);
         if (cached != null) {
           return {'results': cached, 'fromCache': true, 'apiError': true};
         }
-        return {'error': 'Erreur API: ${response.statusCode}'};
-      }
-    } catch (e) {
-      debugPrint('RappelService error: $e');
-      final cached = await _getCachedAnyAge(cacheKey);
-      if (cached != null) {
-        return {'results': cached, 'fromCache': true, 'apiError': true};
-      }
-      return {'error': 'Erreur réseau: $e'};
+      } catch (_) {}
     }
+    return {'error': error};
   }
 
   static Future<List<dynamic>?> _getCached(
@@ -149,6 +213,8 @@ class RappelService {
   static Future<List<dynamic>> fetchSubscribedRappels({
     required List<String> brands,
     required List<String> categories,
+    LocalRappelStore? local,
+    void Function(bool fromLocal)? onSource,
   }) async {
     final clauses = [
       for (final brand in brands)
@@ -166,17 +232,39 @@ class RappelService {
         '&order_by=date_publication%20desc'
         '&where=${Uri.encodeQueryComponent(where)}';
 
-    final response =
-        await http.get(Uri.parse(url)).timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) {
-      throw Exception('Erreur API: ${response.statusCode}');
+    try {
+      final response =
+          await http.get(Uri.parse(url)).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) {
+        throw Exception('Erreur API: ${response.statusCode}');
+      }
+      final results =
+          List<dynamic>.from(jsonDecode(response.body)['results'] ?? []);
+      onSource?.call(false);
+      return results;
+    } catch (e) {
+      if (local != null) {
+        List<Map<String, dynamic>>? r;
+        try {
+          if (!await local.isEmpty()) {
+            r = await local.subscribed(brands: brands, categories: categories);
+          }
+        } catch (_) {}
+        if (r != null) {
+          onSource?.call(true);
+          return r;
+        }
+      }
+      rethrow;
     }
-    return List<dynamic>.from(jsonDecode(response.body)['results'] ?? []);
   }
 
   /// Récupère les N derniers rappels toutes catégories confondues (pour l'accueil).
   /// Utilise order_by=date_publication desc pour obtenir directement les plus récents.
-  static Future<List<dynamic>> fetchLatestRappels({int limit = 5}) async {
+  static Future<List<dynamic>> fetchLatestRappels({
+    int limit = 5,
+    LocalRappelStore? local,
+  }) async {
     try {
       final apiUrl =
           '${AppConstants.apiBaseUrl}/records?limit=$limit&order_by=date_publication%20desc';
@@ -205,13 +293,21 @@ class RappelService {
     } catch (e) {
       debugPrint('fetchLatestRappels error: $e');
     }
+    if (local != null) {
+      try {
+        return await local.latest(limit: limit);
+      } catch (_) {}
+    }
     return [];
   }
 
   /// Fetch brand autocomplete suggestions from the RappelConso API.
   /// Uses search() instead of like to avoid the like+group_by bug (VERIFIED 2026-06-16).
   /// Returns [] on error or timeout (graceful degradation — suggestions are non-critical).
-  static Future<List<String>> fetchSuggestions(String prefix) async {
+  static Future<List<String>> fetchSuggestions(
+    String prefix, {
+    LocalRappelStore? local,
+  }) async {
     final sanitized = prefix.trim().replaceAll('"', '');
     if (sanitized.length < 2) return [];
     try {
@@ -227,10 +323,15 @@ class RappelService {
             .where((s) => s.isNotEmpty)
             .toList();
       }
-      return [];
     } catch (_) {
-      return [];
+      // repli local ci-dessous
     }
+    if (local != null) {
+      try {
+        return await local.brandSuggestions(sanitized);
+      } catch (_) {}
+    }
+    return [];
   }
 
   /// Parse une date au format ISO (yyyy-MM-dd) ou dd/MM/yyyy.
