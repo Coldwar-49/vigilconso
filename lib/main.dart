@@ -9,7 +9,9 @@ import 'package:vigiconso/screens/onboarding_screen.dart';
 import 'package:vigiconso/services/background_sync.dart';
 import 'package:vigiconso/services/subscribe_to_newsletter.dart' show NotificationService;
 import 'package:vigiconso/services/subscription_service.dart';
+import 'package:vigiconso/services/widget_link_handler.dart';
 import 'package:vigiconso/widgets/sync_trigger_host.dart';
+import 'package:vigiconso/widgets/widget_link_host.dart';
 
 const String _oneSignalAppId = String.fromEnvironment(
   'ONESIGNAL_APP_ID',
@@ -133,8 +135,13 @@ class RappelConsoApp extends StatelessWidget {
         ),
       ),
 
-      builder: (context, child) =>
-          SyncTriggerHost(child: child ?? const SizedBox.shrink()),
+      navigatorKey: appNavigatorKey,
+      builder: (context, child) => SyncTriggerHost(
+        child: WidgetLinkHost(
+          enabled: !showOnboarding,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
       home: showOnboarding ? const OnboardingScreen() : const MainScreen(),
     );
   }
