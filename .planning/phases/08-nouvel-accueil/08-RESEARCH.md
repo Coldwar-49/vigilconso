@@ -321,23 +321,27 @@ Les finders ignorent par défaut ce qui est hors de la zone visible. Avec les su
 | A2 | La structure d'arbre stable suffit à conserver le focus du champ pendant le repli | Pattern 1 | Clavier qui se ferme ; à couvrir par un test |
 | A3 | Quelques requêtes parallèles (une par suivi) sont acceptables pour l'API publique | Pattern 2 | Erreurs de quota avec beaucoup de suivis ; limite non vérifiée |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Filtre des résultats d'un suivi de marque saisi sans accent**
+1. **Filtre des résultats d'un suivi de marque saisi sans accent** — RESOLVED
    - Connu : le serveur trouve « nestlé » pour « nestle », le Fil le filtre ensuite (comportement existant).
    - Incertain : faut-il corriger dans cette phase.
    - Recommandation : appliquer le même filtre que le Fil (cohérence avec « Voir tout » et le filtre des notifications), et signaler le défaut à l'utilisateur comme correctif séparé (normaliser les accents dans `matchesSubscriptions`, qui touche aussi les notifications). Tant qu'il n'est pas corrigé, un 0 trompeur reste possible pour ces saisies.
+   - **Décision :** même filtre sensible aux accents que le Fil (08-01) ; `matchesSubscriptions` non modifié en phase 8. Défaut déjà signalé à l'utilisateur ; 08-08 le consigne dans son SUMMARY comme correctif à planifier.
 
-2. **Grosses catégories**
+2. **Grosses catégories** — RESOLVED
    - Connu : « alimentation » compte 4421 rappels depuis le 2025-01-01 [VERIFIED: API] ; la requête est plafonnée à 100. Un nouvel abonné verra « 99+ », et après lecture le compteur reste le nombre de non-lus parmi les 100 plus récents.
    - Recommandation : conforme au contrat (même source que la liste) ; ne rien ajouter.
+   - **Décision :** rien d'ajouté ; « 99+ » au-delà de 99 (08-06), compteur = non-lus parmi les 100 plus récents du suivi, identique à la liste ouverte.
 
-3. **Erreur de lecture des abonnements** (stockage corrompu)
+3. **Erreur de lecture des abonnements** (stockage corrompu) — RESOLVED
    - Non prévu par l'UI-SPEC.
    - Recommandation : carte avec « Compteurs indisponibles. Tirez vers le bas pour réessayer. », jamais l'invitation.
+   - **Décision :** appliquée dans 08-06 (`AsyncError` → carte « Compteurs indisponibles… ») ; réessai désactivé sur `subscriptionProvider` (08-05) pour que l'erreur soit visible.
 
-4. **Scan en un ou deux gestes**
+4. **Scan en un ou deux gestes** — RESOLVED
    - `BarcodeScannerPage` s'ouvre sur un écran qui demande encore d'appuyer pour lancer la caméra. Le contrat demande seulement d'ouvrir cette page ; ne pas modifier le scanner (phase 9).
+   - **Décision :** l'icône de l'accueil ouvre `BarcodeScannerPage` par `Navigator.push` (08-03, 08-07) ; scanner inchangé, sa refonte reste en phase 9.
 
 ## Environment Availability
 

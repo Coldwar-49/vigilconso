@@ -82,7 +82,27 @@ Plans:
   3. L'utilisateur lance le scan d'un produit depuis l'accueil, sans changer d'onglet
   4. L'utilisateur voit un résumé de « Mes alertes suivies » avec le nombre de nouveautés par marque ou catégorie
 
-**Plans**: TBD
+**Plans**: 8 plans
+Plans:
+**Wave 1**
+
+- [ ] 08-01-PLAN.md — Lus observables (revision + readIdsProvider), provider par suivi et résumé trié, Fil branché sur les lus
+- [ ] 08-02-PLAN.md — Navigation partagée (onglet + sous-onglet Alertes), MainScreen et TabController d'AlertesScreen
+- [ ] 08-03-PLAN.md — En-tête repliable avec recherche épinglée et scan en suffixe, AppMenu(iconColor), repli de SectionHeader
+- [ ] 08-04-PLAN.md — Blocs de présentation : carte des dernières alertes, rangée des catégories, icônes, carte de notifications
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 08-05-PLAN.md — État partagé des notifications (passerelle injectable, observateur OneSignal) et interrupteur dans Alertes
+- [ ] 08-06-PLAN.md — Résumé « Mes alertes suivies » et page de liste d'un seul suivi
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 08-07-PLAN.md — Assemblage du nouvel accueil (CustomScrollView) et adaptation des tests d'accueil
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 08-08-PLAN.md — Tests d'intégration MainScreen (recherche, scan, suivis, notifications) et porte de fin de phase
 **UI hint**: yes
 
 ### Phase 9: Refonte des écrans
