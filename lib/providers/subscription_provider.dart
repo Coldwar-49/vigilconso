@@ -38,4 +38,6 @@ class SubscriptionNotifier extends AsyncNotifier<Subscriptions> {
 final subscriptionProvider =
     AsyncNotifierProvider<SubscriptionNotifier, Subscriptions>(
   SubscriptionNotifier.new,
+  // Pas de réessai automatique : il masquerait l'erreur de lecture.
+  retry: (_, __) => null,
 );
