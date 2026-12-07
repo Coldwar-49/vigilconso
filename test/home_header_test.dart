@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
@@ -9,6 +11,16 @@ void main() {
   late FocusNode focusNode;
   late List<String> submitted;
   late int scans;
+
+  // Sans police chargée, le moteur de test mesure 1 em par caractère.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final loader = FontLoader('Inter');
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(rootBundle.load('assets/fonts/Inter-$w.ttf'));
+    }
+    await loader.load();
+  });
 
   setUp(() {
     controller = TextEditingController();
@@ -24,15 +36,17 @@ void main() {
 
   Future<void> pumpHeader(WidgetTester t,
       {Brightness brightness = Brightness.light,
-      double textScale = 1.0}) async {
+      double textScale = 1.0,
+      double statusBar = 0}) async {
     await t.pumpWidget(MaterialApp(
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode:
           brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
       builder: (context, inner) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            padding: EdgeInsets.only(top: statusBar)),
         child: inner!,
       ),
       home: Scaffold(
@@ -144,6 +158,36 @@ void main() {
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('au repli, le titre reste sous la barre système',
+      (t) async {
+    await pumpHeader(t, statusBar: 32);
+    final position =
+        t.state<ScrollableState>(find.byType(Scrollable).first).position;
+    position.jumpTo(30);
+    await t.pump();
+
+    final clip = find
+        .ancestor(of: find.text('VigilConso'), matching: find.byType(ClipRect))
+        .first;
+    expect(t.getRect(clip).top, greaterThanOrEqualTo(32));
+    // Le titre défile bien à l'intérieur de la zone découpée.
+    expect(t.getRect(find.text('VigilConso')).top,
+        lessThan(t.getRect(clip).top + AppSpacing.md));
+  });
+
+  testWidgets('le texte indicatif tient à 360 dp et 100 %', (t) async {
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await pumpHeader(t);
+
+    final hint = t.renderObject<RenderParagraph>(
+        find.text('Produit ou marque...'));
+    expect(hint.didExceedMaxLines, isFalse);
+    expect(hint.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(hint.size.width));
   });
 
   testWidgets('AppMenu transmet la couleur d\'icône', (t) async {
