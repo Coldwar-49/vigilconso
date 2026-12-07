@@ -15,6 +15,7 @@ import 'package:vigiconso/widgets/filter_panel.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -552,7 +553,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   Widget _resolveMainContent(ColorScheme cs) {
     if (_isLoading) return _buildShimmerList();
-    if (_errorMessage != null) return _buildErrorState(cs);
+    if (_errorMessage != null) return _buildErrorState();
     if (!_hasSearched || _showingHistory) return _buildIdleState(cs);
     if (_filteredResults.isEmpty) {
       // B4 : hors ligne, ne jamais affirmer « Aucun rappel ne correspond ».
@@ -560,7 +561,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       if (_resultsOfflineOther || ref.watch(syncControllerProvider).offline) {
         return const OfflineEmptyState(limitedTo30Days: false);
       }
-      return _buildEmptyState(cs);
+      return _buildEmptyState();
     }
     return _buildResultsList(cs);
   }
@@ -578,22 +579,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   Widget _buildIdleState(ColorScheme cs) {
     final tt = Theme.of(context).textTheme;
     if (_searchHistory.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.history, size: 48, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
-            const SizedBox(height: AppSpacing.lg),
-            Text('Aucune recherche récente',
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                textAlign: TextAlign.center),
-            const SizedBox(height: AppSpacing.xs),
-            Text('Vos recherches apparaîtront ici.',
-                style: tt.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
-                textAlign: TextAlign.center),
-          ],
-        ),
+      return const StateMessage(
+        icon: Icons.history,
+        title: 'Aucune recherche récente',
+        message: 'Vos recherches apparaîtront ici.',
       );
     }
 
@@ -602,50 +591,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.xs),
-          child: Row(children: [
-            Icon(Icons.history, size: 16, color: cs.onSurfaceVariant),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-                child: Text('Recherches récentes',
-                    style: tt.bodyMedium?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        fontWeight: FontWeight.w500))),
-            _confirmingClearHistory
-                ? Row(mainAxisSize: MainAxisSize.min, children: [
-                    TextButton(
-                      onPressed: () async {
-                        _clearConfirmTimer?.cancel();
-                        await SearchHistoryService.clearHistory();
-                        if (mounted) {
-                          setState(() {
-                            _searchHistory = [];
-                            _confirmingClearHistory = false;
-                          });
-                        }
-                      },
-                      child: Text('Confirmer ?',
-                          style: tt.bodySmall?.copyWith(color: cs.error)),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        _clearConfirmTimer?.cancel();
-                        setState(() => _confirmingClearHistory = false);
-                      },
-                      child: Text('Annuler', style: tt.bodySmall),
-                    ),
-                  ])
-                : TextButton(
-                    onPressed: () {
-                      setState(() => _confirmingClearHistory = true);
-                      _clearConfirmTimer = Timer(const Duration(seconds: 3), () {
-                        if (mounted) setState(() => _confirmingClearHistory = false);
-                      });
-                    },
-                    child: Text("Effacer l'historique",
-                        style: tt.bodySmall),
-                  ),
-          ]),
+              AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
+          child: SectionHeader(
+            title: 'Recherches récentes',
+            compact: true,
+            trailing: _buildHistoryActions(cs),
+          ),
         ),
         Expanded(
           child: ListView.builder(
@@ -674,67 +625,76 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     );
   }
 
-  Widget _buildEmptyState(ColorScheme cs) {
-    final tt = Theme.of(context).textTheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.search_off,
-              size: 64,
-              color: cs.onSurfaceVariant.withValues(alpha: 0.4),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'Aucun résultat',
-              style: tt.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: cs.onSurface,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Aucun rappel ne correspond à votre recherche. Essayez d\'autres mots-clés ou supprimez des filtres.',
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
+  /// Effacement en deux temps : la confirmation expire après 3 s.
+  Widget _buildHistoryActions(ColorScheme cs) {
+    if (!_confirmingClearHistory) {
+      return AppButton(
+        label: "Effacer l'historique",
+        variant: AppButtonVariant.tertiary,
+        onPressed: () {
+          setState(() => _confirmingClearHistory = true);
+          _clearConfirmTimer = Timer(const Duration(seconds: 3), () {
+            if (mounted) setState(() => _confirmingClearHistory = false);
+          });
+        },
+      );
+    }
+    // Wrap : les deux boutons s'empilent si le texte est agrandi.
+    return Wrap(
+      spacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        TextButtonTheme(
+          data: TextButtonThemeData(
+            style: TextButton.styleFrom(foregroundColor: cs.error)
+                .merge(Theme.of(context).textButtonTheme.style),
+          ),
+          child: AppButton(
+            label: 'Confirmer ?',
+            variant: AppButtonVariant.tertiary,
+            onPressed: () async {
+              _clearConfirmTimer?.cancel();
+              await SearchHistoryService.clearHistory();
+              if (mounted) {
+                setState(() {
+                  _searchHistory = [];
+                  _confirmingClearHistory = false;
+                });
+              }
+            },
+          ),
         ),
-      ),
+        AppButton(
+          label: 'Annuler',
+          variant: AppButtonVariant.tertiary,
+          onPressed: () {
+            _clearConfirmTimer?.cancel();
+            setState(() => _confirmingClearHistory = false);
+          },
+        ),
+      ],
     );
   }
 
-  Widget _buildErrorState(ColorScheme cs) {
-    final tt = Theme.of(context).textTheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.wifi_off,
-              size: 64,
-              color: cs.error.withValues(alpha: 0.6),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'Impossible de charger les résultats. Vérifiez votre connexion et réessayez.',
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: 'Réessayer',
-              icon: Icons.refresh,
-              onPressed: () => _performSearch(_searchController.text),
-            ),
-          ],
-        ),
-      ),
+  Widget _buildEmptyState() {
+    return const StateMessage(
+      icon: Icons.search_off,
+      title: 'Aucun résultat',
+      message:
+          "Aucun rappel ne correspond à votre recherche. Essayez d'autres mots-clés ou supprimez des filtres.",
+    );
+  }
+
+  Widget _buildErrorState() {
+    // Texte fixe : le contenu de _errorMessage n'est jamais affiché.
+    return StateMessage(
+      icon: Icons.wifi_off,
+      isError: true,
+      title: 'Impossible de charger les résultats.',
+      message: 'Vérifiez votre connexion et réessayez.',
+      actionLabel: 'Réessayer',
+      actionIcon: Icons.refresh,
+      onAction: () => _performSearch(_searchController.text),
     );
   }
 
