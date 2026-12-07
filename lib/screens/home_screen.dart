@@ -197,7 +197,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.xl),
               sliver: SliverList.list(children: [
-                constrained(const FollowSummarySection()),
+                _KeepAlive(
+                    child: constrained(const FollowSummarySection())),
                 const SizedBox(height: AppSpacing.xl),
                 constrained(_buildLatestSection(context)),
                 const SizedBox(height: AppSpacing.xl),
@@ -289,6 +290,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ],
     );
+  }
+}
+
+/// Garde un bloc monté hors de la vue : sinon la liste le détruit et les
+/// suivis sont rechargés à chaque retour en haut.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 
