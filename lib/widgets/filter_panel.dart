@@ -144,7 +144,6 @@ class _FilterPanelState extends State<FilterPanel> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final sectionStyle = tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
     return DraggableScrollableSheet(
       initialChildSize: 0.65,
       minChildSize: 0.4,
@@ -174,26 +173,23 @@ class _FilterPanelState extends State<FilterPanel> {
                 ),
               ),
               // Titre
-              Text(
-                'Filtres',
-                style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              ),
+              Text('Filtres', style: tt.titleLarge),
               const SizedBox(height: AppSpacing.lg),
               const Divider(),
               const SizedBox(height: AppSpacing.lg),
               // Section Niveau de risque
-              Text('Niveau de risque', style: sectionStyle),
+              const SectionHeader(title: 'Niveau de risque', compact: true),
               const SizedBox(height: AppSpacing.sm),
-              Wrap(spacing: AppSpacing.sm, children: [
+              Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
                 _riskChip('grave', 'Grave'),
                 _riskChip('modéré', 'Modéré'),
                 _riskChip('faible', 'Faible'),
               ]),
               const SizedBox(height: AppSpacing.xl),
               // Section Période
-              Text('Période', style: sectionStyle),
+              const SectionHeader(title: 'Période', compact: true),
               const SizedBox(height: AppSpacing.sm),
-              Wrap(spacing: AppSpacing.sm, children: [
+              Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
                 _dateDaysChip(7, '7 jours'),
                 _dateDaysChip(30, '30 jours'),
                 _dateDaysChip(90, '90 jours'),
@@ -201,7 +197,7 @@ class _FilterPanelState extends State<FilterPanel> {
               ]),
               const SizedBox(height: AppSpacing.xl),
               // Section Marque / mot-clé
-              Text('Marque / mot-clé', style: sectionStyle),
+              const SectionHeader(title: 'Marque / mot-clé', compact: true),
               const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: _brandController,
@@ -215,9 +211,9 @@ class _FilterPanelState extends State<FilterPanel> {
               ),
               const SizedBox(height: AppSpacing.xl),
               // Section Statut (locked decision CONTEXT.md)
-              Text('Statut', style: sectionStyle),
+              const SectionHeader(title: 'Statut', compact: true),
               const SizedBox(height: AppSpacing.sm),
-              Wrap(spacing: AppSpacing.sm, children: [
+              Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
                 _readFilterChip('all', 'Tout'),
                 _readFilterChip('unread', 'Non lus'),
                 _readFilterChip('read', 'Lus'),
@@ -227,12 +223,13 @@ class _FilterPanelState extends State<FilterPanel> {
               const SizedBox(height: AppSpacing.lg),
               // Boutons d'action
               Row(children: [
-                TextButton(
+                AppButton(
+                  label: 'Réinitialiser',
+                  variant: AppButtonVariant.tertiary,
                   onPressed: () {
                     widget.onReset();
                     Navigator.pop(context);
                   },
-                  child: const Text('Réinitialiser'),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(

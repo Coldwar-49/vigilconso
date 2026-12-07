@@ -9,7 +9,6 @@ class CategoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final brightness = Theme.of(context).brightness;
     final List<Map<String, dynamic>> categories = [
       {
@@ -76,19 +75,15 @@ class CategoriesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Catégories'),
-        elevation: 2,
         actions: const [AppMenu()],
       ),
       body: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: ListView(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(
-                'Sélectionnez une catégorie',
-                style: tt.titleLarge,
-              ),
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: SectionHeader(title: 'Sélectionnez une catégorie'),
             ),
             ...categories.indexed.map((e) => _buildCategoryCard(
                   context,
@@ -136,8 +131,8 @@ class CategoriesScreen extends StatelessWidget {
               color: color.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(icon,
-                color: color, size: 32, semanticLabel: 'Icône de $title'),
+            child: ExcludeSemantics(
+                child: Icon(icon, color: color, size: 32)),
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
@@ -146,7 +141,7 @@ class CategoriesScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: tt.titleMedium,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -159,7 +154,7 @@ class CategoriesScreen extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_ios),
+          const ExcludeSemantics(child: Icon(Icons.arrow_forward_ios)),
         ],
       ),
     );
