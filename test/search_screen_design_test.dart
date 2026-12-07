@@ -14,9 +14,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/screens/search_screen.dart';
+import 'package:vigiconso/services/search_history_service.dart';
 import 'package:vigiconso/widgets/filter_panel.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 
 import 'helpers/offline_overrides.dart';
 
@@ -206,6 +208,154 @@ void main() {
         expect(card.center.dx, 500);
         await _drain(t);
       }, () => _client(3));
+    });
+  });
+
+  group('historique et états', () {
+    Map<String, Object> history() => {
+          'search_history': <String>['lait', 'velo'],
+        };
+
+    Future<List<String>> stored() => SearchHistoryService.getHistory();
+
+    testWidgets('historique vide : état partagé', (t) async {
+      await _pump(t);
+      expect(find.widgetWithText(StateMessage, 'Aucune recherche récente'),
+          findsOneWidget);
+      expect(find.text('Vos recherches apparaîtront ici.'), findsOneWidget);
+      await _drain(t);
+    });
+
+    testWidgets('historique : en-tête de section et recherche au toucher',
+        (t) async {
+      SharedPreferences.setMockInitialValues(history());
+      await http.runWithClient(() async {
+        await _pump(t);
+        expect(find.widgetWithText(SectionHeader, 'Recherches récentes'),
+            findsOneWidget);
+        await t.tap(find.text('velo'));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(seconds: 1));
+        expect(find.text('1 résultat'), findsOneWidget);
+        await _drain(t);
+      }, () => _client(1));
+    });
+
+    testWidgets('historique : copie dans la recherche', (t) async {
+      SharedPreferences.setMockInitialValues(history());
+      await _pump(t);
+      await t.tap(find.byTooltip('Copier dans la recherche').last);
+      await t.pump();
+      expect(t.widget<TextField>(find.byType(TextField)).controller!.text,
+          'velo');
+      expect(find.text('Recherches récentes'), findsOneWidget);
+      await _drain(t);
+    });
+
+    testWidgets('effacement : Confirmer ? en rouge vide l\'historique',
+        (t) async {
+      SharedPreferences.setMockInitialValues(history());
+      await _pump(t);
+      await t.tap(find.text("Effacer l'historique"));
+      await t.pump();
+      final confirm = find.text('Confirmer ?');
+      expect(find.ancestor(of: confirm, matching: find.byType(Wrap)),
+          findsWidgets);
+      final style = DefaultTextStyle.of(t.element(confirm)).style;
+      expect(style.color, AppTheme.light.colorScheme.error);
+      expect(find.text('Annuler'), findsOneWidget);
+      expect(await stored(), ['lait', 'velo']);
+      await t.tap(confirm);
+      await t.pumpAndSettle();
+      expect(await stored(), isEmpty);
+      expect(find.text('Aucune recherche récente'), findsOneWidget);
+      await _drain(t);
+    });
+
+    testWidgets('effacement : Annuler garde l\'historique', (t) async {
+      SharedPreferences.setMockInitialValues(history());
+      await _pump(t);
+      await t.tap(find.text("Effacer l'historique"));
+      await t.pump();
+      await t.tap(find.text('Annuler'));
+      await t.pump();
+      expect(find.text('Confirmer ?'), findsNothing);
+      expect(await stored(), ['lait', 'velo']);
+      await _drain(t);
+    });
+
+    testWidgets('effacement : retour après 3 s sans action', (t) async {
+      SharedPreferences.setMockInitialValues(history());
+      await _pump(t);
+      await t.tap(find.text("Effacer l'historique"));
+      await t.pump();
+      await t.pump(const Duration(seconds: 2));
+      expect(find.text('Confirmer ?'), findsOneWidget);
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('Confirmer ?'), findsNothing);
+      expect(find.text("Effacer l'historique"), findsOneWidget);
+      expect(await stored(), ['lait', 'velo']);
+      await _drain(t);
+    });
+
+    for (final (name, theme) in [
+      ('clair', AppTheme.light),
+      ('sombre', AppTheme.dark),
+    ]) {
+      testWidgets('confirmation à 360 dp et 200 %, thème $name', (t) async {
+        SharedPreferences.setMockInitialValues(history());
+        await _pump(t, textScale: 2, theme: theme);
+        await t.tap(find.text("Effacer l'historique"));
+        await t.pump();
+        expect(t.takeException(), isNull);
+        for (final label in ['Confirmer ?', 'Annuler']) {
+          final rect = t.getRect(find.text(label));
+          expect(rect.left, greaterThanOrEqualTo(0));
+          expect(rect.right, lessThanOrEqualTo(360));
+          expect(find.text(label).hitTestable(), findsOneWidget);
+        }
+        await _drain(t);
+      });
+    }
+
+    testWidgets('aucun résultat en ligne : état partagé', (t) async {
+      await http.runWithClient(() async {
+        await _pump(t);
+        await _search(t, 'zzz');
+        expect(find.widgetWithText(StateMessage, 'Aucun résultat'),
+            findsOneWidget);
+        expect(
+            find.text('Aucun rappel ne correspond à votre recherche. '
+                "Essayez d'autres mots-clés ou supprimez des filtres."),
+            findsOneWidget);
+        await _drain(t);
+      }, () => _client(0));
+    });
+
+    testWidgets('erreur : texte fixe et Réessayer relance', (t) async {
+      var calls = 0;
+      await http.runWithClient(() async {
+        await _pump(t);
+        await _search(t, 'lait');
+        final state = t.widget<StateMessage>(find.byType(StateMessage));
+        expect(state.isError, isTrue);
+        expect(find.text('Impossible de charger les résultats.'),
+            findsOneWidget);
+        expect(find.text('Vérifiez votre connexion et réessayez.'),
+            findsOneWidget);
+        expect(find.textContaining('Exception'), findsNothing);
+        expect(find.textContaining('offline'), findsNothing);
+        final before = calls;
+        await t.tap(find.text('Réessayer'));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(seconds: 1));
+        expect(calls, before + 1);
+        await _drain(t);
+      },
+          () => MockClient((_) async {
+                calls++;
+                throw http.ClientException('offline');
+              }));
     });
   });
 }
