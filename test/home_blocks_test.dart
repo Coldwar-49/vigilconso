@@ -2,7 +2,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/models/rappel.dart';
+import 'package:vigiconso/providers/rappel_provider.dart';
+import 'package:vigiconso/screens/categories_screen.dart';
+import 'package:vigiconso/screens/rappel_screen.dart';
+import 'package:vigiconso/utils/constants.dart';
+import 'package:vigiconso/widgets/home/categories_row.dart';
+import 'package:vigiconso/widgets/home/category_icons.dart';
 import 'package:vigiconso/widgets/home/latest_alert_card.dart';
+import 'package:vigiconso/widgets/home/notifications_card.dart';
 
 import 'helpers/offline_overrides.dart';
 import 'helpers/pump_themed.dart';
@@ -35,7 +46,40 @@ Future<void> _pumpCard(
   );
 }
 
+/// Liste vide sans réseau pour l'écran poussé par la rangée de catégories.
+class _EmptyRappelNotifier extends RappelNotifier {
+  @override
+  Future<List<Rappel>> build() async => const [];
+
+  @override
+  Future<void> refresh(
+      {String categoryKey = 'all', bool forceRefresh = false}) async {}
+}
+
+/// Le ProviderScope enveloppe le MaterialApp pour couvrir les pages poussées.
+Future<void> _pumpRow(WidgetTester tester) async {
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      ...offlineTestOverrides(),
+      rappelServiceProvider.overrideWith(_EmptyRappelNotifier.new),
+    ],
+    child: MaterialApp(
+      theme: AppTheme.light,
+      home: const Scaffold(body: CategoriesRow()),
+    ),
+  ));
+}
+
+/// Démonte l'écran poussé et purge ses minuteries.
+Future<void> _drain(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 20));
+}
+
 void main() {
+  setUpAll(() => initializeDateFormatting('fr_FR'));
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('LatestAlertCard', () {
     testWidgets('affiche titre, marque, date et NOUVEAU', (tester) async {
       await _pumpCard(tester, _yaourt);
@@ -109,6 +153,117 @@ void main() {
           matching: find.byType(ClipRRect),
         );
         expect(tester.getSize(thumb), const Size(80, 80));
+      });
+    }
+  });
+
+  group('categoryIconFor', () {
+    test('associe une icône à chaque catégorie, avec un repli', () {
+      expect(categoryIconFor('alimentation'), Icons.fastfood);
+      expect(categoryIconFor('bebe_enfant'), Icons.child_care);
+      expect(categoryIconFor('inconnue'), Icons.category_outlined);
+      for (final key in AppConstants.categories.keys) {
+        expect(categoryIconFor(key), isNot(Icons.category_outlined),
+            reason: key);
+      }
+    });
+  });
+
+  group('CategoriesRow', () {
+    testWidgets('rangée horizontale et lien vers toutes les catégories',
+        (tester) async {
+      await _pumpRow(tester);
+
+      for (final label in [
+        'Catégories',
+        'Alimentation',
+        'Bébé',
+        'Automobile',
+        'High-tech',
+        'Maison',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.widgetWithText(TextButton, 'Toutes les catégories'),
+          findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) =>
+            w is SingleChildScrollView && w.scrollDirection == Axis.horizontal),
+        findsOneWidget,
+      );
+      expect(find.byType(ListView), findsNothing);
+    });
+
+    testWidgets('toucher une catégorie ouvre sa liste', (tester) async {
+      await _pumpRow(tester);
+
+      await tester.tap(find.text('Bébé'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      final screen =
+          tester.widget<RappelListScreen>(find.byType(RappelListScreen));
+      expect(screen.categoryKey, 'bebe_enfant');
+      expect(screen.categoryTitle, 'Bébé');
+      await _drain(tester);
+    });
+
+    testWidgets('le lien ouvre CategoriesScreen', (tester) async {
+      await _pumpRow(tester);
+
+      await tester.tap(find.text('Toutes les catégories'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(CategoriesScreen), findsOneWidget);
+      await _drain(tester);
+    });
+  });
+
+  group('NotificationsCard', () {
+    testWidgets("propose uniquement l'activation", (tester) async {
+      var calls = 0;
+      await pumpThemed(
+          tester, NotificationsCard(busy: false, onActivate: () => calls++));
+
+      expect(find.text('Alertes instantanées'), findsOneWidget);
+      expect(
+        find.text('Activez les notifications pour être alerté des nouveaux '
+            'rappels de produits.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('sactiver'), findsNothing);
+
+      await tester.tap(find.text('Activer les notifications'));
+      expect(calls, 1);
+    });
+
+    testWidgets("pendant l'activation, le bouton est désactivé",
+        (tester) async {
+      var calls = 0;
+      await pumpThemed(
+          tester, NotificationsCard(busy: true, onActivate: () => calls++));
+
+      expect(find.text('Activation...'), findsOneWidget);
+      await tester.tap(find.text('Activation...'));
+      expect(calls, 0);
+      final button = tester.widget<ButtonStyleButton>(
+          find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      expect(button.enabled, isFalse);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('320 px et texte à 200 % sans débordement (${brightness.name})',
+          (tester) async {
+        await pumpThemed(
+          tester,
+          NotificationsCard(busy: false, onActivate: () {}),
+          brightness: brightness,
+          textScale: 2.0,
+          width: 320,
+        );
+
+        expect(tester.takeException(), isNull);
       });
     }
   });
