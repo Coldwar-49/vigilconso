@@ -7,7 +7,10 @@ import 'package:vigiconso/screens/about_screen.dart';
 /// La navigation principale (Accueil, Catégories, Favoris, Scanner)
 /// est gérée par la NavigationBar dans MainScreen.
 class AppMenu extends StatelessWidget {
-  const AppMenu({super.key});
+  const AppMenu({super.key, this.iconColor});
+
+  /// Couleur de l'icône (en-tête en dégradé) ; celle du thème si nulle.
+  final Color? iconColor;
 
   void _handleMenuSelection(BuildContext context, String value) {
     switch (value) {
@@ -29,6 +32,8 @@ class AppMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
+      iconColor: iconColor,
+      tooltip: 'Menu',
       icon: const Icon(Icons.more_vert),
       onSelected: (value) => _handleMenuSelection(context, value),
       itemBuilder: (BuildContext context) {
