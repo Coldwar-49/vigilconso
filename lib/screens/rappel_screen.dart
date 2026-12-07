@@ -7,11 +7,13 @@ import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/services/read_status_service.dart';
 import 'package:vigiconso/utils/constants.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
+import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
 class RappelListScreen extends ConsumerStatefulWidget {
@@ -39,7 +41,9 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
   final TextEditingController _searchController = TextEditingController();
   int _currentPage = 0;
   static const int _pageSize = AppConstants.pageSize;
-  String? _errorMessage;
+  // Le bas laisse la place au bouton flottant.
+  static const EdgeInsets _listPadding = EdgeInsets.fromLTRB(AppSpacing.lg,
+      AppSpacing.sm, AppSpacing.lg, AppSpacing.xxxl + AppSpacing.xxl);
 
   // Contrôleur d'animation pour l'apparition staggerée des cartes
   late AnimationController _staggerController;
@@ -69,7 +73,6 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
 
 
   Future<void> _loadRappels({bool forceRefresh = false}) async {
-    setState(() { _errorMessage = null; });
     await ref.read(rappelServiceProvider.notifier).refresh(
       categoryKey: widget.categoryKey,
       forceRefresh: forceRefresh,
@@ -175,19 +178,24 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
             child: SearchBar(
               controller: _searchController,
-              hintText: 'Rechercher un produit...',
+              hintText: 'Produit ou marque...',
               leading: const Icon(Icons.search),
               trailing: [
                 if (_searchQuery.isNotEmpty)
                   IconButton(
                     icon: const Icon(Icons.clear),
+                    tooltip: 'Effacer',
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
                       _loadRappels();
                     },
                   ),
-                AppButton(label: 'OK', onPressed: _loadRappels),
+                IconButton(
+                  icon: const Icon(Icons.arrow_forward),
+                  tooltip: 'Rechercher',
+                  onPressed: _loadRappels,
+                ),
               ],
               onChanged: (value) => setState(() => _searchQuery = value),
               onSubmitted: (_) => _loadRappels(),
@@ -198,23 +206,35 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
           if (fromDrift) const OfflineLimitNotice(),
 
           Expanded(
-            // Au-dessus de when() : reste en place pendant le rechargement.
-            child: PullToRefresh(
-              onRefresh: () async {
-                await Future.wait([
-                  ref.read(syncControllerProvider.notifier).sync(force: true),
-                  _loadRappels(forceRefresh: true),
-                ]);
-              },
+            child: ContentWidth(
+              // Au-dessus de when() : reste en place pendant le rechargement.
+              child: PullToRefresh(
+                onRefresh: () async {
+                  await Future.wait([
+                    ref.read(syncControllerProvider.notifier).sync(force: true),
+                    _loadRappels(forceRefresh: true),
+                  ]);
+                },
               child: rappelsAsync.when(
-              loading: () => ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              loading: () => ListView.separated(
+                padding: _listPadding,
                 itemCount: 6,
+                separatorBuilder: (_, __) =>
+                    const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (_, __) => const RappelCardShimmer(),
               ),
               error: (e, _) {
-                _errorMessage = e.toString();
-                return _buildErrorState();
+                // Le détail reste dans le journal, jamais à l'écran.
+                debugPrint('Liste ${widget.categoryKey} : $e');
+                return StateMessage(
+                  icon: Icons.wifi_off_rounded,
+                  isError: true,
+                  title: 'Impossible de charger les rappels',
+                  message: 'Vérifiez votre connexion, puis réessayez.',
+                  actionLabel: 'Réessayer',
+                  actionIcon: Icons.refresh,
+                  onAction: _loadRappels,
+                );
               },
               data: (rappels) {
                 // Apply local search filter and sort
@@ -239,34 +259,56 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                   if (ref.watch(listFromLocalProvider) || isOffline) {
                     return const OfflineEmptyState(limitedTo30Days: false);
                   }
-                  return _buildEmptyState();
+                  return StateMessage(
+                    icon: Icons.search_off_rounded,
+                    title: 'Aucun rappel trouvé',
+                    message:
+                        'Aucun rappel dans la catégorie « ${widget.categoryTitle} ». Actualisez pour vérifier.',
+                    actionLabel: 'Rafraîchir',
+                    actionIcon: Icons.refresh,
+                    onAction: () => _loadRappels(forceRefresh: true),
+                  );
                 }
                 return Column(
                   children: [
                     // Compteur + tri
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xs),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${filtered.length} résultats',
-                            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant),
-                          ),
-                          Row(children: [
-                            _buildSortChip(label: 'Récent', icon: Icons.arrow_downward, selected: _isNewestFirst, onTap: () { setState(() => _isNewestFirst = true); }),
-                            const SizedBox(width: AppSpacing.sm),
-                            _buildSortChip(label: 'Ancien', icon: Icons.arrow_upward, selected: !_isNewestFirst, onTap: () { setState(() => _isNewestFirst = false); }),
-                          ]),
-                        ],
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                      // Pleine largeur : sans elle, spaceBetween n'aligne
+                      // plus les puces à droite.
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            Text(
+                              filtered.length == 1
+                                  ? '1 résultat'
+                                  : '${filtered.length} résultats',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+                            ),
+                            Wrap(spacing: AppSpacing.sm, children: [
+                              _buildSortChip(label: 'Récent', icon: Icons.arrow_downward, selected: _isNewestFirst, onTap: () { setState(() => _isNewestFirst = true); }),
+                              _buildSortChip(label: 'Ancien', icon: Icons.arrow_upward, selected: !_isNewestFirst, onTap: () { setState(() => _isNewestFirst = false); }),
+                            ]),
+                          ],
+                        ),
                       ),
                     ),
-                    // Liste style Google News
                     Expanded(
-                      child: ListView.builder(
+                      child: ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.only(bottom: AppSpacing.xxxl + AppSpacing.xxl),
+                        padding: _listPadding,
                         itemCount: _paginatedRappels.length,
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: AppSpacing.sm),
                         itemBuilder: (_, i) => _buildRappelCard(_paginatedRappels[i], i),
                       ),
                     ),
@@ -279,6 +321,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                           children: [
                             IconButton.outlined(
                               icon: const Icon(Icons.chevron_left),
+                              tooltip: 'Page précédente',
                               onPressed: _currentPage > 0
                                   ? () => setState(() { _currentPage--; _staggerController.forward(from: 0); })
                                   : null,
@@ -286,10 +329,11 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                               child: Text('Page ${_currentPage + 1} / ${(filtered.length / _pageSize).ceil()}',
-                                style: Theme.of(context).textTheme.labelLarge),
+                                style: Theme.of(context).textTheme.bodyMedium),
                             ),
                             IconButton.outlined(
                               icon: const Icon(Icons.chevron_right),
+                              tooltip: 'Page suivante',
                               onPressed: (_currentPage + 1) * _pageSize < filtered.length
                                   ? () => setState(() { _currentPage++; _staggerController.forward(from: 0); })
                                   : null,
@@ -303,83 +347,13 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
               ),
             ),
           ),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _loadRappels(forceRefresh: true),
         icon: const Icon(Icons.refresh),
         label: const Text('Actualiser'),
-      ),
-    );
-  }
-
-  Widget _buildErrorState() {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: BoxDecoration(
-                color: colorScheme.errorContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.wifi_off_rounded, size: 48, color: colorScheme.onErrorContainer),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'Impossible de charger les données',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: colorScheme.onSurface),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              _errorMessage!,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AppButton(label: 'Réessayer', icon: Icons.refresh, onPressed: _loadRappels),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.search_off_rounded, size: 48, color: colorScheme.onPrimaryContainer),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'Aucun rappel trouvé',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: colorScheme.onSurface),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'dans la catégorie "${widget.categoryTitle}"',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AppButton(label: 'Rafraîchir', icon: Icons.refresh, variant: AppButtonVariant.secondary, onPressed: _loadRappels),
-          ],
-        ),
       ),
     );
   }

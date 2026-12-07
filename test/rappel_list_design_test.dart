@@ -2,6 +2,7 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -56,6 +57,7 @@ Future<_Notifier> _pumpList(
       rappelServiceProvider.overrideWith(() => notifier),
     ],
     child: MaterialApp(
+      theme: AppTheme.light,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -74,7 +76,15 @@ Future<void> _pullDown(WidgetTester t, Finder finder) async {
 }
 
 void main() {
-  setUpAll(() => initializeDateFormatting('fr_FR'));
+  setUpAll(() async {
+    await initializeDateFormatting('fr_FR');
+    // Sans police chargée, le moteur de test prend 1 em par caractère.
+    final loader = FontLoader('Inter');
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(rootBundle.load('assets/fonts/Inter-$w.ttf'));
+    }
+    await loader.load();
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('liste par catégorie', () {
