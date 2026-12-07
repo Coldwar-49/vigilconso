@@ -11,12 +11,6 @@ class SectionHeader extends StatelessWidget {
     this.compact = false,
   });
 
-  /// En dessous de cette largeur, l'action passe sous le titre.
-  static const double kTrailingWrapWidth = 320;
-
-  /// Au-delà de cet agrandissement du texte, l'action passe sous le titre.
-  static const double kTrailingWrapScale = 1.3;
-
   final String title;
   final Color? accentColor;
   final Widget? trailing;
@@ -40,38 +34,28 @@ class SectionHeader extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
     );
-    final titleRow = [
-      bar,
-      const SizedBox(width: AppSpacing.sm),
-      Expanded(child: label),
-    ];
+    const gap = SizedBox(width: AppSpacing.sm);
     final action = trailing;
     return Semantics(
       header: true,
       child: action == null
-          ? Row(children: titleRow)
-          : LayoutBuilder(
-              builder: (context, constraints) {
-                final narrow = constraints.hasBoundedWidth &&
-                    constraints.maxWidth < kTrailingWrapWidth;
-                final large = MediaQuery.textScalerOf(context).scale(1) >
-                    kTrailingWrapScale;
-                if (!narrow && !large) {
-                  return Row(children: [...titleRow, action]);
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(children: titleRow),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                          start: AppSpacing.md),
-                      child: action,
-                    ),
-                  ],
-                );
-              },
+          ? Row(children: [bar, gap, Expanded(child: label)])
+          // Pleine largeur : sans elle, spaceBetween n'aligne plus à droite.
+          : SizedBox(
+              width: double.infinity,
+              // L'action ne passe sous le titre que si la place manque.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [bar, gap, Flexible(child: label)],
+                  ),
+                  action,
+                ],
+              ),
             ),
     );
   }
