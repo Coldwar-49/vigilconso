@@ -22,7 +22,7 @@
 ### Écrans
 
 - [ ] **SCRN-01**: L'utilisateur voit des listes de rappels, des filtres et des résultats de recherche au nouveau design
-- [ ] **SCRN-02**: L'utilisateur voit la page de détail d'un rappel (risque, dates, lots, actions) au nouveau design
+- [x] **SCRN-02**: L'utilisateur voit la page de détail d'un rappel (risque, dates, lots, actions) au nouveau design
 - [ ] **SCRN-03**: L'utilisateur voit les abonnements, « Mes alertes » et les favoris au nouveau design
 - [ ] **SCRN-04**: L'utilisateur voit le scanner et son résultat, l'écran À propos, le contact et l'onboarding au nouveau design
 
@@ -74,7 +74,7 @@ Les 403 tests existants et `flutter analyze` à 0 issue restent verts à la fin 
 | HOME-03 | Phase 8 | Complete |
 | HOME-04 | Phase 8 | Complete |
 | SCRN-01 | Phase 9 | Pending |
-| SCRN-02 | Phase 9 | Pending |
+| SCRN-02 | Phase 9 | Complete |
 | SCRN-03 | Phase 9 | Pending |
 | SCRN-04 | Phase 9 | Pending |
 | POLISH-01 | Phase 10 | Pending |

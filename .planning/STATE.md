@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
 status: executing
-stopped_at: Completed 09-05-PLAN.md
-last_updated: "2026-12-07T17:27:35.908Z"
-last_activity: 2026-12-07 -- Plan 09-05 complete
+stopped_at: Completed 09-06-PLAN.md
+last_updated: "2026-12-07T17:36:39.846Z"
+last_activity: 2026-12-07 -- Plan 09-06 complete
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 25
-  completed_plans: 22
+  completed_plans: 23
   percent: 50
 ---
 
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 9
-Plan: 5 of 8 complete
+Plan: 6 of 8 complete
 Status: Ready to execute
-Last activity: 2026-12-07 -- Plan 09-05 complete
+Last activity: 2026-12-07 -- Plan 09-06 complete
 
-Progress: [█████████░] 88%
+Progress: [█████████░] 92%
 
 ## Workflow
 
@@ -73,6 +73,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 09]: 09-03 : une erreur de « Rafraîchir » est journalisée et le bouton libéré ; SCRN-01 Pending jusqu'aux écrans
 - [Phase 09]: 09-04 : liste, filtres et catégories restylés ; SCRN-01 Pending jusqu'à 09-05 et 09-08
 - [Phase 09]: 09-05 : recherche restylée ; SCRN-01 Pending jusqu'à 09-08
+- [Phase 09]: 09-06 : fiche détail restylée ; ligne « Conditionnement » retirée (clé absente de l'API)
 
 ### Blockers/Concerns
 
@@ -93,6 +94,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-07T17:27:35.892Z
-Stopped at: Completed 09-05-PLAN.md
-Next: 09-06-PLAN.md
+Last session: 2026-12-07T17:36:39.825Z
+Stopped at: Completed 09-06-PLAN.md
+Next: 09-07-PLAN.md
