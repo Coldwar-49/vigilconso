@@ -1,187 +1,203 @@
-// Carte de rappel, partagée par la liste principale et le Fil d'alertes.
+// Carte de rappel partagée : listes, recherche, Fil, suivi et accueil.
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/utils/image_utils.dart';
+import 'package:vigiconso/widgets/home/latest_alert_card.dart';
 import 'package:vigiconso/widgets/offline_image.dart';
 
+/// Géométrie commune des cartes de rappel (D-01) : vignette à gauche, colonne
+/// de texte, action facultative à droite. La hauteur suit le texte.
+class RappelCardLayout extends StatelessWidget {
+  const RappelCardLayout({
+    super.key,
+    required this.imageUrl,
+    required this.title,
+    this.brand = '',
+    this.date,
+    this.topBadges = const [],
+    this.dateExtras = const [],
+    this.riskText,
+    this.trailing,
+    required this.onTap,
+    this.semanticLabel,
+    this.margin,
+  });
+
+  final String? imageUrl;
+  final String title;
+  final String brand;
+  final DateTime? date;
+
+  /// Ligne au-dessus du titre.
+  final List<Widget> topBadges;
+
+  /// Éléments placés à côté de la date.
+  final List<Widget> dateExtras;
+  final String? riskText;
+
+  /// Action à droite, dans un carré de 48.
+  final Widget? trailing;
+  final VoidCallback onTap;
+  final String? semanticLabel;
+  final EdgeInsetsGeometry? margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final url = imageUrl;
+    final published = date;
+    final risk = riskText;
+
+    return AppCard(
+      margin: margin,
+      onTap: onTap,
+      semanticLabel: semanticLabel,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: SizedBox(
+              width: kLatestAlertThumbSize,
+              height: kLatestAlertThumbSize,
+              child: url != null
+                  ? OfflineImage(url,
+                      fit: BoxFit.cover, errorBuilder: _placeholder)
+                  : _placeholder(context),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (topBadges.isNotEmpty) ...[
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: topBadges,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
+                Text(title,
+                    style: tt.titleSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis),
+                if (brand.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(brand,
+                      style:
+                          tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                ],
+                if (published != null || dateExtras.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (published != null)
+                        Text(DateFormat('dd/MM/yyyy').format(published),
+                            style: tt.bodySmall),
+                      ...dateExtras,
+                    ],
+                  ),
+                ],
+                if (risk != null && risk.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  RiskBadge(text: risk),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null)
+            SizedBox.square(
+              dimension: AppSpacing.xxxl,
+              child: Center(child: trailing),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Icône seule : aucun texte, qui déborderait de la vignette.
+  Widget _placeholder(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      color: cs.surfaceContainerHighest,
+      child: Center(
+        child: Icon(Icons.image_not_supported_outlined,
+            color: cs.onSurfaceVariant, semanticLabel: 'Image indisponible'),
+      ),
+    );
+  }
+}
+
+/// Carte d'un rappel dans les listes. L'écart entre cartes vient de la liste.
 class RappelCard extends StatelessWidget {
   final dynamic rappel;
   final bool isRead;
   final VoidCallback onTap;
+
+  /// Action à droite (cœur des favoris).
+  final Widget? trailing;
+
+  /// Date de référence, injectable pour les tests.
+  final DateTime? now;
 
   const RappelCard({
     super.key,
     required this.rappel,
     required this.isRead,
     required this.onTap,
+    this.trailing,
+    this.now,
   });
 
-  /// Style Google News : pleine largeur, texte à gauche, image à droite.
   @override
   Widget build(BuildContext context) {
-    final title =
-        rappel['libelle'] ?? rappel['libelle_produit'] ?? 'Produit sans nom';
-    final brand =
-        (rappel['marque_produit'] ?? rappel['nom_marque'] ?? '').toString();
-    final categorie = (rappel['categorie_produit'] ?? '').toString();
-    final risque = rappel['risques_encourus']?.toString() ??
-        rappel['risque_produit']?.toString();
-    final imageUrl = ImageUtils.firstImageUrl(rappel['liens_vers_les_images']);
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final rawTitle =
+        (rappel['libelle'] ?? rappel['libelle_produit'])?.toString() ?? '';
+    final title = rawTitle.isEmpty ? 'Produit sans nom' : rawTitle;
+    final brand =
+        (rappel['marque_produit'] ?? rappel['nom_marque'])?.toString() ?? '';
+    final category = rappel['categorie_produit']?.toString() ?? '';
+    final risk = rappel['risques_encourus']?.toString() ??
+        rappel['risque_produit']?.toString();
+    final date = RappelService.parseDate(
+        rappel['date_publication']?.toString() ?? '');
+    final dateLabel =
+        date == null ? '' : DateFormat('dd/MM/yyyy').format(date);
+    final isNew = date != null &&
+        (now ?? DateTime.now()).difference(date).inDays <= kNewAlertDays;
 
-    DateTime? parsedDate;
-    bool isNew = false;
-    String timeLabel = '';
-    if (rappel['date_publication'] != null) {
-      try {
-        parsedDate =
-            RappelService.parseDate(rappel['date_publication'].toString());
-        if (parsedDate != null) {
-          timeLabel = _timeAgo(parsedDate);
-          isNew = DateTime.now().difference(parsedDate).inDays <= 7;
-        }
-      } catch (_) {}
-    }
-
-    return AppCard(
+    return RappelCardLayout(
+      imageUrl: ImageUtils.firstImageUrl(rappel['liens_vers_les_images']),
+      title: title,
+      brand: brand,
+      date: date,
+      topBadges: [
+        if (!isRead) const AppBadge(label: 'NON LU'),
+        if (isNew) const AppBadge(label: 'NOUVEAU'),
+        if (category.isNotEmpty)
+          Text(category,
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis),
+      ],
+      riskText: risk,
+      trailing: trailing,
       onTap: onTap,
-      semanticLabel: '$title, $brand, $timeLabel${isRead ? '' : ', non lu'}',
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Contenu texte (gauche) ──────────────────────────
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Badges en haut
-                Row(
-                  children: [
-                    if (!isRead) ...[
-                      const AppBadge(label: 'NON LU'),
-                      const SizedBox(width: AppSpacing.sm),
-                    ],
-                    if (isNew) ...[
-                      const AppBadge(label: 'NOUVEAU'),
-                      const SizedBox(width: AppSpacing.sm),
-                    ],
-                    if (categorie.isNotEmpty)
-                      Flexible(
-                        child: Text(categorie,
-                            style: tt.labelSmall?.copyWith(color: cs.primary),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                // Titre principal
-                Text(title,
-                    style: tt.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700, height: 1.35),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis),
-                const SizedBox(height: AppSpacing.sm),
-                // Marque + date
-                Row(
-                  children: [
-                    if (brand.isNotEmpty) ...[
-                      Flexible(
-                        child: Text(brand,
-                            style: tt.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                                fontWeight: FontWeight.w500),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                      ),
-                      if (timeLabel.isNotEmpty)
-                        Text('  ·  ',
-                            style: tt.bodySmall
-                                ?.copyWith(color: cs.outlineVariant)),
-                    ],
-                    if (timeLabel.isNotEmpty)
-                      Text(timeLabel,
-                          style: tt.bodySmall
-                              ?.copyWith(color: cs.onSurfaceVariant)),
-                  ],
-                ),
-                // Badge de risque (icône + texte + couleur centralisée)
-                if (risque != null && risque.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  RiskBadge(text: risque),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          // ── Image miniature (droite) ────────────────────────
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: SizedBox(
-              width: 90,
-              height: 90,
-              child: imageUrl != null
-                  ? _buildNetworkImageWithFallback(imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (ctx) => _imagePlaceholderSquare(cs))
-                  : _imagePlaceholderSquare(cs),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNetworkImageWithFallback(
-    String url, {
-    BoxFit fit = BoxFit.cover,
-    Widget Function(BuildContext)? errorBuilder,
-  }) {
-    return OfflineImage(
-      url,
-      fit: fit,
-      errorBuilder: (context) {
-        if (errorBuilder != null) return errorBuilder(context);
-        final cs = Theme.of(context).colorScheme;
-        return Container(
-          color: cs.surfaceContainerHighest,
-          child: Center(
-            child:
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.image_not_supported_outlined,
-                  size: 22, color: cs.onSurfaceVariant),
-              const SizedBox(height: AppSpacing.xxs),
-              Text('Image indisponible',
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelSmall
-                      ?.copyWith(color: cs.onSurfaceVariant)),
-            ]),
-          ),
-        );
-      },
-    );
-  }
-
-  /// Retourne "il y a X jours/heures/minutes" ou la date formatée
-  String _timeAgo(DateTime date) {
-    final diff = DateTime.now().difference(date);
-    if (diff.inMinutes < 60) return 'il y a ${diff.inMinutes} min';
-    if (diff.inHours < 24) return 'il y a ${diff.inHours} h';
-    if (diff.inDays < 7) return 'il y a ${diff.inDays} j';
-    return DateFormat('dd/MM/yyyy').format(date);
-  }
-
-  Widget _imagePlaceholderSquare(ColorScheme cs) {
-    return Container(
-      color: cs.surfaceContainerHighest,
-      child: Center(
-        child: Icon(Icons.warning_amber_rounded,
-            size: 32, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
-      ),
+      semanticLabel: '$title, $brand, $dateLabel${isRead ? '' : ', non lu'}',
+      margin: EdgeInsets.zero,
     );
   }
 }
