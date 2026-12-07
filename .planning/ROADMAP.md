@@ -123,7 +123,7 @@ Plans:
 
 - [x] 09-01-PLAN.md — StateMessage, ContentWidth, AppButtonVariant.destructive, repli de SectionHeader selon la place (D-07-2)
 - [x] 09-02-PLAN.md — Carte de rappel partagée (RappelCardLayout, vignette à gauche) et RappelCardShimmer aligné (D-01)
-- [ ] 09-03-PLAN.md — Correctifs de l'accueil : chargement de « Rafraîchir », titre sous la barre d'état, texte indicatif court (D-07-3/4/5)
+- [x] 09-03-PLAN.md — Correctifs de l'accueil : chargement de « Rafraîchir », titre sous la barre d'état, texte indicatif court (D-07-3/4/5)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -164,5 +164,5 @@ Plans:
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
 | 7. Système de design | v2.1 | 9/9 | Complete    | 2026-12-06 |
 | 8. Nouvel accueil | v2.1 | 8/8 | Complete    | 2026-12-07 |
-| 9. Refonte des écrans | v2.1 | 2/8 | In Progress|  |
+| 9. Refonte des écrans | v2.1 | 3/8 | In Progress|  |
 | 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
