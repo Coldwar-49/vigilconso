@@ -87,7 +87,7 @@ Plans:
 **Wave 1**
 
 - [x] 08-01-PLAN.md — Lus observables (revision + readIdsProvider), provider par suivi et résumé trié, Fil branché sur les lus
-- [ ] 08-02-PLAN.md — Navigation partagée (onglet + sous-onglet Alertes), MainScreen et TabController d'AlertesScreen
+- [x] 08-02-PLAN.md — Navigation partagée (onglet + sous-onglet Alertes), MainScreen et TabController d'AlertesScreen
 - [ ] 08-03-PLAN.md — En-tête repliable avec recherche épinglée et scan en suffixe, AppMenu(iconColor), repli de SectionHeader
 - [ ] 08-04-PLAN.md — Blocs de présentation : carte des dernières alertes, rangée des catégories, icônes, carte de notifications
 
@@ -146,6 +146,6 @@ Plans:
 | 5. Widget Home Screen Android | v2.0 | 6/6 | Complete | 2026-12-06 |
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
 | 7. Système de design | v2.1 | 8/9 | In Progress|  |
-| 8. Nouvel accueil | v2.1 | 1/8 | In Progress|  |
+| 8. Nouvel accueil | v2.1 | 2/8 | In Progress|  |
 | 9. Refonte des écrans | v2.1 | 0/? | Not started | - |
 | 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
