@@ -10,7 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/providers/rappel_provider.dart';
+import 'package:vigiconso/screens/categories_screen.dart';
 import 'package:vigiconso/screens/rappel_screen.dart';
+import 'package:vigiconso/widgets/filter_panel.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 
 import 'helpers/offline_overrides.dart';
@@ -72,6 +74,41 @@ Future<_Notifier> _pumpList(
 
 Future<void> _pullDown(WidgetTester t, Finder finder) async {
   await t.drag(finder, const Offset(0, 300), kind: PointerDeviceKind.mouse);
+  await t.pumpAndSettle();
+}
+
+Future<void> _pumpPanel(
+  WidgetTester t, {
+  void Function(FilterState)? onApply,
+  VoidCallback? onReset,
+  FilterState initial = FilterState.empty,
+  double textScale = 1,
+}) async {
+  await t.pumpWidget(MaterialApp(
+    theme: AppTheme.light,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
+    ),
+    home: Scaffold(
+      body: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            builder: (_) => FilterPanel(
+              initialState: initial,
+              onApply: onApply ?? (_) {},
+              onReset: onReset ?? () {},
+            ),
+          ),
+          child: const Text('ouvrir'),
+        ),
+      ),
+    ),
+  ));
+  await t.tap(find.text('ouvrir'));
   await t.pumpAndSettle();
 }
 
@@ -183,6 +220,92 @@ void main() {
       await _pumpList(t, count: 11);
       expect(find.byTooltip('Page précédente'), findsOneWidget);
       expect(find.byTooltip('Page suivante'), findsOneWidget);
+    });
+  });
+
+  group('filtres et catégories', () {
+    testWidgets('filtres : 4 en-têtes de section', (t) async {
+      _setView(t, const Size(800, 1600));
+      await _pumpPanel(t);
+      for (final title in [
+        'Niveau de risque',
+        'Période',
+        'Marque / mot-clé',
+        'Statut',
+      ]) {
+        expect(find.widgetWithText(SectionHeader, title), findsOneWidget);
+      }
+      expect(find.byType(SectionHeader), findsNWidgets(4));
+    });
+
+    testWidgets('filtres : Réinitialiser appelle onReset', (t) async {
+      _setView(t, const Size(800, 1600));
+      var resets = 0;
+      await _pumpPanel(t, onReset: () => resets++);
+      final button = find.widgetWithText(AppButton, 'Réinitialiser');
+      expect(t.widget<AppButton>(button).variant, AppButtonVariant.tertiary);
+      await t.tap(button);
+      await t.pumpAndSettle();
+      expect(resets, 1);
+      expect(find.byType(FilterPanel), findsNothing);
+    });
+
+    testWidgets('filtres : Appliquer renvoie la sélection', (t) async {
+      _setView(t, const Size(800, 1600));
+      FilterState? applied;
+      await _pumpPanel(t, onApply: (s) => applied = s);
+      await t.tap(find.text('Grave'));
+      await t.tap(find.text('7 jours'));
+      await t.tap(find.text('Non lus'));
+      await t.enterText(find.byType(TextField), ' Danone ');
+      await t.tap(find.text('Appliquer les filtres'));
+      await t.pumpAndSettle();
+      expect(applied!.riskLevels, {'grave'});
+      expect(applied!.dateDays, 7);
+      expect(applied!.customDateRange, isNull);
+      expect(applied!.brandKeyword, 'Danone');
+      expect(applied!.readFilter, 'unread');
+    });
+
+    testWidgets('filtres : 360 dp et 200 % sans débordement', (t) async {
+      _setView(t, const Size(360, 800));
+      await _pumpPanel(t, textScale: 2);
+      expect(t.takeException(), isNull);
+      await t.scrollUntilVisible(find.text('Appliquer les filtres'), 200,
+          scrollable: find
+              .descendant(
+                  of: find.byType(FilterPanel),
+                  matching: find.byType(Scrollable))
+              .first);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('catégories : en-tête et icônes décoratives', (t) async {
+      final semantics = t.ensureSemantics();
+      await t.pumpWidget(
+          MaterialApp(theme: AppTheme.light, home: const CategoriesScreen()));
+      expect(
+          find.widgetWithText(SectionHeader, 'Sélectionnez une catégorie'),
+          findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Icône de')), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('catégories : une carte ouvre la liste de sa clé', (t) async {
+      await t.pumpWidget(ProviderScope(
+        overrides: [
+          ...offlineTestOverrides(),
+          rappelServiceProvider.overrideWith(_Notifier.new),
+        ],
+        child: MaterialApp(
+            theme: AppTheme.light, home: const CategoriesScreen()),
+      ));
+      await t.tap(find.text('Produits alimentaires, boissons, additifs, '
+          'compléments...'));
+      await t.pumpAndSettle();
+      final screen =
+          t.widget<RappelListScreen>(find.byType(RappelListScreen));
+      expect(screen.categoryKey, 'alimentation');
     });
   });
 }
