@@ -35,7 +35,8 @@ Map<String, dynamic> _full() => {
 
 Future<void> _open(WidgetTester tester, Map<String, dynamic> rappel,
     {Size size = const Size(400, 5000),
-    SyncStatus status = const SyncStatus()}) async {
+    SyncStatus status = const SyncStatus(),
+    bool settle = true}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -46,7 +47,8 @@ Future<void> _open(WidgetTester tester, Map<String, dynamic> rappel,
       home: RappelDetailsPage(rappel: rappel),
     ),
   ));
-  await tester.pumpAndSettle();
+  // Une image en cours de chargement anime sans fin : pas de pumpAndSettle.
+  settle ? await tester.pumpAndSettle() : await tester.pump();
 }
 
 Finder _inBody(String text) => find.descendant(
@@ -202,9 +204,10 @@ void main() {
       tester,
       _full()..['liens_vers_les_images'] = 'https://img.example/a.jpg',
       size: const Size(400, 800),
+      settle: false,
     );
     await tester.tap(find.byType(OfflineImage));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     final close = find.byTooltip('Fermer');
     expect(close, findsOneWidget);
@@ -214,7 +217,7 @@ void main() {
     expect(rect.top, greaterThanOrEqualTo(32));
 
     await tester.tap(close);
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('Détail du rappel'), findsOneWidget);
     expect(close, findsNothing);
   });

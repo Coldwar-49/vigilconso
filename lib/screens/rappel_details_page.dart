@@ -126,14 +126,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       appBar: _isFullScreenImage
           ? null
           : AppBar(
-              title: Text(widget.rappel['libelle'] ?? 'Détails du rappel'),
-              centerTitle: true,
+              title: const Text('Détail du rappel'),
               actions: [
-                IconButton(
-                  icon: const Icon(Icons.share_outlined),
-                  tooltip: 'Partager',
-                  onPressed: _shareRappel,
-                ),
                 IconButton(
                   icon: Icon(
                     _isFavorite ? Icons.favorite : Icons.favorite_border,
@@ -201,10 +195,13 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                   ? _buildNetworkImageWithFallback(
                       _fullScreenImageUrl!,
                       fit: BoxFit.contain,
-                      hasError: (context) => const Center(
+                      hasError: (context) => Center(
                         child: Text(
                           'Image non disponible',
-                          style: TextStyle(color: Colors.white),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(color: Colors.white),
                         ),
                       ),
                     )
@@ -213,22 +210,16 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
           ),
         ),
         Positioned(
-          top: AppSpacing.xxxl,
-          right: AppSpacing.xl,
-          child: GestureDetector(
-            onTap: () => setState(() => _isFullScreenImage = false),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
-                shape: BoxShape.circle,
-              ),
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: const Icon(
-                Icons.close,
-                color: Colors.white,
-                size: 30,
-              ),
+          top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+          right: AppSpacing.lg,
+          child: IconButton.filledTonal(
+            icon: const Icon(Icons.close),
+            tooltip: 'Fermer',
+            constraints: const BoxConstraints(
+              minWidth: AppSpacing.xxxl,
+              minHeight: AppSpacing.xxxl,
             ),
+            onPressed: () => setState(() => _isFullScreenImage = false),
           ),
         ),
       ],
@@ -391,66 +382,71 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     final officialUrl = widget.rappel['lien_vers_la_fiche_rappel']?.toString() ?? '';
     final pdfUrl = widget.rappel['lien_vers_affichette_pdf']?.toString() ?? '';
     final offline = ref.watch(syncControllerProvider).offline;
-    final shareText = '${widget.rappel['libelle'] ?? 'Rappel'} — '
-        '${widget.rappel['marque_produit'] ?? ''}\n'
-        'Via VigilConso\n$officialUrl';
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, -2))],
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (offline)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(
-                'Liens disponibles avec une connexion',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (offline)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    'Liens disponibles avec une connexion',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ),
+              Row(
+                children: [
+                  // Voir la fiche officielle — primary action
+                  Expanded(
+                    child: AppButton(
+                      label: 'Fiche officielle',
+                      icon: Icons.open_in_new,
+                      onPressed:
+                          (officialUrl.isEmpty || offline) ? null : _openOfficialPage,
                     ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  // Télécharger PDF — shown only if URL available
+                  if (pdfUrl.isNotEmpty) ...[
+                    IconButton.outlined(
+                      icon: const Icon(Icons.picture_as_pdf_outlined),
+                      tooltip: 'Affichette PDF',
+                      onPressed: offline
+                          ? null
+                          : () async {
+                              final uri = Uri.parse(pdfUrl);
+                              if (await canLaunchUrl(uri)) {
+                                await launchUrl(uri,
+                                    mode: LaunchMode.externalApplication);
+                              }
+                            },
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  IconButton.outlined(
+                    icon: const Icon(Icons.share_outlined),
+                    tooltip: 'Partager',
+                    onPressed: _shareRappel,
+                  ),
+                ],
               ),
-            ),
-          Row(
-        children: [
-          // Voir la fiche officielle — primary action
-          Expanded(
-            flex: 2,
-            child: AppButton(
-              label: 'Fiche officielle',
-              icon: Icons.open_in_new,
-              onPressed: (officialUrl.isEmpty || offline) ? null : _openOfficialPage,
-            ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.sm),
-          // Télécharger PDF — shown only if URL available
-          if (pdfUrl.isNotEmpty) ...[
-            IconButton.outlined(
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              tooltip: 'Affichette PDF',
-              onPressed: offline
-                  ? null
-                  : () async {
-                final uri = Uri.parse(pdfUrl);
-                if (await canLaunchUrl(uri)) {
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                }
-              },
-            ),
-            const SizedBox(width: AppSpacing.sm),
-          ],
-          // Partager
-          IconButton.outlined(
-            icon: const Icon(Icons.share_outlined),
-            tooltip: 'Partager',
-            onPressed: () => Share.share(shareText),
-          ),
-        ],
-      ),
-        ],
+        ),
       ),
     );
   }
