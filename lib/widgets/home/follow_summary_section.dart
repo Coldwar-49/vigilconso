@@ -18,6 +18,8 @@ const int kFollowSummaryMaxLines = 3;
 
 const String _unavailableText =
     'Compteurs indisponibles. Tirez vers le bas pour réessayer.';
+const String _staleText =
+    'Compteurs non actualisés. Tirez vers le bas pour réessayer.';
 
 String formatUnreadCount(int n) => n > 99 ? '99+' : '$n';
 
@@ -110,9 +112,13 @@ class FollowSummarySection extends ConsumerWidget {
           ],
         ),
       ),
-      if (summary.anyError) ...[
+      if (summary.anyUnavailable) ...[
         const SizedBox(height: AppSpacing.xs),
         Text(_unavailableText, style: tt.bodySmall),
+      ],
+      if (summary.anyStale) ...[
+        const SizedBox(height: AppSpacing.xs),
+        Text(_staleText, style: tt.bodySmall),
       ],
       if (summary.anyFromLocal) ...[
         const SizedBox(height: AppSpacing.xs),
@@ -144,7 +150,8 @@ class _FollowRow extends StatelessWidget {
     final String semantics;
     final Widget counter;
     if (unread != null) {
-      semantics = unreadSemantics(line.label, unread);
+      semantics = unreadSemantics(line.label, unread) +
+          (line.error ? ', non actualisé' : '');
       counter = AppBadge(
         label: formatUnreadCount(unread),
         background: unread > 0 ? cs.primary : cs.surfaceContainerHighest,

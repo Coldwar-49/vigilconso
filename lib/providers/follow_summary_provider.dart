@@ -69,7 +69,11 @@ class FollowSummary {
   final List<FollowSummaryLine> lines;
 
   bool get isEmpty => lines.isEmpty;
-  bool get anyError => lines.any((l) => l.error);
+  /// Au moins un compte inconnu à cause d'une erreur.
+  bool get anyUnavailable => lines.any((l) => l.error && l.unread == null);
+
+  /// Au moins un ancien compte conservé après un rechargement en échec.
+  bool get anyStale => lines.any((l) => l.error && l.unread != null);
   bool get anyFromLocal => lines.any((l) => l.fromLocal);
 }
 
@@ -125,6 +129,9 @@ final followSummaryProvider =
         label: label,
         order: order,
         unread: countUnread(r.value!.rappels, readAsync.value!),
+        // Rechargement en échec : l'ancien compte reste, signalé comme tel.
+        error: (r.hasError && !r.isLoading) ||
+            (readAsync.hasError && !readAsync.isLoading),
         fromLocal: r.value!.fromLocal,
       ));
     } else {

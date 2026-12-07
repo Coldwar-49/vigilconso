@@ -126,6 +126,24 @@ void main() {
     expect(_cards(t).single.isRead, isTrue);
   });
 
+  testWidgets('rechargement en échec : liste gardée et signalée', (t) async {
+    const notice =
+        'Liste non actualisée. Vérifiez votre connexion, puis tirez vers le bas.';
+    var down = false;
+    await _pump(t, () async {
+      if (down) throw Exception('boom');
+      return (rappels: _rappels, fromLocal: false);
+    });
+    expect(find.text(notice), findsNothing);
+
+    down = true;
+    await t.widget<PullToRefresh>(find.byType(PullToRefresh)).onRefresh();
+    await t.pump();
+
+    expect(find.byType(RappelCard), findsWidgets);
+    expect(find.text(notice), findsOneWidget);
+  });
+
   testWidgets('quitter la liste pendant la synchro ne lève pas', (t) async {
     SharedPreferences.setMockInitialValues(subscriptionPrefs());
     final sync = _PendingSync();

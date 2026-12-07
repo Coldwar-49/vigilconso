@@ -162,6 +162,23 @@ void main() {
     expect(find.text('0'), findsNothing);
   });
 
+  testWidgets('compteur non actualisé : compte gardé et mention', (t) async {
+    final semantics = t.ensureSemantics();
+    await _pumpSummary(
+        t, _data([_line('Danone', unread: 0, error: true)]));
+
+    expect(find.text('0'), findsOneWidget);
+    expect(
+        find.text(
+            'Compteurs non actualisés. Tirez vers le bas pour réessayer.'),
+        findsOneWidget);
+    expect(find.text(_unavailable), findsNothing);
+    expect(
+        find.bySemanticsLabel('Danone, aucun rappel non lu, non actualisé'),
+        findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('hors ligne : mention des 30 jours', (t) async {
     await _pumpSummary(
         t, _data([_line('Danone', unread: 0, fromLocal: true)]));

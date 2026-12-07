@@ -27,6 +27,8 @@ class FollowRappelsScreen extends ConsumerWidget {
     final async = ref.watch(followRappelsProvider(follow));
     final readIds = ref.watch(readIdsProvider).value ?? const <String>{};
     final fromLocal = async.value?.fromLocal ?? false;
+    // Rechargement en échec : la liste affichée est l'ancienne.
+    final stale = async.hasValue && async.hasError && !async.isLoading;
 
     Future<void> refresh() async {
       await ref.read(syncControllerProvider.notifier).sync(force: true);
@@ -92,6 +94,7 @@ class FollowRappelsScreen extends ConsumerWidget {
         children: [
           const SyncStatusBanner(),
           if (fromLocal) const OfflineLimitNotice(),
+          if (stale) const _StaleNotice(),
           Expanded(child: PullToRefresh(onRefresh: refresh, child: content)),
         ],
       ),
@@ -101,6 +104,24 @@ class FollowRappelsScreen extends ConsumerWidget {
   /// Défilable pour que le tirer-pour-actualiser marche sans liste.
   static Widget _scrollable(Widget child) =>
       CustomScrollView(slivers: [SliverFillRemaining(child: child)]);
+}
+
+class _StaleNotice extends StatelessWidget {
+  const _StaleNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+      child: Text(
+        'Liste non actualisée. Vérifiez votre connexion, puis tirez vers le bas.',
+        style: theme.textTheme.bodySmall
+            ?.copyWith(color: theme.colorScheme.error),
+      ),
+    );
+  }
 }
 
 class _EmptyFollow extends StatelessWidget {

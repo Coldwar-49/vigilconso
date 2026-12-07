@@ -142,9 +142,27 @@ void main() {
       final s = await _waitFor(c);
       expect(s.lines.single.error, isTrue);
       expect(s.lines.single.unread, isNull);
-      expect(s.anyError, isTrue);
+      expect(s.anyUnavailable, isTrue);
+      expect(s.anyStale, isFalse);
       await Future<void>.delayed(const Duration(seconds: 1));
       expect(requests, 1);
+    });
+  });
+
+  test('rechargement en échec : compte conservé et signalé', () async {
+    seed(brands: ['Danone']);
+    var down = false;
+    await _run((r) async {
+      return down ? http.Response('', 500) : _ok([_rec(1, 'Danone')]);
+    }, (c) async {
+      final before = await _waitFor(c);
+      expect(before.lines.single.error, isFalse);
+      down = true;
+      c.invalidate(followRappelsProvider);
+      final after = await _waitFor(c, (s) => s.lines.single.error);
+      expect(after.lines.single.unread, 1);
+      expect(after.anyStale, isTrue);
+      expect(after.anyUnavailable, isFalse);
     });
   });
 
