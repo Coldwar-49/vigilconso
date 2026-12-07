@@ -94,7 +94,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 08-05-PLAN.md — État partagé des notifications (passerelle injectable, observateur OneSignal) et interrupteur dans Alertes
-- [ ] 08-06-PLAN.md — Résumé « Mes alertes suivies » et page de liste d'un seul suivi
+- [x] 08-06-PLAN.md — Résumé « Mes alertes suivies » et page de liste d'un seul suivi
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -146,6 +146,6 @@ Plans:
 | 5. Widget Home Screen Android | v2.0 | 6/6 | Complete | 2026-12-06 |
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
 | 7. Système de design | v2.1 | 8/9 | In Progress|  |
-| 8. Nouvel accueil | v2.1 | 5/8 | In Progress|  |
+| 8. Nouvel accueil | v2.1 | 6/8 | In Progress|  |
 | 9. Refonte des écrans | v2.1 | 0/? | Not started | - |
 | 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |

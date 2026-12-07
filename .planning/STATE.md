@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
 status: executing
-stopped_at: Completed 08-05-PLAN.md
-last_updated: "2026-12-07T15:55:44.813Z"
+stopped_at: Completed 08-06-PLAN.md
+last_updated: "2026-12-07T16:01:50.773Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 15
   percent: 25
 ---
 
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 8
-Plan: 5 of 8 terminé (suivant : 08-06)
+Plan: 6 of 8 terminé (suivant : 08-07)
 Status: Ready to execute
-Last activity: 2026-12-07 -- 08-05 terminé
+Last activity: 2026-12-07 -- 08-06 terminé
 
-Progress: [████████░░] 82%
+Progress: [█████████░] 88%
 
 ## Workflow
 
@@ -65,6 +65,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 08]: 08-03 : le délégué d'en-tête transmet la saisie brute ; trim et navigation restent à l'appelant (08-07)
 - [Phase 08]: 08-04 : blocs d'accueil sans provider ; HOME-02 reste Pending jusqu'à l'assemblage (08-07)
 - [Phase 08]: 08-05 : état des notifications partagé par notificationsProvider ; subscriptionProvider sans réessai automatique
+- [Phase 08]: 08-06 : le tirer-pour-actualiser de l'accueil (08-07) doit invalider followRappelsProvider et subscriptionProvider ; HOME-04 Pending jusqu'à l'assemblage
 
 ### Blockers/Concerns
 
@@ -85,6 +86,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-07T15:55:44.797Z
-Stopped at: Completed 08-05-PLAN.md
-Next: `/gsd-execute-phase 8` (08-06)
+Last session: 2026-12-07T16:01:50.756Z
+Stopped at: Completed 08-06-PLAN.md
+Next: `/gsd-execute-phase 8` (08-07)
