@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
 status: executing
-stopped_at: Completed 09-01-PLAN.md
-last_updated: "2026-12-07T17:02:06.488Z"
-last_activity: 2026-12-07 -- Plan 09-01 complete
+stopped_at: Completed 09-02-PLAN.md
+last_updated: "2026-12-07T17:07:27.002Z"
+last_activity: 2026-12-07 -- Plan 09-02 complete
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 25
-  completed_plans: 18
+  completed_plans: 19
   percent: 50
 ---
 
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 9
-Plan: 1 of 8 complete
-Status: Executing
-Last activity: 2026-12-07 -- Plan 09-01 complete
+Plan: 2 of 8 complete
+Status: Ready to execute
+Last activity: 2026-12-07 -- Plan 09-02 complete
 
-Progress: [███████░░░] 72%
+Progress: [████████░░] 76%
 
 ## Workflow
 
@@ -69,6 +69,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 08]: 08-07 : accueil assemblé ; l'actualisation relance suivis, abonnements et lus en erreur ; la section des suivis reste montée au défilement
 - [Phase 08]: 08-08 : parcours de l'accueil testés dans MainScreen ; correctif des accents dans matchesSubscriptions à planifier
 - [Phase 09]: 09-01 : StateMessage, ContentWidth et bouton destructif disponibles ; SCRN-01 et SCRN-03 Pending jusqu'aux écrans
+- [Phase 09]: 09-02 : RappelCardLayout commun ; RappelCard sans marge (écart ajouté par les listes dans 09-04 à 09-07)
 
 ### Blockers/Concerns
 
@@ -89,6 +90,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-07T17:02:06.470Z
-Stopped at: Completed 09-01-PLAN.md
-Next: 09-02-PLAN.md
+Last session: 2026-12-07T17:07:26.983Z
+Stopped at: Completed 09-02-PLAN.md
+Next: 09-03-PLAN.md
