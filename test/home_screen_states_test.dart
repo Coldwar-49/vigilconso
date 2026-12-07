@@ -14,6 +14,7 @@ import 'package:vigiconso/screens/barcode_scanner.dart';
 import 'package:vigiconso/screens/home_screen.dart';
 import 'package:vigiconso/screens/search_screen.dart';
 import 'package:vigiconso/services/alerts_notifier.dart';
+import 'package:vigiconso/services/sync_service.dart';
 import 'package:vigiconso/widgets/home/latest_alert_card.dart';
 
 import 'helpers/fake_notifications.dart';
@@ -30,6 +31,17 @@ Map<String, dynamic> _rec(int id, String libelle) => {
       'categorie_produit': 'alimentation',
       'libelle': libelle,
     };
+
+/// Synchro qui reste en cours tant que le test ne la termine pas.
+class _BlockingSyncController extends FakeSyncController {
+  Completer<SyncResult> pending = Completer<SyncResult>();
+
+  @override
+  Future<SyncResult> sync({bool force = false}) {
+    syncCalls.add(force);
+    return pending.future;
+  }
+}
 
 Future<LocalRappelStore> _seeded(List<Map<String, dynamic>> r) async {
   final s = LocalRappelStore(newTestDatabase());
@@ -357,5 +369,63 @@ void main() {
               requests++;
               return http.Response('{"results": []}', 200);
             }));
+  });
+
+  final refreshButton = find.ancestor(
+      of: find.text('Rafraîchir'), matching: find.bySubtype<TextButton>());
+  final refreshSpinner = find.descendant(
+      of: refreshButton, matching: find.byType(CircularProgressIndicator));
+  bool refreshEnabled(WidgetTester t) =>
+      t.widget<TextButton>(refreshButton).onPressed != null;
+
+  for (final failure in const [false, true]) {
+    testWidgets(
+        '« Rafraîchir » bloqué pendant la synchro, libéré après '
+        '${failure ? 'un échec' : 'un succès'}', (t) async {
+      final controller = _BlockingSyncController();
+      await http.runWithClient(() async {
+        await _pumpHome(t, tall, controller: controller);
+        await t.pump(const Duration(milliseconds: 300));
+        expect(refreshEnabled(t), isTrue);
+        expect(refreshSpinner, findsNothing);
+
+        await t.tap(find.text('Rafraîchir'));
+        await t.pump();
+        expect(refreshEnabled(t), isFalse);
+        expect(refreshSpinner, findsOneWidget);
+
+        await t.tap(find.text('Rafraîchir'));
+        await t.pump();
+        expect(controller.syncCalls, [true]);
+
+        if (failure) {
+          controller.pending.completeError(StateError('synchro en panne'));
+        } else {
+          controller.pending.complete(const SyncResult(success: true));
+        }
+        await t.pump(const Duration(milliseconds: 300));
+        await t.pump(const Duration(milliseconds: 300));
+        expect(t.takeException(), failure ? isStateError : isNull);
+        expect(refreshEnabled(t), isTrue);
+        expect(refreshSpinner, findsNothing);
+        await _drain(t);
+      }, emptyApi);
+    });
+  }
+
+  testWidgets('tirer vers le bas ne bloque pas « Rafraîchir »', (t) async {
+    final controller = _BlockingSyncController();
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall, controller: controller);
+      await t.pump(const Duration(milliseconds: 300));
+      await pull(t);
+      expect(controller.syncCalls, [true]);
+      expect(refreshEnabled(t), isTrue);
+      controller.pending.complete(const SyncResult(success: true));
+      await t.pump(const Duration(seconds: 1));
+      expect(refreshEnabled(t), isTrue);
+      expect(refreshSpinner, findsNothing);
+      await _drain(t);
+    }, emptyApi);
   });
 }
