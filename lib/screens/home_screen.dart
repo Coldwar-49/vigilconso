@@ -41,6 +41,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _isLoadingLatest = true;
   String? _latestError;
 
+  /// Actualisation lancée par « Rafraîchir » en cours.
+  bool _refreshing = false;
+
   /// Seul le dernier chargement demandé met l'écran à jour.
   int _loadGeneration = 0;
 
@@ -117,6 +120,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.invalidate(readIdsProvider);
     }
     await _loadLatestRappels();
+  }
+
+  Future<void> _onRefreshPressed() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      await _refreshAll();
+    } catch (e) {
+      // Un bouton n'attend pas ce Future : l'erreur serait non interceptée.
+      debugPrint('Rafraîchir : $e');
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
   }
 
   Future<void> _activateNotifications() async {
@@ -275,7 +291,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             label: 'Rafraîchir',
             icon: Icons.refresh,
             variant: AppButtonVariant.tertiary,
-            onPressed: _refreshAll,
+            loading: _refreshing,
+            onPressed: _onRefreshPressed,
           ),
         ),
         const SizedBox(height: AppSpacing.md),

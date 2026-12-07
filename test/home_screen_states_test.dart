@@ -405,7 +405,7 @@ void main() {
         }
         await t.pump(const Duration(milliseconds: 300));
         await t.pump(const Duration(milliseconds: 300));
-        expect(t.takeException(), failure ? isStateError : isNull);
+        expect(t.takeException(), isNull);
         expect(refreshEnabled(t), isTrue);
         expect(refreshSpinner, findsNothing);
         await _drain(t);
