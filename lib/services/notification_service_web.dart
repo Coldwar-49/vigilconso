@@ -4,4 +4,6 @@ class NotificationService {
   static bool isSubscribed() => false;
   static Future<bool> subscribe() async => false;
   static Future<void> unsubscribe() async {}
+  static void addOptInObserver(void Function(bool optedIn) listener) {}
+  static void removeOptInObserver(void Function(bool optedIn) listener) {}
 }

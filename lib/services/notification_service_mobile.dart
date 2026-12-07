@@ -28,4 +28,25 @@ class NotificationService {
     if (!_supported) return;
     await OneSignal.User.pushSubscription.optOut();
   }
+
+  static final Map<void Function(bool), OnPushSubscriptionChangeObserver>
+      _observers = {};
+
+  /// Prévient [listener] quand l'abonnement change (réglages système,
+  /// permission).
+  static void addOptInObserver(void Function(bool optedIn) listener) {
+    if (!_supported) return;
+    void wrapper(OSPushSubscriptionChangedState s) =>
+        listener(s.current.optedIn);
+    _observers[listener] = wrapper;
+    OneSignal.User.pushSubscription.addObserver(wrapper);
+  }
+
+  static void removeOptInObserver(void Function(bool optedIn) listener) {
+    if (!_supported) return;
+    final wrapper = _observers.remove(listener);
+    if (wrapper != null) {
+      OneSignal.User.pushSubscription.removeObserver(wrapper);
+    }
+  }
 }
