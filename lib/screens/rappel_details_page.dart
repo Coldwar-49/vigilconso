@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/utils/image_utils.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
+import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/providers/favorites_provider.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/services/favorites_service.dart';
@@ -154,30 +155,32 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
           ? _buildFullScreenImage()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildImagesSection(imageUrls),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildHeaderSection(),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildProductInfoSection(),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildRiskSection(),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildConsumerActions(),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildDatesSection(),
-                  const SizedBox(height: AppSpacing.xl),
-                  Builder(builder: (_) {
-                    final lots = _buildLotsSection();
-                    return lots ?? const SizedBox.shrink();
-                  }),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildContactInfo(),
-                ],
-              ),
+              child: ContentWidth(child: _buildBody(imageUrls)),
             ),
+    );
+  }
+
+  Widget _buildBody(List<String> imageUrls) {
+    final lots = _buildLotsSection();
+    final blocks = <Widget>[
+      _buildImagesSection(imageUrls),
+      _buildHeaderSection(),
+      _buildRiskSection(),
+      _buildConsumerActions(),
+      _buildProductInfoSection(),
+      if (lots != null) lots,
+      _buildDatesSection(),
+      _buildDistributorsSection(),
+      _buildContactInfo(),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < blocks.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.lg),
+          blocks[i],
+        ],
+      ],
     );
   }
 
@@ -376,10 +379,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     if (lots.isEmpty) return null;
     return _buildSectionCard(
       title: 'Lots concernés',
-      content: Text(
-        lots,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.5),
-      ),
+      content: Text(lots, style: Theme.of(context).textTheme.bodyLarge),
     );
   }
 
@@ -463,10 +463,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         children: [
           Text(
             widget.rappel['libelle'] ?? 'Produit non spécifié',
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: AppSpacing.sm),
           _buildInfoRow('Marque', widget.rappel['marque_produit']),
@@ -477,32 +474,26 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   Widget _buildProductInfoSection() {
+    // Pas de ligne « Conditionnement » : la clé `conditionements` n'existe pas dans
+    // l'API (schéma vérifié le 2026-12-07) ; la donnée est dans « Lots concernés ».
     return _buildSectionCard(
       title: 'Informations produit',
       content: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildInfoRow('Distributeur', widget.rappel['distributeurs']),
-            _buildInfoRow('Catégorie', widget.rappel['categorie_produit']),
-            _buildInfoRow(
-                'Sous-catégorie', widget.rappel['sous_categorie_produit']),
-            _buildInfoRow(
-              'Date commercialisation',
-              widget.rappel['date_debut_commercialisation'],
-            ),
-            _buildInfoRow('Motif du rappel', widget.rappel['motif_rappel']),
-            _buildInfoRow(
-              'DDM',
-              _extractDDM(widget.rappel['identification_produits']),
-            ),
-            _buildInfoRow(
-              'Conditionnement',
-              widget.rappel['conditionements'] ?? 'Non spécifié',
-            ),
-            _buildInfoRow(
-                'Conservation', widget.rappel['temperature_conservation']),
-          ],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildInfoRow('Catégorie', widget.rappel['categorie_produit']),
+          _buildInfoRow('Sous-catégorie', widget.rappel['sous_categorie_produit']),
+          _buildInfoRow('DDM', _extractDDM(widget.rappel['identification_produits'])),
+          _buildInfoRow('Conservation', widget.rappel['temperature_conservation']),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDistributorsSection() {
+    return _buildSectionCard(
+      title: 'Distributeurs',
+      content: _buildInfoRow('Distributeur', widget.rappel['distributeurs']),
     );
   }
 
@@ -524,42 +515,29 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
 
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return AppCard(
-      color: cs.tertiaryContainer.withValues(alpha: 0.5),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.warning_amber_rounded, color: cs.error),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  'Risque identifié',
-                  style: tt.titleMedium?.copyWith(
-                    color: cs.error,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
+    return _buildSectionCard(
+      title: 'Risque identifié',
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (risques.isEmpty)
+            Text('Information non disponible',
+                style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant))
+          else
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: risques.map((r) => RiskBadge(text: _capitalize(r))).toList(),
             ),
-            const SizedBox(height: AppSpacing.md),
-            if (risques.isEmpty)
-              Text('Information non disponible',
-                  style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant))
-            else
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: risques.map((r) => RiskBadge(text: _capitalize(r))).toList(),
-              ),
-            if (descComp.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
-                child: Text(descComp, style: tt.bodyLarge?.copyWith(height: 1.5)),
-              ),
-          ],
-        ),
+          const SizedBox(height: AppSpacing.sm),
+          _buildInfoRow('Motif du rappel', widget.rappel['motif_rappel']),
+          if (descComp.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(descComp, style: tt.bodyLarge),
+            ),
+        ],
+      ),
     );
   }
 
@@ -584,44 +562,39 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
 
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return AppCard(
-      color: cs.errorContainer.withValues(alpha: 0.5),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Consignes de sécurité',
-              style: tt.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: cs.error,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (actionsList.isEmpty)
-              Text('Information non disponible',
-                  style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant))
-            else
-              ...actionsList.map(
-                (action) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.arrow_forward_ios, size: 14, color: cs.error),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          _capitalize(action),
-                          style: tt.bodyLarge?.copyWith(height: 1.4),
-                        ),
+    return _buildSectionCard(
+      title: 'Consignes de sécurité',
+      cardColor: cs.primaryContainer,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (actionsList.isEmpty)
+            Text('Information non disponible',
+                style: tt.bodyLarge?.copyWith(color: cs.onPrimaryContainer))
+          else
+            ...actionsList.map(
+              (action) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ExcludeSemantics(
+                      child: Icon(Icons.check_circle_outline,
+                          size: 20, color: cs.onPrimaryContainer),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        _capitalize(action),
+                        style: tt.bodyLarge?.copyWith(color: cs.onPrimaryContainer),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -649,24 +622,16 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       final str = value.toString();
       textValue = str.isEmpty ? 'Non spécifié' : str;
     }
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 140,
-            child: Text(
-              '$label :',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ),
-          Expanded(
-            child: SelectableText(textValue),
-          ),
+          Text('$label :', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          const SizedBox(height: AppSpacing.xxs),
+          SelectableText(textValue, style: tt.bodyLarge),
         ],
       ),
     );
