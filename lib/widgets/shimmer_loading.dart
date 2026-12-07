@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../design/design.dart';
+import 'home/latest_alert_card.dart';
 
 /// Widget shimmer animé (sans package externe).
 /// Affiche un effet de chargement animé aux couleurs du thème.
@@ -91,33 +92,36 @@ class ShimmerBox extends StatelessWidget {
   }
 }
 
-/// Carte shimmer pour la liste des rappels (rappel_screen.dart)
+/// Squelette d'une carte de rappel, à la géométrie de `RappelCardLayout`.
+/// L'effet porte sur le contenu seul pour laisser voir la structure.
 class RappelCardShimmer extends StatelessWidget {
   const RappelCardShimmer({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ShimmerLoading(
-      child: AppCard(
-        color: Theme.of(context).colorScheme.surface,
-        padding: const EdgeInsets.all(AppSpacing.lg),
+    return const AppCard(
+      margin: EdgeInsets.zero,
+      child: ShimmerLoading(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Placeholder image
-            const ShimmerBox(width: 90, height: 90, borderRadius: AppRadius.md),
-            const SizedBox(width: AppSpacing.lg),
+            ShimmerBox(
+                width: kLatestAlertThumbSize, height: kLatestAlertThumbSize),
+            SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ShimmerBox(width: double.infinity, height: 14),
-                  const SizedBox(height: AppSpacing.sm),
+                  ShimmerBox(width: double.infinity, height: AppSpacing.md),
+                  SizedBox(height: AppSpacing.xs),
+                  FractionallySizedBox(
+                    widthFactor: 0.6,
+                    child: ShimmerBox(
+                        width: double.infinity, height: AppSpacing.md),
+                  ),
+                  SizedBox(height: AppSpacing.xs),
                   ShimmerBox(
-                      width: MediaQuery.of(context).size.width * 0.4,
-                      height: 12),
-                  const SizedBox(height: AppSpacing.sm),
-                  const ShimmerBox(width: 80, height: 12),
+                      width: kLatestAlertThumbSize, height: AppSpacing.md),
                 ],
               ),
             ),
