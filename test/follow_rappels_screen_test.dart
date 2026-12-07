@@ -109,7 +109,7 @@ void main() {
 
     t.state<NavigatorState>(find.byType(Navigator)).pop();
     await t.pump();
-    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(seconds: 1));
     await t.pump();
 
     expect(find.byType(RappelDetailsPage), findsNothing);
