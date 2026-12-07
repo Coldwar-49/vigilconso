@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
+import 'package:vigiconso/widgets/shimmer_loading.dart';
 
 import 'helpers/offline_overrides.dart';
 import 'helpers/pump_themed.dart';
@@ -160,5 +161,42 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('RappelCardShimmer', () {
+    testWidgets('vignette de 80 à gauche des barres de texte', (tester) async {
+      await pumpThemed(tester, const RappelCardShimmer());
+
+      final boxes = find.byType(ShimmerBox);
+      expect(boxes, findsNWidgets(4));
+      expect(tester.getSize(boxes.first), const Size(80, 80));
+      for (var i = 1; i < 4; i++) {
+        expect(tester.getTopLeft(boxes.at(i)).dx,
+            greaterThan(tester.getTopRight(boxes.first).dx));
+      }
+    });
+
+    testWidgets('l’effet porte sur le contenu, pas sur la carte',
+        (tester) async {
+      await pumpThemed(tester, const RappelCardShimmer());
+
+      expect(
+          find.descendant(
+              of: find.byType(AppCard),
+              matching: find.byType(ShimmerLoading)),
+          findsOneWidget);
+      expect(
+          find.descendant(
+              of: find.byType(ShimmerLoading),
+              matching: find.byType(AppCard)),
+          findsNothing);
+    });
+
+    testWidgets('320 px et texte à 200 % sans débordement', (tester) async {
+      await pumpThemed(tester, const RappelCardShimmer(),
+          textScale: 2.0, width: 320);
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }
