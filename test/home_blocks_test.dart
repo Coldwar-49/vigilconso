@@ -257,7 +257,9 @@ void main() {
           (tester) async {
         await pumpThemed(
           tester,
-          NotificationsCard(busy: false, onActivate: () {}),
+          // Comme dans l'accueil, la carte vit dans une page défilante.
+          SingleChildScrollView(
+              child: NotificationsCard(busy: false, onActivate: () {})),
           brightness: brightness,
           textScale: 2.0,
           width: 320,
