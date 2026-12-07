@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
 status: executing
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-12-07T15:35:24.132Z"
+stopped_at: Completed 08-03-PLAN.md
+last_updated: "2026-12-07T15:42:05.270Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 17
-  completed_plans: 11
+  completed_plans: 12
   percent: 25
 ---
 
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 8
-Plan: 2 of 8 terminé (suivant : 08-03)
+Plan: 3 of 8 terminé (suivant : 08-04)
 Status: Executing
-Last activity: 2026-12-07 -- 08-02 terminé
+Last activity: 2026-12-07 -- 08-03 terminé
 
-Progress: [███████░░░] 65%
+Progress: [███████░░░] 71%
 
 ## Workflow
 
@@ -62,6 +62,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - v2.1 ne change que le design et la présentation : pas de nouvelle fonctionnalité métier.
 - [Phase 08]: 08-01 : compte de non-lus par suivi nullable (jamais 0 si inconnu), limite a 100 resultats par suivi
 - [Phase 08]: 08-02 : navigation entre onglets par navigationProvider (bascule d'onglet, aucune page empilée)
+- [Phase 08]: 08-03 : le délégué d'en-tête transmet la saisie brute ; trim et navigation restent à l'appelant (08-07)
 
 ### Blockers/Concerns
 
@@ -82,6 +83,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-07T15:35:24.114Z
-Stopped at: Completed 08-02-PLAN.md
-Next: `/gsd-execute-phase 8` (08-03)
+Last session: 2026-12-07T15:42:05.254Z
+Stopped at: Completed 08-03-PLAN.md
+Next: `/gsd-execute-phase 8` (08-04)
