@@ -115,19 +115,26 @@ class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // Découpé sous la barre d'état : le titre glisse sans la
+            // recouvrir.
             Positioned(
-              top: metrics.topPadding - shrinkOffset,
+              top: metrics.topPadding,
               left: 0,
               right: 0,
               height:
                   metrics.titleBlock + metrics.sloganBlock + AppSpacing.sm,
-              child: IgnorePointer(
-                ignoring: faded,
-                child: ExcludeSemantics(
-                  excluding: faded,
-                  child: Opacity(
-                    opacity: 1 - t,
-                    child: _buildTitle(cs, tt),
+              child: ClipRect(
+                child: Transform.translate(
+                  offset: Offset(0, -shrinkOffset),
+                  child: IgnorePointer(
+                    ignoring: faded,
+                    child: ExcludeSemantics(
+                      excluding: faded,
+                      child: Opacity(
+                        opacity: 1 - t,
+                        child: _buildTitle(cs, tt),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -200,7 +207,7 @@ class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
       textInputAction: TextInputAction.search,
       style: tt.bodyLarge,
       decoration: InputDecoration(
-        hintText: 'Rechercher un produit, une marque...',
+        hintText: 'Produit ou marque...',
         hintStyle: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         prefixIcon: ExcludeSemantics(
           child: Icon(Icons.search, color: cs.onSurfaceVariant),
