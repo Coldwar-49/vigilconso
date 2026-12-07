@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
-status: executing
-stopped_at: Completed 08-08-PLAN.md
-last_updated: "2026-12-07T16:13:07.255Z"
+status: ready_to_plan
+stopped_at: Phase 8 complete (8/8) — ready to discuss Phase 9
+last_updated: 2026-12-07T16:33:24.921Z
 last_activity: 2026-12-07
 progress:
   total_phases: 4
@@ -21,14 +21,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Phase 8 — nouvel accueil
+**Current focus:** Phase 9 — refonte des écrans
 
 ## Current Position
 
-Phase: 8
-Plan: 8 of 8 terminé
-Status: Phase 8 exécutée, vérification de phase à faire
-Last activity: 2026-12-07 -- 08-08 terminé
+Phase: 9
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-07
 
 Progress: [██████████] 100%
 
