@@ -103,8 +103,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
 
         expect(tester.takeException(), isNull);
-        final thumb = find.ancestor(
-          of: find.byIcon(Icons.image_not_supported_outlined),
+        // L'image distante peut être encore en chargement : on mesure le cadre.
+        final thumb = find.descendant(
+          of: find.byType(LatestAlertCard),
           matching: find.byType(ClipRRect),
         );
         expect(tester.getSize(thumb), const Size(80, 80));
