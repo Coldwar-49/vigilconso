@@ -117,7 +117,24 @@ Plans:
   3. L'utilisateur voit les abonnements, « Mes alertes » et les favoris au nouveau design
   4. L'utilisateur voit le scanner et son résultat, l'écran À propos, le contact et l'onboarding au nouveau design
 
-**Plans**: TBD
+**Plans**: 8 plans
+Plans:
+**Wave 1**
+
+- [ ] 09-01-PLAN.md — StateMessage, ContentWidth, AppButtonVariant.destructive, repli de SectionHeader selon la place (D-07-2)
+- [ ] 09-02-PLAN.md — Carte de rappel partagée (RappelCardLayout, vignette à gauche) et RappelCardShimmer aligné (D-01)
+- [ ] 09-03-PLAN.md — Correctifs de l'accueil : chargement de « Rafraîchir », titre sous la barre d'état, texte indicatif court (D-07-3/4/5)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 09-04-PLAN.md — Liste par catégorie, panneau de filtres et écran Catégories (SCRN-01)
+- [ ] 09-05-PLAN.md — Écran de recherche : barre, résultats, historique et états (SCRN-01)
+- [ ] 09-06-PLAN.md — Détail d'un rappel : ordre des blocs, RiskBadge, barre d'actions unique (SCRN-02)
+- [ ] 09-07-PLAN.md — Fil, liste d'un suivi (D-07-1), abonnements et favoris (SCRN-03)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 09-08-PLAN.md — Scanner et résultat, À propos, Contact, onboarding (SCRN-04) et porte de fin de phase
 **UI hint**: yes
 
 ### Phase 10: Finitions et accessibilité
@@ -147,5 +164,5 @@ Plans:
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
 | 7. Système de design | v2.1 | 9/9 | Complete    | 2026-12-06 |
 | 8. Nouvel accueil | v2.1 | 8/8 | Complete    | 2026-12-07 |
-| 9. Refonte des écrans | v2.1 | 0/? | Not started | - |
+| 9. Refonte des écrans | v2.1 | 0/8 | Planned | - |
 | 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
