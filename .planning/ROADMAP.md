@@ -128,7 +128,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 09-04-PLAN.md — Liste par catégorie, panneau de filtres et écran Catégories (SCRN-01)
-- [ ] 09-05-PLAN.md — Écran de recherche : barre, résultats, historique et états (SCRN-01)
+- [x] 09-05-PLAN.md — Écran de recherche : barre, résultats, historique et états (SCRN-01)
 - [ ] 09-06-PLAN.md — Détail d'un rappel : ordre des blocs, RiskBadge, barre d'actions unique (SCRN-02)
 - [ ] 09-07-PLAN.md — Fil, liste d'un suivi (D-07-1), abonnements et favoris (SCRN-03)
 
@@ -164,5 +164,5 @@ Plans:
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
 | 7. Système de design | v2.1 | 9/9 | Complete    | 2026-12-06 |
 | 8. Nouvel accueil | v2.1 | 8/8 | Complete    | 2026-12-07 |
-| 9. Refonte des écrans | v2.1 | 4/8 | In Progress|  |
+| 9. Refonte des écrans | v2.1 | 5/8 | In Progress|  |
 | 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
