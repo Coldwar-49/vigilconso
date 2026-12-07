@@ -10,9 +10,11 @@ import 'package:vigiconso/services/search_history_service.dart';
 import 'package:vigiconso/data/local_rappel_store.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
+import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/widgets/filter_panel.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
+import 'package:vigiconso/widgets/shimmer_loading.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -457,59 +459,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     );
   }
 
-  Widget _buildCardShimmer() {
-    final cs = Theme.of(context).colorScheme;
-    final shimmerColor = cs.primaryContainer.withValues(alpha: 0.35);
-    final barRadius = BorderRadius.circular(AppRadius.xs);
-    return AppCard(
-      margin: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 10,
-                  width: 70,
-                  decoration:
-                      BoxDecoration(color: shimmerColor, borderRadius: barRadius),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Container(
-                  height: 14,
-                  decoration:
-                      BoxDecoration(color: shimmerColor, borderRadius: barRadius),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Container(
-                  height: 14,
-                  width: 200,
-                  decoration:
-                      BoxDecoration(color: shimmerColor, borderRadius: barRadius),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Container(
-                  height: 10,
-                  width: 120,
-                  decoration:
-                      BoxDecoration(color: shimmerColor, borderRadius: barRadius),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: Container(width: 90, height: 90, color: shimmerColor),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
@@ -520,7 +469,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         title: SearchBar(
           controller: _searchController,
           focusNode: _searchFocusNode,
-          hintText: 'Rechercher un produit, une marque...',
+          hintText: 'Produit ou marque...',
           leading: const Icon(Icons.search),
           trailing: [
             if (_searchController.text.isNotEmpty)
@@ -536,27 +485,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                   });
                 },
               ),
-            // Bouton filtres avec badge point bleu si filtres actifs
-            Stack(children: [
-              IconButton(
-                icon: const Icon(Icons.tune),
-                tooltip: 'Filtres',
-                onPressed: _openFilterPanel,
+            // Point sans libellé si des filtres sont actifs
+            IconButton(
+              icon: Badge(
+                isLabelVisible: _activeFilters.hasActiveFilters,
+                backgroundColor: cs.primary,
+                child: const Icon(Icons.tune),
               ),
-              if (_activeFilters.hasActiveFilters)
-                Positioned(
-                  right: AppSpacing.sm,
-                  top: AppSpacing.sm,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: cs.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-            ]),
+              tooltip: 'Filtres',
+              onPressed: _openFilterPanel,
+            ),
           ],
           onChanged: (value) {
             setState(() {}); // rebuild pour clear button
@@ -574,7 +512,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final mainContent = Column(
       children: [
         const SyncStatusBanner(),
-        Expanded(child: _resolveMainContent(cs)),
+        Expanded(child: ContentWidth(child: _resolveMainContent(cs))),
       ],
     );
     if (_suggestions.isEmpty && !_isFetchingSuggestions) return mainContent;
@@ -628,10 +566,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildShimmerList() {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
       itemCount: 6,
-      itemBuilder: (_, __) => _buildCardShimmer(),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (_, __) => const RappelCardShimmer(),
     );
   }
 
@@ -811,35 +751,43 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         Padding(
           padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xs),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                label,
-                style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
-              ),
-              Row(
-                children: [
-                  _buildSortChip(
-                    label: 'Récent',
-                    icon: Icons.arrow_downward,
-                    selected: _isNewestFirst,
-                    onTap: () {
-                      if (!_isNewestFirst) _toggleSort();
-                    },
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  _buildSortChip(
-                    label: 'Ancien',
-                    icon: Icons.arrow_upward,
-                    selected: !_isNewestFirst,
-                    onTap: () {
-                      if (_isNewestFirst) _toggleSort();
-                    },
-                  ),
-                ],
-              ),
-            ],
+          // Pleine largeur : sans elle, spaceBetween n'aligne plus à droite.
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                Text(
+                  label,
+                  style:
+                      tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    _buildSortChip(
+                      label: 'Récent',
+                      icon: Icons.arrow_downward,
+                      selected: _isNewestFirst,
+                      onTap: () {
+                        if (!_isNewestFirst) _toggleSort();
+                      },
+                    ),
+                    _buildSortChip(
+                      label: 'Ancien',
+                      icon: Icons.arrow_upward,
+                      selected: !_isNewestFirst,
+                      onTap: () {
+                        if (_isNewestFirst) _toggleSort();
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         // Chips actifs sous la SearchBar (si filtres actifs)
@@ -852,9 +800,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
             ),
           ),
         Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxxl),
             itemCount: _filteredResults.length,
+            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (_, i) => _buildRappelCard(_filteredResults[i], i),
           ),
         ),
