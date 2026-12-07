@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum AppButtonVariant { primary, secondary, tertiary }
+enum AppButtonVariant { primary, secondary, tertiary, destructive }
 
 /// Bouton partagé : le style vient des thèmes de boutons d'AppTheme.
 class AppButton extends StatelessWidget {
@@ -31,6 +31,9 @@ class AppButton extends StatelessWidget {
           )
         : (icon != null ? Icon(icon) : null);
     final text = Text(label);
+    final cs = Theme.of(context).colorScheme;
+    final destructiveStyle = FilledButton.styleFrom(
+        backgroundColor: cs.error, foregroundColor: cs.onError);
 
     final Widget button = switch (variant) {
       AppButtonVariant.primary => leading != null
@@ -43,6 +46,14 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.tertiary => leading != null
           ? TextButton.icon(onPressed: effective, icon: leading, label: text)
           : TextButton(onPressed: effective, child: text),
+      AppButtonVariant.destructive => leading != null
+          ? FilledButton.icon(
+              onPressed: effective,
+              style: destructiveStyle,
+              icon: leading,
+              label: text)
+          : FilledButton(
+              onPressed: effective, style: destructiveStyle, child: text),
     };
     return expand ? SizedBox(width: double.infinity, child: button) : button;
   }
