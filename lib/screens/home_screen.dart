@@ -230,7 +230,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const _AlertCardShimmer(),
         ],
       ]);
-    } else if (_latestError != null) {
+    } else if (_latestError != null && _latestRappels.isEmpty) {
       body = Column(children: [
         Text(_latestError!, style: tt.bodyMedium?.copyWith(color: cs.error)),
         const SizedBox(height: AppSpacing.xs),
@@ -245,6 +245,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Actualisation en échec : les cartes restent, signalées comme anciennes.
+          if (_latestError != null) ...[
+            Text('Alertes non actualisées. Tirez vers le bas pour réessayer.',
+                style: tt.bodySmall?.copyWith(color: cs.error)),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           for (final (i, data) in _latestRappels.indexed) ...[
             if (i > 0) const SizedBox(height: AppSpacing.sm),
             LatestAlertCard(

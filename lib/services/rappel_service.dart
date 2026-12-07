@@ -290,15 +290,19 @@ class RappelService {
 
         return results.take(limit).toList();
       }
+      throw Exception('Erreur API: ${response.statusCode}');
     } catch (e) {
       debugPrint('fetchLatestRappels error: $e');
+      if (local != null) {
+        var fallback = const <Map<String, dynamic>>[];
+        try {
+          fallback = await local.latest(limit: limit);
+        } catch (_) {}
+        if (fallback.isNotEmpty) return fallback;
+      }
+      // Sans repli, une panne ne doit pas passer pour une absence d'alerte.
+      rethrow;
     }
-    if (local != null) {
-      try {
-        return await local.latest(limit: limit);
-      } catch (_) {}
-    }
-    return [];
   }
 
   /// Fetch brand autocomplete suggestions from the RappelConso API.

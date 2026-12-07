@@ -257,9 +257,26 @@ void main() {
           () => RappelService.fetchLatestRappels(limit: 2, local: store),
           offline);
       expect(withLocal.map((e) => e['id']), [1, 2]);
-      final without =
-          await run(() => RappelService.fetchLatestRappels(), offline);
-      expect(without, isEmpty);
+      await expectLater(
+          run(() => RappelService.fetchLatestRappels(), offline),
+          throwsException);
+    });
+
+    test('fetchLatestRappels en panne, base vide : lève au lieu de []',
+        () async {
+      http.Client down() =>
+          MockClient((_) async => http.Response('panne', 500));
+      await expectLater(
+          run(() => RappelService.fetchLatestRappels(local: store), offline),
+          throwsException);
+      await expectLater(
+          run(() => RappelService.fetchLatestRappels(local: store), down),
+          throwsException);
+      // Une réponse vide valide reste une liste vide.
+      final empty = await run(
+          () => RappelService.fetchLatestRappels(local: store),
+          () => MockClient((_) async => http.Response('{"results": []}', 200)));
+      expect(empty, isEmpty);
     });
 
     test('fetchSuggestions hors ligne', () async {

@@ -138,6 +138,45 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   }
 
+  testWidgets('panne réseau sans données : erreur, pas « aucune alerte »',
+      (t) async {
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(_errorText), findsOneWidget);
+      expect(find.text('Aucune alerte disponible.'), findsNothing);
+      await _drain(t);
+    }, () => MockClient((_) async => http.Response('panne', 500)));
+  });
+
+  testWidgets('actualisation en échec : les cartes restent, signalées',
+      (t) async {
+    const stale = 'Alertes non actualisées. Tirez vers le bas pour réessayer.';
+    var down = false;
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byType(LatestAlertCard), findsOneWidget);
+      expect(find.text(stale), findsNothing);
+      down = true;
+      await pull(t);
+      expect(find.byType(LatestAlertCard), findsOneWidget);
+      expect(find.text(stale), findsOneWidget);
+      expect(find.text(_errorText), findsNothing);
+      down = false;
+      await t.tap(find.text('Rafraîchir'));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(stale), findsNothing);
+      expect(find.byType(LatestAlertCard), findsOneWidget);
+      await _drain(t);
+    },
+        () => MockClient((_) async => down
+            ? http.Response('panne', 500)
+            : http.Response(
+                '{"results": [{"id": 1, "libelle": "Rappel reseau"}]}', 200)));
+  });
+
   testWidgets('5 cartes au plus, dans l\'ordre de la base', (t) async {
     final store = await _seeded([
       for (var i = 1; i <= 7; i++)
