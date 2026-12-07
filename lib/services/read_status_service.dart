@@ -3,19 +3,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service de gestion du statut lu/non-lu des rappels.
 /// Stocke les IDs des rappels lus dans SharedPreferences (clé 'read_rappels').
-/// ID unique: reference_fiche ?? libelle ?? numero_fiche
+/// ID : numero_fiche, à défaut reference_fiche puis libelle.
 class ReadStatusService {
   static const String _readKey = 'read_rappels';
 
   /// Incrémenté à chaque nouvel id marqué lu : permet aux providers de recalculer les compteurs.
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
-  /// Returns the unique ID of a rappel (same priority as FavoritesService).
+  /// Identifiant de lecture d'un rappel, seule définition pour tous les
+  /// lecteurs et écrivains. numero_fiche est propre à chaque fiche, au contraire
+  /// du libellé ; les replis ne servent que s'il est absent ou vide.
+  /// Distinct de la clé des favoris (FavoritesService.favoriteKey).
   static String getRappelId(dynamic rappel) {
-    return rappel['reference_fiche']?.toString() ??
-        rappel['libelle']?.toString() ??
-        rappel['numero_fiche']?.toString() ??
-        '';
+    for (final key in const ['numero_fiche', 'reference_fiche', 'libelle']) {
+      final value = rappel[key]?.toString() ?? '';
+      if (value.isNotEmpty) return value;
+    }
+    return '';
   }
 
   /// Loads all read IDs from SharedPreferences.

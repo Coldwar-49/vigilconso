@@ -58,10 +58,7 @@ class SearchScreen extends ConsumerStatefulWidget {
       String readFilter, List<dynamic> results, Set<String> readIds) {
     if (readFilter == 'all') return results;
     return results.where((r) {
-      final id = r['reference_fiche']?.toString() ??
-          r['libelle']?.toString() ??
-          r['numero_fiche']?.toString() ??
-          '';
+      final id = ReadStatusService.getRappelId(r);
       final isRead = id.isNotEmpty && readIds.contains(id);
       return readFilter == 'unread' ? !isRead : isRead;
     }).toList();

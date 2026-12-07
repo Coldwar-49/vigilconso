@@ -58,31 +58,27 @@ void main() {
       expect(count, equals(0));
     });
 
-    test('getRappelId — utilise reference_fiche en priorité', () {
+    test('getRappelId — utilise numero_fiche en priorité', () {
       final rappel = {
         'reference_fiche': 'REF-001',
         'libelle': 'Nutella',
         'numero_fiche': 'NUM-001'
       };
+      expect(ReadStatusService.getRappelId(rappel), equals('NUM-001'));
+    });
+
+    test('getRappelId — reference_fiche si numero_fiche absent', () {
+      final rappel = {'reference_fiche': 'REF-001', 'libelle': 'Nutella'};
       expect(ReadStatusService.getRappelId(rappel), equals('REF-001'));
     });
 
-    test('getRappelId — fallback sur libelle si reference_fiche null', () {
-      final rappel = {
-        'reference_fiche': null,
-        'libelle': 'Nutella',
-        'numero_fiche': 'NUM-001'
-      };
-      expect(ReadStatusService.getRappelId(rappel), equals('Nutella'));
-    });
-
-    test('getRappelId — fallback sur numero_fiche si les deux sont null', () {
-      final rappel = {
-        'reference_fiche': null,
-        'libelle': null,
-        'numero_fiche': 'NUM-001'
-      };
-      expect(ReadStatusService.getRappelId(rappel), equals('NUM-001'));
+    test('getRappelId — libelle si numero_fiche absent ou vide', () {
+      expect(ReadStatusService.getRappelId({'libelle': 'Nutella'}), 'Nutella');
+      expect(
+          ReadStatusService.getRappelId(
+              {'numero_fiche': '', 'libelle': 'Nutella'}),
+          'Nutella');
+      expect(ReadStatusService.getRappelId(<String, dynamic>{}), '');
     });
   });
 }
