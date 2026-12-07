@@ -1,9 +1,10 @@
-// ALRT-04 CRUD management screen + ALRT-05 feed via inner DefaultTabController.
+// ALRT-04 CRUD management screen + ALRT-05 feed via an inner tab bar.
 // Sub-tabs: "Fil" (MesAlertesScreen) + "Abonnements" (brands + categories).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/providers/navigation_provider.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 import 'package:vigiconso/screens/mes_alertes_screen.dart';
 import 'package:vigiconso/utils/constants.dart';
@@ -16,12 +17,25 @@ class AlertesScreen extends ConsumerStatefulWidget {
   ConsumerState<AlertesScreen> createState() => _AlertesScreenState();
 }
 
-class _AlertesScreenState extends ConsumerState<AlertesScreen> {
+class _AlertesScreenState extends ConsumerState<AlertesScreen>
+    with SingleTickerProviderStateMixin {
   final _addBrandController = TextEditingController();
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: ref.read(navigationProvider).alertesSubTab?.index ?? 0,
+    );
+  }
 
   @override
   void dispose() {
     _addBrandController.dispose();
+    _tabController.dispose();
     super.dispose();
   }
 
@@ -149,24 +163,30 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Alertes'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Fil'),
-              Tab(text: 'Abonnements'),
-            ],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            const MesAlertesScreen(),
-            _buildAbonnementsTab(context),
+    // HOME-04 : un autre écran peut demander Fil ou Abonnements.
+    ref.listen(navigationProvider, (prev, next) {
+      final sub = next.alertesSubTab;
+      if (next.tab == kAlertesTabIndex && sub != null) {
+        _tabController.animateTo(sub.index);
+      }
+    });
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Alertes'),
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: const [
+            Tab(text: 'Fil'),
+            Tab(text: 'Abonnements'),
           ],
         ),
+      ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          const MesAlertesScreen(),
+          _buildAbonnementsTab(context),
+        ],
       ),
     );
   }
