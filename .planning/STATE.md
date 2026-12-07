@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
 status: executing
-stopped_at: Completed 08-07-PLAN.md
-last_updated: "2026-12-07T16:08:37.600Z"
+stopped_at: Completed 08-08-PLAN.md
+last_updated: "2026-12-07T16:13:07.255Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 17
-  completed_plans: 16
-  percent: 25
+  completed_plans: 17
+  percent: 50
 ---
 
 # Project State: VigilConso v2.1
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 8
-Plan: 7 of 8 terminé (suivant : 08-08)
-Status: Ready to execute
-Last activity: 2026-12-07 -- 08-07 terminé
+Plan: 8 of 8 terminé
+Status: Phase 8 exécutée, vérification de phase à faire
+Last activity: 2026-12-07 -- 08-08 terminé
 
-Progress: [█████████░] 94%
+Progress: [██████████] 100%
 
 ## Workflow
 
@@ -67,6 +67,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 08]: 08-05 : état des notifications partagé par notificationsProvider ; subscriptionProvider sans réessai automatique
 - [Phase 08]: 08-06 : le tirer-pour-actualiser de l'accueil (08-07) doit invalider followRappelsProvider et subscriptionProvider ; HOME-04 Pending jusqu'à l'assemblage
 - [Phase 08]: 08-07 : accueil assemblé ; l'actualisation relance suivis, abonnements et lus en erreur ; la section des suivis reste montée au défilement
+- [Phase 08]: 08-08 : parcours de l'accueil testés dans MainScreen ; correctif des accents dans matchesSubscriptions à planifier
 
 ### Blockers/Concerns
 
@@ -87,6 +88,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-07T16:08:37.584Z
-Stopped at: Completed 08-07-PLAN.md
-Next: `/gsd-execute-phase 8` (08-08)
+Last session: 2026-12-07T16:12:57.359Z
+Stopped at: Completed 08-08-PLAN.md
+Next: vérification de la phase 8, puis phase 9

@@ -26,7 +26,7 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
 **Contrainte transverse :** les 403 tests existants et `flutter analyze` à 0 issue restent verts à la fin de chaque phase.
 
 - [ ] **Phase 7: Système de design** - Thème clair et sombre, échelle typographique, espacements et composants partagés
-- [ ] **Phase 8: Nouvel accueil** - Recherche en avant, dernières alertes, scan et résumé de « Mes alertes suivies »
+- [x] **Phase 8: Nouvel accueil** - Recherche en avant, dernières alertes, scan et résumé de « Mes alertes suivies » (completed 2026-12-07)
 - [ ] **Phase 9: Refonte des écrans** - Listes, détail, alertes et favoris, scanner, À propos, contact et onboarding
 - [ ] **Phase 10: Finitions et accessibilité** - États homogènes, libellés, accessibilité AA et animations sobres
 
@@ -102,7 +102,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 08-08-PLAN.md — Tests d'intégration MainScreen (recherche, scan, suivis, notifications) et porte de fin de phase
+- [x] 08-08-PLAN.md — Tests d'intégration MainScreen (recherche, scan, suivis, notifications) et porte de fin de phase
 **UI hint**: yes
 
 ### Phase 9: Refonte des écrans
@@ -146,6 +146,6 @@ Plans:
 | 5. Widget Home Screen Android | v2.0 | 6/6 | Complete | 2026-12-06 |
 | 6. Tests & Qualité Finale | v2.0 | 3/3 | Complete | 2026-12-06 |
 | 7. Système de design | v2.1 | 8/9 | In Progress|  |
-| 8. Nouvel accueil | v2.1 | 7/8 | In Progress|  |
+| 8. Nouvel accueil | v2.1 | 8/8 | Complete   | 2026-12-07 |
 | 9. Refonte des écrans | v2.1 | 0/? | Not started | - |
 | 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
