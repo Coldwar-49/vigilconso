@@ -10,6 +10,8 @@ import 'package:vigiconso/providers/follow_summary_provider.dart';
 import 'package:vigiconso/screens/follow_rappels_screen.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/services/read_status_service.dart';
+import 'package:vigiconso/services/sync_service.dart';
+import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
@@ -24,6 +26,14 @@ const _rappels = [
   Rappel(id: 2, libelle: 'Yaourt B', marqueProduit: 'Danone'),
   Rappel(id: 3, libelle: 'Yaourt C', marqueProduit: 'Danone'),
 ];
+
+/// Synchro qui reste en cours tant que [done] n'est pas complété.
+class _PendingSync extends FakeSyncController {
+  final done = Completer<SyncResult>();
+
+  @override
+  Future<SyncResult> sync({bool force = false}) => done.future;
+}
 
 Future<void> _pump(
   WidgetTester t,
@@ -114,5 +124,35 @@ void main() {
 
     expect(find.byType(RappelDetailsPage), findsNothing);
     expect(_cards(t).single.isRead, isTrue);
+  });
+
+  testWidgets('quitter la liste pendant la synchro ne lève pas', (t) async {
+    SharedPreferences.setMockInitialValues(subscriptionPrefs());
+    final sync = _PendingSync();
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        ...offlineTestOverrides(controller: sync),
+        followRappelsProvider(_danone).overrideWith(
+            (ref) async => (rappels: _rappels, fromLocal: false)),
+      ],
+      child: const MaterialApp(home: Scaffold()),
+    ));
+    final navigator = t.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(MaterialPageRoute<void>(
+      builder: (_) =>
+          const FollowRappelsScreen(follow: _danone, title: 'Danone'),
+    ));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+
+    final refresh =
+        t.widget<PullToRefresh>(find.byType(PullToRefresh)).onRefresh();
+    navigator.pop();
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(FollowRappelsScreen), findsNothing);
+
+    sync.done.complete(const SyncResult(success: true));
+    await expectLater(refresh, completes);
   });
 }

@@ -30,6 +30,8 @@ class FollowRappelsScreen extends ConsumerWidget {
 
     Future<void> refresh() async {
       await ref.read(syncControllerProvider.notifier).sync(force: true);
+      // L'écran a pu être fermé pendant la synchro : ref n'est plus utilisable.
+      if (!context.mounted) return;
       ref.invalidate(followRappelsProvider(follow));
       try {
         await ref.read(followRappelsProvider(follow).future);
