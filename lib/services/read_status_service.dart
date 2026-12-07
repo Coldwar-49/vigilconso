@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service de gestion du statut lu/non-lu des rappels.
@@ -5,6 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// ID unique: reference_fiche ?? libelle ?? numero_fiche
 class ReadStatusService {
   static const String _readKey = 'read_rappels';
+
+  /// Incrémenté à chaque nouvel id marqué lu : permet aux providers de recalculer les compteurs.
+  static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
   /// Returns the unique ID of a rappel (same priority as FavoritesService).
   static String getRappelId(dynamic rappel) {
@@ -30,6 +34,7 @@ class ReadStatusService {
     if (readSet.contains(id)) return;
     readSet.add(id);
     await prefs.setStringList(_readKey, readSet.toList());
+    revision.value++;
   }
 
   /// Returns true if the rappel with this ID has been read.

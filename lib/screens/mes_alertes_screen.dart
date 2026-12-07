@@ -7,6 +7,7 @@ import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/providers/mes_alertes_provider.dart';
+import 'package:vigiconso/providers/read_status_provider.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/services/read_status_service.dart';
@@ -25,24 +26,17 @@ class MesAlertesScreen extends ConsumerStatefulWidget {
 }
 
 class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
-  Set<String> _readIds = {};
+  // Marquage immédiat au toucher, avant la mise à jour de readIdsProvider.
+  Set<String> _tappedIds = {};
 
-  @override
-  void initState() {
-    super.initState();
-    ReadStatusService.getReadIds().then((ids) {
-      if (mounted) setState(() => _readIds = {..._readIds, ...ids});
-    });
-  }
-
-  Widget _buildCard(Rappel rappel) {
+  Widget _buildCard(Rappel rappel, Set<String> readIds) {
     final data = rappel.toJson();
     final id = ReadStatusService.getRappelId(data);
     return RappelCard(
       rappel: data,
-      isRead: _readIds.contains(id),
+      isRead: readIds.contains(id) || _tappedIds.contains(id),
       onTap: () {
-        setState(() => _readIds = {..._readIds, id});
+        setState(() => _tappedIds = {..._tappedIds, id});
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => RappelDetailsPage(rappel: data)),
@@ -96,6 +90,7 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
   Widget build(BuildContext context) {
     final status = ref.watch(syncControllerProvider);
     final fromLocal = ref.watch(filFromLocalProvider);
+    final readIds = ref.watch(readIdsProvider).value ?? const <String>{};
 
     // Un Fil réussi après une sync : recharge depuis le réseau.
     ref.listen(syncControllerProvider.select((s) => s.lastSuccessAt), (p, n) {
@@ -143,7 +138,7 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               itemCount: rappels.length,
-              itemBuilder: (_, i) => _buildCard(rappels[i]),
+              itemBuilder: (_, i) => _buildCard(rappels[i], readIds),
             ),
     );
     return Column(
