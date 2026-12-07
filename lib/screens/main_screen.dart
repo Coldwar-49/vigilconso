@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vigiconso/models/sync_status.dart';
+import 'package:vigiconso/providers/navigation_provider.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/widgets/first_launch_offline_view.dart';
 import 'package:vigiconso/screens/home_screen.dart' as custom;
@@ -18,8 +19,6 @@ class MainScreen extends ConsumerStatefulWidget {
 }
 
 class _MainScreenState extends ConsumerState<MainScreen> {
-  int _currentIndex = 0;
-
   Widget _gate(String title, SyncStatus status) => Scaffold(
         appBar: AppBar(title: Text(title)),
         body: FirstLaunchOfflineView(
@@ -31,6 +30,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final nav = ref.watch(navigationProvider);
+    // Toute arrivée sur l'Accueil (barre ou demande d'un écran) vide son badge.
+    ref.listen(navigationProvider, (prev, next) {
+      if (next.tab == kHomeTabIndex) newAlertsNotifier.value = 0;
+    });
     // D-08 : gate uniquement sans connectivité, base vide et jamais synchronisé.
     // Favoris et Alertes (données utilisateur locales) ne sont jamais bloqués.
     final status = ref.watch(syncControllerProvider);
@@ -44,17 +48,15 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     ];
     return Scaffold(
       body: IndexedStack(
-        index: _currentIndex,
+        index: nav.tab,
         children: screens,
       ),
       bottomNavigationBar: ValueListenableBuilder<int>(
         valueListenable: newAlertsNotifier,
         builder: (context, newCount, _) => NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: (index) {
-            if (index == 0) newAlertsNotifier.value = 0;
-            setState(() => _currentIndex = index);
-          },
+          selectedIndex: nav.tab,
+          onDestinationSelected: (index) =>
+              ref.read(navigationProvider.notifier).selectTab(index),
           destinations: [
             NavigationDestination(
               icon: Badge(
