@@ -1,11 +1,13 @@
 // Refonte de la fiche détail (09-06) : ordre des blocs D-03, couleur du risque
-// D-04, rangées d'information.
+// D-04, rangées d'information, AppBar, barre d'actions et plein écran.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
+import 'package:vigiconso/widgets/offline_image.dart';
 
 import 'helpers/offline_overrides.dart';
 
@@ -32,12 +34,13 @@ Map<String, dynamic> _full() => {
     };
 
 Future<void> _open(WidgetTester tester, Map<String, dynamic> rappel,
-    {Size size = const Size(400, 5000)}) async {
+    {Size size = const Size(400, 5000),
+    SyncStatus status = const SyncStatus()}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
-    overrides: offlineTestOverrides(),
+    overrides: offlineTestOverrides(initial: status),
     child: MaterialApp(
       theme: AppTheme.light,
       home: RappelDetailsPage(rappel: rappel),
@@ -159,4 +162,60 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  Finder inAppBar(Finder f) =>
+      find.descendant(of: find.byType(AppBar), matching: f);
+
+  testWidgets('AppBar : titre fixe, favori et suivi, sans partage',
+      (tester) async {
+    await _open(tester, _full());
+    expect(inAppBar(find.text('Détail du rappel')), findsOneWidget);
+    expect(inAppBar(find.byTooltip('Ajouter aux favoris')), findsOneWidget);
+    expect(inAppBar(find.byTooltip('Suivre cette marque')), findsOneWidget);
+    expect(inAppBar(find.byTooltip('Partager')), findsNothing);
+  });
+
+  testWidgets('barre basse : un seul partage et un seul bouton plein',
+      (tester) async {
+    await _open(tester, _full());
+    expect(find.byTooltip('Partager'), findsOneWidget);
+    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.text('Fiche officielle'), findsOneWidget);
+    expect(find.byTooltip('Affichette PDF'), findsNothing);
+  });
+
+  testWidgets('barre basse : affichette PDF si disponible, mention hors ligne',
+      (tester) async {
+    await _open(
+      tester,
+      _full()..['lien_vers_affichette_pdf'] = 'https://example.org/a.pdf',
+      status: const SyncStatus(offline: true),
+    );
+    expect(find.byTooltip('Affichette PDF'), findsOneWidget);
+    expect(find.text('Liens disponibles avec une connexion'), findsOneWidget);
+  });
+
+  testWidgets('plein écran : « Fermer » de 48 dp sous la barre d\'état',
+      (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 32);
+    await _open(
+      tester,
+      _full()..['liens_vers_les_images'] = 'https://img.example/a.jpg',
+      size: const Size(400, 800),
+    );
+    await tester.tap(find.byType(OfflineImage));
+    await tester.pumpAndSettle();
+
+    final close = find.byTooltip('Fermer');
+    expect(close, findsOneWidget);
+    final rect = tester.getRect(close);
+    expect(rect.width, greaterThanOrEqualTo(48));
+    expect(rect.height, greaterThanOrEqualTo(48));
+    expect(rect.top, greaterThanOrEqualTo(32));
+
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    expect(find.text('Détail du rappel'), findsOneWidget);
+    expect(close, findsNothing);
+  });
 }
