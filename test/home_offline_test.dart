@@ -78,16 +78,23 @@ void main() {
 
   testWidgets('recharge depuis la DB après une sync réussie ; compteur conservé',
       (t) async {
-    SharedPreferences.setMockInitialValues(
-        {'last_seen_alert_date': DateTime(2026, 11, 1).toIso8601String()});
-    final store = await seeded([rec(1, '2026-11-10'), rec(2, '2026-11-11')]);
+    final store = await seeded([rec(1, '2026-11-10', 'Ancien')]);
     final c = FakeSyncController();
     await http.runWithClient(() async {
       await pumpHome(t, offlineTestOverrides(store: store, controller: c));
-      expect(find.textContaining('2 nouvelles alertes'), findsOneWidget);
+      expect(find.text('Ancien'), findsOneWidget);
+      expect(newAlertsNotifier.value, 1);
+      await store.replaceSnapshot(
+          records: [
+            rec(1, '2026-11-10', 'Ancien'),
+            rec(2, '2026-11-11', 'Nouveau libellé'),
+          ],
+          gtinsByRecallId: const {},
+          syncedAtUtc: DateTime.utc(2026, 12, 2));
       c.setStatus(SyncStatus(lastSuccessAt: DateTime.utc(2026, 12, 2)));
       await t.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('2 nouvelles alertes'), findsOneWidget);
+      expect(find.text('Nouveau libellé'), findsOneWidget);
+      expect(newAlertsNotifier.value, 2);
       await drain(t);
     }, () => MockClient((_) async => http.Response('{"results": []}', 200)));
   });
@@ -101,7 +108,7 @@ void main() {
     await http.runWithClient(() async {
       await pumpHome(t, offlineTestOverrides(store: store, controller: c));
       expect(find.textContaining('Hors ligne · données du'), findsOneWidget);
-      await t.fling(find.byType(SingleChildScrollView).first,
+      await t.fling(find.byType(CustomScrollView).first,
           const Offset(0, 400), 1000);
       await t.pump(const Duration(milliseconds: 100));
       await t.pump(const Duration(seconds: 1));

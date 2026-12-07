@@ -1,4 +1,5 @@
-// HomeScreen : états loading (shimmers), error (message) et data (libellé).
+// HomeScreen : états loading, error et data, ordre des blocs, interactions
+// (recherche, scan, notifications) et actualisation.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,10 +10,15 @@ import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/data/local_rappel_store.dart';
+import 'package:vigiconso/screens/barcode_scanner.dart';
 import 'package:vigiconso/screens/home_screen.dart';
+import 'package:vigiconso/screens/search_screen.dart';
 import 'package:vigiconso/services/alerts_notifier.dart';
+import 'package:vigiconso/widgets/home/latest_alert_card.dart';
 
+import 'helpers/fake_notifications.dart';
 import 'helpers/offline_overrides.dart';
+import 'helpers/subscription_seed.dart';
 import 'helpers/test_database.dart';
 
 const _errorText = 'Impossible de charger les alertes.';
@@ -35,18 +41,24 @@ Future<LocalRappelStore> _seeded(List<Map<String, dynamic>> r) async {
 }
 
 Future<void> _pumpHome(WidgetTester t, Size size,
-    {LocalRappelStore? store}) async {
+    {LocalRappelStore? store,
+    FakeNotificationGateway? gateway,
+    FakeSyncController? controller}) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(ProviderScope(
-    overrides: offlineTestOverrides(store: store),
+    overrides: [
+      ...offlineTestOverrides(store: store, controller: controller),
+      fakeNotificationsOverride(
+          gateway ?? FakeNotificationGateway(subscribed: true)),
+    ],
     child: const MaterialApp(home: HomeScreen()),
   ));
   await t.pump(const Duration(milliseconds: 100));
 }
 
-/// Purge les Timers (carrousel d'alertes, shimmer).
+/// Démonte l'accueil et purge les Timers restants (shimmer, requêtes).
 Future<void> _drain(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
   await t.pump(const Duration(seconds: 20));
@@ -80,12 +92,20 @@ void main() {
 
     testWidgets('error : message affiché quand le chargement lève ($w px)',
         (t) async {
-      SharedPreferences.setMockInitialValues({'last_seen_alert_date': 12345});
+      // getUnreadCount lève sur une valeur d'un autre type.
+      SharedPreferences.setMockInitialValues({'read_rappels': 12345});
       final store = await _seeded([_rec(1, 'Rappel de test')]);
       await http.runWithClient(() async {
-        await _pumpHome(t, size, store: store);
+        // Vue haute : la liste est paresseuse.
+        await _pumpHome(t, Size(size.width, 1600), store: store);
         await t.pump(const Duration(milliseconds: 200));
         expect(find.text(_errorText), findsOneWidget);
+        expect(find.text('Vérifiez votre connexion, puis réessayez.'),
+            findsOneWidget);
+        // Erreur confinée au bloc des dernières alertes.
+        expect(find.byKey(const Key('home-search-field')), findsOneWidget);
+        expect(find.text('Mes alertes suivies'), findsOneWidget);
+        expect(find.text('Catégories'), findsOneWidget);
         expect(t.takeException(), isNull);
         await _drain(t);
       }, () => MockClient((_) async => http.Response('{"results": []}', 200)));
@@ -103,4 +123,200 @@ void main() {
       }, () => MockClient((_) async => http.Response('{"results": []}', 200)));
     });
   }
+
+  const tall = Size(800, 1600);
+  const unavailable =
+      'Compteurs indisponibles. Tirez vers le bas pour réessayer.';
+  http.Client emptyApi() =>
+      MockClient((_) async => http.Response('{"results": []}', 200));
+  double top(WidgetTester t, String text) => t.getTopLeft(find.text(text)).dy;
+
+  Future<void> pull(WidgetTester t) async {
+    await t.fling(find.byType(CustomScrollView), const Offset(0, 400), 1000);
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('5 cartes au plus, dans l\'ordre de la base', (t) async {
+    final store = await _seeded([
+      for (var i = 1; i <= 7; i++)
+        {..._rec(i, 'Libelle$i'), 'date_publication': '2026-11-1$i'},
+    ]);
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall, store: store);
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.byType(LatestAlertCard), findsNWidgets(5));
+      expect([
+        for (final c in t.widgetList<LatestAlertCard>(
+            find.byType(LatestAlertCard)))
+          c.rappel['libelle']
+      ], [
+        'Libelle7',
+        'Libelle6',
+        'Libelle5',
+        'Libelle4',
+        'Libelle3'
+      ]);
+      expect(newAlertsNotifier.value, 5);
+      expect(find.textContaining('nouvelles alertes depuis'), findsNothing);
+      expect(find.textContaining('v1.1.0'), findsNothing);
+      expect(find.textContaining('Fonctionnalit'), findsNothing);
+      await _drain(t);
+    }, emptyApi);
+  });
+
+  testWidgets('notifications activées : pas de carte', (t) async {
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall);
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.text('Catégories'), findsOneWidget);
+      expect(find.text('Alertes instantanées'), findsNothing);
+      await _drain(t);
+    }, emptyApi);
+  });
+
+  testWidgets('notifications désactivées : blocs dans l\'ordre, carte en bas',
+      (t) async {
+    final store = await _seeded([_rec(1, 'Rappel de test')]);
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall,
+          store: store, gateway: FakeNotificationGateway());
+      await t.pump(const Duration(milliseconds: 200));
+      expect(top(t, 'Mes alertes suivies'),
+          lessThan(top(t, 'Dernières alertes')));
+      expect(top(t, 'Dernières alertes'), lessThan(top(t, 'Catégories')));
+      expect(top(t, 'Catégories'), lessThan(top(t, 'Alertes instantanées')));
+      await _drain(t);
+    }, emptyApi);
+  });
+
+  for (final accepted in const [true, false]) {
+    testWidgets('activation ${accepted ? 'acceptée' : 'refusée'}', (t) async {
+      final gateway = FakeNotificationGateway(subscribeResult: accepted);
+      await http.runWithClient(() async {
+        await _pumpHome(t, tall, gateway: gateway);
+        await t.pump(const Duration(milliseconds: 200));
+        await t.tap(find.text('Activer les notifications'));
+        await t.pump();
+        await t.pump(const Duration(seconds: 1));
+        expect(gateway.subscribeCalls, 1);
+        expect(find.text('Alertes instantanées'),
+            accepted ? findsNothing : findsOneWidget);
+        expect(
+            find.text(accepted
+                ? 'Notifications activées. Réglage disponible dans l\'onglet Alertes.'
+                : 'Notifications non activées. Vérifiez les réglages de votre appareil.'),
+            findsOneWidget);
+        await _drain(t);
+      }, emptyApi);
+    });
+  }
+
+  testWidgets('recherche : saisie vide ignorée', (t) async {
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall);
+      await t.enterText(find.byKey(const Key('home-search-field')), '   ');
+      await t.testTextInput.receiveAction(TextInputAction.search);
+      await t.pump(const Duration(seconds: 1));
+      expect(find.byType(SearchScreen), findsNothing);
+      await _drain(t);
+    }, emptyApi);
+  });
+
+  testWidgets('recherche : ouvre SearchScreen puis vide le champ', (t) async {
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall);
+      await t.enterText(find.byKey(const Key('home-search-field')), ' lait ');
+      await t.testTextInput.receiveAction(TextInputAction.search);
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(t.widget<SearchScreen>(find.byType(SearchScreen)).initialQuery,
+          'lait');
+      final field = t.widget<TextField>(find.byKey(
+          const Key('home-search-field'),
+          skipOffstage: false));
+      expect(field.controller!.text, isEmpty);
+      await _drain(t);
+    }, emptyApi);
+  });
+
+  testWidgets('scan : ouvre BarcodeScannerPage', (t) async {
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall);
+      await t.tap(find.byTooltip('Scanner un code-barres'));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(find.byType(BarcodeScannerPage), findsOneWidget);
+      await _drain(t);
+    }, emptyApi);
+  });
+
+  testWidgets('tirer vers le bas relance des compteurs en erreur sans synchro',
+      (t) async {
+    SharedPreferences.setMockInitialValues(
+        subscriptionPrefs(brands: ['Marque1']));
+    var down = true;
+    // Le contrôleur factice n'émet aucun tick de succès, comme une synchro
+    // échouée : seul l'accueil peut relancer les compteurs.
+    final controller = FakeSyncController();
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall, controller: controller);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(unavailable), findsOneWidget);
+      down = false;
+      await pull(t);
+      expect(controller.syncCalls, [true]);
+      expect(find.text(unavailable), findsNothing);
+      await _drain(t);
+    },
+        () => MockClient((_) async => down
+            ? http.Response('panne', 500)
+            : http.Response('{"results": []}', 200)));
+  });
+
+  testWidgets('« Rafraîchir » relit des abonnements illisibles', (t) async {
+    SharedPreferences.setMockInitialValues({'subscription_brands': 12345});
+    await http.runWithClient(() async {
+      await _pumpHome(t, tall);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(unavailable), findsOneWidget);
+      SharedPreferences.setMockInitialValues(
+          subscriptionPrefs(brands: ['MarqueSuivie']));
+      await t.tap(find.text('Rafraîchir'));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(unavailable), findsNothing);
+      expect(find.text('MarqueSuivie'), findsOneWidget);
+      await _drain(t);
+    }, emptyApi);
+  });
+
+  testWidgets('défiler puis remonter ne recharge pas les suivis', (t) async {
+    SharedPreferences.setMockInitialValues(
+        subscriptionPrefs(brands: ['MarqueSuivie']));
+    final store = await _seeded(
+        [for (var i = 1; i <= 5; i++) _rec(i, 'Libelle$i')]);
+    var requests = 0;
+    await http.runWithClient(() async {
+      await _pumpHome(t, const Size(400, 600),
+          store: store, gateway: FakeNotificationGateway());
+      await t.pump(const Duration(milliseconds: 300));
+      final before = requests;
+      expect(before, greaterThan(0));
+      final position =
+          t.state<ScrollableState>(find.byType(Scrollable).first).position;
+      position.jumpTo(position.maxScrollExtent);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byTooltip('Revenir en haut'), findsOneWidget);
+      position.jumpTo(0);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(requests, before);
+      await _drain(t);
+    },
+        () => MockClient((_) async {
+              requests++;
+              return http.Response('{"results": []}', 200);
+            }));
+  });
 }
