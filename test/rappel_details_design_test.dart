@@ -1,0 +1,162 @@
+// Refonte de la fiche détail (09-06) : ordre des blocs D-03, couleur du risque
+// D-04, rangées d'information.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/screens/rappel_details_page.dart';
+
+import 'helpers/offline_overrides.dart';
+
+const _title = 'Fromage au lait cru';
+
+Map<String, dynamic> _full() => {
+      'id': 7,
+      'libelle': _title,
+      'marque_produit': 'MarqueTest',
+      'modeles_ou_references': 'REF-7',
+      'risques_encourus': 'Risque grave | Listeria',
+      'motif_rappel': 'Présence de Listeria',
+      'description_complementaire_risque': 'Fièvre possible',
+      'conduites_a_tenir_par_le_consommateur': 'ne plus consommer|rapporter',
+      'categorie_produit': 'alimentation',
+      'sous_categorie_produit': 'lait',
+      'temperature_conservation': 'Au frais',
+      'conditionnements': 'Lot 12',
+      'date_publication': '2026-01-15',
+      'date_debut_commercialisation': '2025-12-01',
+      'distributeurs': 'EnseigneTest',
+      'numero_contact': '0800 000 000',
+      'modalites_de_compensation': 'Remboursement',
+    };
+
+Future<void> _open(WidgetTester tester, Map<String, dynamic> rappel,
+    {Size size = const Size(400, 5000)}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(ProviderScope(
+    overrides: offlineTestOverrides(),
+    child: MaterialApp(
+      theme: AppTheme.light,
+      home: RappelDetailsPage(rappel: rappel),
+    ),
+  ));
+  await tester.pumpAndSettle();
+}
+
+Finder _inBody(String text) => find.descendant(
+    of: find.byType(SingleChildScrollView), matching: find.text(text));
+
+double _dy(WidgetTester tester, String text) =>
+    tester.getTopLeft(_inBody(text)).dy;
+
+Rect _card(WidgetTester tester, String title) => tester.getRect(
+    find.ancestor(of: _inBody(title), matching: find.byType(AppCard)));
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('les blocs suivent l\'ordre D-03', (tester) async {
+    await _open(tester, _full());
+    final dys = [
+      _title,
+      'Risque identifié',
+      'Consignes de sécurité',
+      'Informations produit',
+      'Lots concernés',
+      'Dates clés',
+      'Distributeurs',
+      'Informations complémentaires',
+    ].map((t) => _dy(tester, t)).toList();
+    expect(dys, [...dys]..sort());
+    expect(dys.toSet(), hasLength(dys.length));
+  });
+
+  testWidgets('marque et référence sont dans le bloc titre', (tester) async {
+    await _open(tester, _full());
+    final risk = _dy(tester, 'Risque identifié');
+    for (final label in ['Marque :', 'Référence :']) {
+      expect(_dy(tester, label), greaterThan(_dy(tester, _title)));
+      expect(_dy(tester, label), lessThan(risk));
+    }
+  });
+
+  testWidgets('le motif du rappel est dans le bloc risque', (tester) async {
+    await _open(tester, _full());
+    final motif = _dy(tester, 'Motif du rappel :');
+    expect(motif, greaterThan(_dy(tester, 'Risque identifié')));
+    expect(motif, lessThan(_dy(tester, 'Consignes de sécurité')));
+    expect(_inBody('Fièvre possible'), findsOneWidget);
+  });
+
+  testWidgets('un RiskBadge par risque et chaque consigne affichée',
+      (tester) async {
+    await _open(tester, _full());
+    expect(find.byType(RiskBadge), findsNWidgets(2));
+    expect(_inBody('Ne plus consommer'), findsOneWidget);
+    expect(_inBody('Rapporter'), findsOneWidget);
+    expect(_inBody('EnseigneTest'), findsOneWidget);
+  });
+
+  testWidgets('aucun rouge en dehors du RiskBadge', (tester) async {
+    await _open(tester, _full());
+    final cs = AppTheme.light.colorScheme;
+    final inBadge = find
+        .descendant(
+            of: find.byType(RiskBadge),
+            matching: find.byWidgetPredicate((w) => w is Text || w is Icon))
+        .evaluate()
+        .map((e) => e.widget)
+        .toSet();
+    for (final w in tester.allWidgets) {
+      if (inBadge.contains(w)) continue;
+      if (w is Text) expect(w.style?.color, isNot(cs.error), reason: w.data);
+      if (w is Icon) expect(w.color, isNot(cs.error), reason: '${w.icon}');
+      if (w is AppCard) {
+        final opaque = w.color?.withValues(alpha: 1);
+        expect(opaque, isNot(cs.errorContainer));
+        expect(opaque, isNot(cs.tertiaryContainer));
+      }
+    }
+  });
+
+  testWidgets('pas de ligne en double ni de ligne morte', (tester) async {
+    await _open(tester, _full());
+    expect(find.text('Date commercialisation :'), findsNothing);
+    expect(find.text('Début de commercialisation :'), findsOneWidget);
+    expect(find.text('Conditionnement :'), findsNothing);
+    expect(find.text('Lots concernés'), findsOneWidget);
+    expect(_inBody('Lot 12'), findsOneWidget);
+  });
+
+  testWidgets('le libellé est au-dessus de sa valeur', (tester) async {
+    await _open(tester, _full());
+    final label = tester.getTopLeft(_inBody('Publié :'));
+    final value = tester.getTopLeft(_inBody('2026-01-15'));
+    expect(label.dy, lessThan(value.dy));
+    expect(label.dx, value.dx);
+  });
+
+  testWidgets('sans lots : pas de double écart', (tester) async {
+    await _open(tester, _full()..remove('conditionnements'));
+    final standard = _card(tester, 'Informations produit').top -
+        _card(tester, 'Consignes de sécurité').bottom;
+    final gap = _card(tester, 'Dates clés').top -
+        _card(tester, 'Informations produit').bottom;
+    expect(gap, standard);
+  });
+
+  for (final width in [320.0, 360.0]) {
+    testWidgets('map vide et minimale sans exception (${width.toInt()} px)',
+        (tester) async {
+      await _open(tester, <String, dynamic>{}, size: Size(width, 640));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Information non disponible'), findsNWidgets(2));
+      await tester.pumpWidget(const SizedBox());
+      await _open(tester, {'libelle': 'Seul'}, size: Size(width, 640));
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
