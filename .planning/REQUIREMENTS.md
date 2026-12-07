@@ -14,10 +14,10 @@
 
 ### Écran d'accueil
 
-- [ ] **HOME-01**: L'utilisateur voit une barre de recherche mise en avant en haut de l'accueil et peut lancer une recherche en un geste
-- [ ] **HOME-02**: L'utilisateur voit les dernières alertes sous forme de cartes soignées dès l'ouverture de l'accueil
-- [ ] **HOME-03**: L'utilisateur peut lancer le scan d'un produit depuis l'accueil, sans passer par un autre onglet
-- [ ] **HOME-04**: L'utilisateur voit sur l'accueil un résumé de « Mes alertes suivies » avec le nombre de nouveautés par marque ou catégorie
+- [x] **HOME-01**: L'utilisateur voit une barre de recherche mise en avant en haut de l'accueil et peut lancer une recherche en un geste
+- [x] **HOME-02**: L'utilisateur voit les dernières alertes sous forme de cartes soignées dès l'ouverture de l'accueil
+- [x] **HOME-03**: L'utilisateur peut lancer le scan d'un produit depuis l'accueil, sans passer par un autre onglet
+- [x] **HOME-04**: L'utilisateur voit sur l'accueil un résumé de « Mes alertes suivies » avec le nombre de nouveautés par marque ou catégorie
 
 ### Écrans
 
@@ -69,10 +69,10 @@ Les 403 tests existants et `flutter analyze` à 0 issue restent verts à la fin 
 | DSGN-02 | Phase 7 | Complete |
 | DSGN-03 | Phase 7 | Complete |
 | DSGN-04 | Phase 7 | Complete |
-| HOME-01 | Phase 8 | Pending |
-| HOME-02 | Phase 8 | Pending |
-| HOME-03 | Phase 8 | Pending |
-| HOME-04 | Phase 8 | Pending |
+| HOME-01 | Phase 8 | Complete |
+| HOME-02 | Phase 8 | Complete |
+| HOME-03 | Phase 8 | Complete |
+| HOME-04 | Phase 8 | Complete |
 | SCRN-01 | Phase 9 | Pending |
 | SCRN-02 | Phase 9 | Pending |
 | SCRN-03 | Phase 9 | Pending |
