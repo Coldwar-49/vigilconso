@@ -99,12 +99,61 @@ void main() {
   testWidgets('erreur : texte fixe, aucun détail technique', (t) async {
     await _pump(t, () async => throw Exception('boom'));
 
-    expect(
-      find.text('Impossible de charger les rappels. '
-          'Vérifiez votre connexion, puis tirez vers le bas.'),
-      findsOneWidget,
-    );
+    expect(find.text('Impossible de charger les rappels.'), findsOneWidget);
+    expect(find.text('Vérifiez votre connexion, puis tirez vers le bas.'),
+        findsOneWidget);
     expect(find.textContaining('Exception'), findsNothing);
+  });
+
+  group('tirer pour actualiser sans liste (D-07-1)', () {
+    Future<FakeSyncController> pumpEmpty(WidgetTester t,
+        {required bool fromLocal}) async {
+      SharedPreferences.setMockInitialValues(subscriptionPrefs());
+      final sync = FakeSyncController();
+      await t.pumpWidget(ProviderScope(
+        overrides: [
+          ...offlineTestOverrides(controller: sync),
+          followRappelsProvider(_danone).overrideWith(
+              (ref) async => (rappels: <Rappel>[], fromLocal: fromLocal)),
+        ],
+        child: const MaterialApp(
+          home: FollowRappelsScreen(follow: _danone, title: 'Danone'),
+        ),
+      ));
+      await t.pumpAndSettle();
+      return sync;
+    }
+
+    testWidgets('hors ligne : le geste relance la synchro une fois',
+        (t) async {
+      final sync = await pumpEmpty(t, fromLocal: true);
+
+      await t.drag(find.byType(OfflineEmptyState), const Offset(0, 300));
+      await t.pumpAndSettle();
+
+      expect(sync.syncCalls, [true]);
+    });
+
+    testWidgets('hors ligne : le geste part aussi du haut de la zone vide',
+        (t) async {
+      final sync = await pumpEmpty(t, fromLocal: true);
+
+      final top = t.getTopLeft(find.byType(PullToRefresh));
+      await t.dragFrom(top + const Offset(8, 8), const Offset(0, 400));
+      await t.pumpAndSettle();
+
+      expect(sync.syncCalls, [true]);
+    });
+
+    testWidgets('en ligne : le geste relance la synchro une fois', (t) async {
+      final sync = await pumpEmpty(t, fromLocal: false);
+
+      await t.drag(find.text('Aucun rappel trouvé pour ce suivi'),
+          const Offset(0, 300));
+      await t.pumpAndSettle();
+
+      expect(sync.syncCalls, [true]);
+    });
   });
 
   testWidgets('une carte ouverte devient lue au retour', (t) async {
