@@ -6,6 +6,22 @@ import 'package:permission_handler/permission_handler.dart';
 import '../design/design.dart';
 import '../services/scan_lookup_service.dart';
 import '../widgets/scan_result_view.dart';
+import '../widgets/state_message.dart';
+
+/// Affiché à la place de l'aperçu quand la caméra ne démarre pas.
+class ScannerCameraError extends StatelessWidget {
+  const ScannerCameraError({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const StateMessage(
+      icon: Icons.error_outline,
+      isError: true,
+      title: 'Caméra indisponible',
+      message: 'Revenez en arrière, puis réessayez.',
+    );
+  }
+}
 
 class BarcodeScannerPage extends ConsumerStatefulWidget {
   const BarcodeScannerPage({super.key});
@@ -19,6 +35,8 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
     with WidgetsBindingObserver {
   String _statusMessage = 'Scannez un code-barres pour vérifier les rappels';
   ScanLookupResult? _result;
+  // Non nul : le message d'état est une erreur.
+  String? _errorTitle;
   bool _isLoading = false;
   late MobileScannerController _controller;
   String? _lastScannedBarcode;
@@ -78,6 +96,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
       if (!status.isGranted) {
         setState(() {
           _result = null;
+          _errorTitle = 'Caméra non autorisée';
           _statusMessage =
               'Permission de la caméra refusée. Veuillez activer la caméra dans les paramètres de l\'application.';
         });
@@ -88,6 +107,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
     setState(() {
       _isLoading = true;
       _result = null;
+      _errorTitle = null;
       _statusMessage = 'Scan en cours...';
     });
 
@@ -118,6 +138,10 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                 children: [
                   MobileScanner(
                     controller: _controller,
+                    errorBuilder: (context, error, child) {
+                      debugPrint('Caméra : $error');
+                      return const ScannerCameraError();
+                    },
                     onDetect: (capture) {
                       // La caméra émet encore pendant la fermeture : un second
                       // pop retirerait la page de vérification.
@@ -133,15 +157,22 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: Container(
-                      color: cs.surface,
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: SafeArea(
-                        top: false,
-                        child: Text(
-                          'Placez le code-barres devant la caméra',
-                          style: tt.bodyLarge,
-                          textAlign: TextAlign.center,
+                    // Sans caméra, pas de consigne de visée sur l'erreur.
+                    child: ValueListenableBuilder(
+                      valueListenable: _controller,
+                      builder: (context, state, legend) => state.error == null
+                          ? legend!
+                          : const SizedBox.shrink(),
+                      child: Container(
+                        color: cs.surface,
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: SafeArea(
+                          top: false,
+                          child: Text(
+                            'Placez le code-barres devant la caméra',
+                            style: tt.bodyLarge,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ),
                     ),
@@ -174,10 +205,12 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
       // Vérifier le rappel via l'API
       await _checkProductRecall(result);
     } catch (e) {
+      debugPrint('Scan : $e');
       _scanning = false;
       if (!mounted) return;
       setState(() {
         _result = null;
+        _errorTitle = 'Scan impossible';
         _statusMessage = 'Erreur lors du scan. Réessayez.';
         _isLoading = false;
       });
@@ -239,7 +272,15 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                   ),
                 if (!_isLoading && _result != null)
                   ScanResultView(result: _result!),
-                if (!_isLoading && _result == null)
+                if (!_isLoading && _result == null && _errorTitle != null)
+                  StateMessage(
+                    scrollable: false,
+                    isError: true,
+                    icon: Icons.error_outline,
+                    title: _errorTitle!,
+                    message: _statusMessage,
+                  ),
+                if (!_isLoading && _result == null && _errorTitle == null)
                   SizedBox(
                     width: double.infinity,
                     child: AppCard(
@@ -270,6 +311,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                               setState(() {
                                 _isLoading = true;
                                 _result = null;
+                                _errorTitle = null;
                                 _statusMessage = 'Vérification en cours...';
                               });
                               await _checkProductRecall(_lastScannedBarcode!);

@@ -2,17 +2,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:mobile_scanner/src/mobile_scanner_view_attributes.dart';
+import 'package:mobile_scanner/src/objects/start_options.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/providers/follow_summary_provider.dart';
 import 'package:vigiconso/screens/alertes_screen.dart';
+import 'package:vigiconso/screens/barcode_scanner.dart';
 import 'package:vigiconso/screens/follow_rappels_screen.dart';
 import 'package:vigiconso/screens/home_screen.dart';
 import 'package:vigiconso/screens/search_screen.dart';
@@ -54,6 +59,80 @@ Future<void> _drain(WidgetTester t) async {
 
 http.Client _emptyApi() =>
     MockClient((_) async => http.Response('{"results": []}', 200));
+
+/// Caméra factice : [failure] est levée au démarrage.
+class _FakeCamera extends MobileScannerPlatform {
+  Object? failure;
+
+  @override
+  Stream<BarcodeCapture?> get barcodesStream => const Stream.empty();
+
+  @override
+  Stream<TorchState> get torchStateStream => const Stream.empty();
+
+  @override
+  Stream<double> get zoomScaleStateStream => const Stream.empty();
+
+  @override
+  Future<MobileScannerViewAttributes> start(StartOptions startOptions) async {
+    final error = failure;
+    if (error != null) throw error;
+    return const MobileScannerViewAttributes(
+        currentTorchMode: TorchState.unavailable, size: Size(640, 480));
+  }
+
+  @override
+  Widget buildCameraView() => const SizedBox.expand();
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> dispose() async {}
+
+  @override
+  Future<void> updateScanWindow(Rect? window) async {}
+}
+
+const _permissions = MethodChannel('flutter.baseflow.com/permissions/methods');
+
+/// Statut de permission_handler : 0 = refusée, 1 = accordée.
+void _mockPermission(WidgetTester t, int Function() status) {
+  final messenger = t.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(_permissions, (call) async {
+    if (call.method == 'requestPermissions') {
+      return <int, int>{
+        for (final p in call.arguments as List) p as int: status()
+      };
+    }
+    return status();
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(_permissions, null));
+}
+
+Future<_FakeCamera> _pumpScanner(WidgetTester t) async {
+  final previous = MobileScannerPlatform.instance;
+  final camera = _FakeCamera();
+  MobileScannerPlatform.instance = camera;
+  addTearDown(() => MobileScannerPlatform.instance = previous);
+  await _pump(t, const BarcodeScannerPage());
+  return camera;
+}
+
+Future<void> _tapScan(WidgetTester t) async {
+  await t.tap(find.text('Scanner un produit'));
+  await t.pump();
+  await t.pump(const Duration(seconds: 1));
+}
+
+Future<void> _back(WidgetTester t) async {
+  await t.tap(find.byIcon(Icons.arrow_back));
+  await t.pump();
+  await t.pump(const Duration(seconds: 1));
+}
 
 void main() {
   setUpAll(() => initializeDateFormatting('fr_FR'));
@@ -234,4 +313,72 @@ void main() {
               200)));
     });
   }
+
+  group('Scanner', () {
+    const waiting = 'Scannez un code-barres pour vérifier les rappels';
+
+    StateMessage errorState(WidgetTester t) {
+      final state = t.widget<StateMessage>(find.byType(StateMessage));
+      expect(state.isError, isTrue);
+      expect(state.icon, Icons.error_outline);
+      return state;
+    }
+
+    testWidgets('permission refusée, puis scan annulé', (t) async {
+      var status = 0;
+      _mockPermission(t, () => status);
+      await _pumpScanner(t);
+      expect(find.widgetWithText(AppCard, waiting), findsOneWidget);
+      expect(find.byType(StateMessage), findsNothing);
+
+      await _tapScan(t);
+      final state = errorState(t);
+      expect(state.title, 'Caméra non autorisée');
+      expect(
+          state.message,
+          'Permission de la caméra refusée. Veuillez activer la caméra dans '
+          "les paramètres de l'application.");
+      expect(state.actionLabel, isNull);
+      expect(find.text('Scanner un produit'), findsOneWidget);
+
+      status = 1;
+      await _tapScan(t);
+      await _back(t);
+      expect(find.byType(StateMessage), findsNothing);
+      expect(find.widgetWithText(AppCard, 'Scan annulé'), findsOneWidget);
+      await _drain(t);
+    });
+
+    testWidgets('échec du scan : texte fixe', (t) async {
+      _mockPermission(t, () => 1);
+      final camera = await _pumpScanner(t);
+      camera.failure = StateError('detail technique');
+
+      await _tapScan(t);
+
+      final state = errorState(t);
+      expect(state.title, 'Scan impossible');
+      expect(state.message, 'Erreur lors du scan. Réessayez.');
+      expect(find.textContaining('detail technique'), findsNothing);
+      await _drain(t);
+    });
+
+    testWidgets('erreur de la caméra : état commun, sans consigne de visée',
+        (t) async {
+      _mockPermission(t, () => 1);
+      final camera = await _pumpScanner(t);
+      camera.failure = const MobileScannerException(
+          errorCode: MobileScannerErrorCode.genericError);
+
+      await _tapScan(t);
+
+      expect(find.byType(ScannerCameraError), findsOneWidget);
+      final state = errorState(t);
+      expect(state.title, 'Caméra indisponible');
+      expect(state.message, 'Revenez en arrière, puis réessayez.');
+      expect(find.text('Placez le code-barres devant la caméra'), findsNothing);
+      await _back(t);
+      await _drain(t);
+    });
+  });
 }
