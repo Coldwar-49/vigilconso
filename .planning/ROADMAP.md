@@ -137,6 +137,23 @@ Plans:
 - [x] 09-08-PLAN.md — Scanner et résultat, À propos, Contact, onboarding (SCRN-04) et porte de fin de phase
 **UI hint**: yes
 
+### Phase 09.1: Correctifs bloquants avant finitions (INSERTED)
+
+**Goal:** L'utilisateur peut ouvrir les documents officiels, identifier son produit (lots, codes-barres, dates) et lit le danger réel, sans information fausse ni bouton recouvert
+**Requirements**: B1 à B5 de 09-UI-REVIEW.md (voir 09.1-CONTEXT.md)
+**Depends on:** Phase 9
+**Success Criteria** (what must be TRUE):
+
+  1. « Fiche officielle » et « Affichette PDF » s'ouvrent sur Android 11+, ou un message dit que l'ouverture a échoué
+  2. La fiche affiche les numéros de lot, codes-barres et dates avec le bon libellé
+  3. Le danger réel est affiché en entier, sans niveau déduit, et le filtre par niveau n'existe plus
+  4. « Actualiser » ne recouvre pas la pagination à 360 dp, et une recherche sans résultat affiche un message exact
+
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 09.1 to break down)
+
 ### Phase 10: Finitions et accessibilité
 
 **Goal**: L'app est homogène dans ses états, correctement rédigée, accessible à tous et agréable grâce à des animations sobres

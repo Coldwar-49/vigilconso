@@ -32,7 +32,7 @@ Finitions de la v2.1 (POLISH-01 à POLISH-04) : états homogènes, libellés et 
 - **D-09:** Traduire avec `flutter_localizations` (paquet du SDK Flutter). Seule exception à « aucune nouvelle dépendance » ; remplace le délégué maison prévu par défaut dans `10-UI-SPEC.md`.
 
 ### Consignes de la fiche (choix de l'utilisateur)
-- **D-10:** Corriger IN-01 de `09-REVIEW.md` : les consignes de sécurité ne sont plus découpées à chaque virgule, elles restent des phrases entières. Test de non-régression requis.
+- **D-10:** Déplacée vers la phase 09.1 (D-03), qui s'exécute avant celle-ci. La phase 09.1 retire aussi les niveaux de risque et leur filtre : `10-UI-SPEC.md` doit être lu en tenant compte de ce changement.
 
 ### Claude's Discretion
 Découpage des plans, durées d'animation et détails de mise en page, dans le respect des tokens de `lib/design/`.
