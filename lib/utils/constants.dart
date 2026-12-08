@@ -1,4 +1,7 @@
 class AppConstants {
+  /// Version affichée ; un test la compare à `pubspec.yaml`.
+  static const String appVersion = '2.1.0';
+
   static const String apiBaseUrl =
       'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces';
   static const String gtinApiBaseUrl =

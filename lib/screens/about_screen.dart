@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/utils/constants.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -43,7 +44,7 @@ class AboutScreen extends StatelessWidget {
                   Text('VigilConso', style: tt.titleLarge),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Version 1.0.0',
+                    'Version ${AppConstants.appVersion}',
                     style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.xl),
@@ -53,7 +54,7 @@ class AboutScreen extends StatelessWidget {
                       _section(
                         'À propos de l\'application',
                         Text(
-                          'VigilConso est une application qui vous permet de surveiller et d\'analyser votre consommation quotidienne. Restez informé et prenez le contrôle de vos habitudes de consommation.',
+                          'VigilConso vous informe des rappels de produits en France. Recherchez un produit, scannez son code-barres et suivez des marques ou des catégories pour être alerté. Données publiques RappelConso ; application non officielle.',
                           style: tt.bodyLarge,
                         ),
                       ),
@@ -61,7 +62,7 @@ class AboutScreen extends StatelessWidget {
                       _section(
                         'Contact',
                         SelectableText(
-                          'Email: vigilconso@gmail.com\nSite web: www.vigiconso.fr',
+                          'E-mail : vigilconso@gmail.com',
                           style: tt.bodyLarge,
                         ),
                       ),
@@ -69,7 +70,7 @@ class AboutScreen extends StatelessWidget {
                       _section(
                         'Mentions légales',
                         Text(
-                          'Tous droits réservés © 2025 VigilConso\nDéveloppé par VigilConso Team',
+                          'Tous droits réservés © 2025 VigilConso\nDéveloppé par l\'équipe VigilConso',
                           style: tt.bodyLarge,
                         ),
                       ),

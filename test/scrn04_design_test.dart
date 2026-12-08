@@ -323,7 +323,7 @@ void main() {
 
       final tt = AppTheme.light.textTheme;
       expect(_styleOf(t, 'VigilConso')?.fontSize, tt.titleLarge?.fontSize);
-      expect(find.text('Version 1.0.0'), findsOneWidget);
+      expect(find.text('Version 2.1.0'), findsOneWidget);
       expect(find.byType(AppCard), findsNWidgets(3));
       for (final title in [
         'À propos de l\'application',
@@ -336,7 +336,7 @@ void main() {
         expect(find.ancestor(of: header, matching: find.byType(AppCard)),
             findsOneWidget);
       }
-      expect(find.textContaining('surveiller et d\'analyser'), findsOneWidget);
+      expect(find.textContaining('rappels de produits en France'), findsOneWidget);
       expect(find.textContaining('vigilconso@gmail.com'), findsOneWidget);
       expect(find.textContaining('Tous droits réservés'), findsOneWidget);
       // Largeur maximale 600, marges de 24 : les cartes l'occupent en entier.
