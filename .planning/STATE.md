@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
 status: executing
-stopped_at: Completed 10-04-PLAN.md
-last_updated: "2026-12-08T18:04:57.245Z"
+stopped_at: Completed 10-05-PLAN.md
+last_updated: "2026-12-08T18:32:00.923Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 33
-  completed_plans: 32
-  percent: 80
+  completed_plans: 33
+  percent: 100
 ---
 
 # Project State: VigilConso v2.1
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 10
-Plan: 4/5 terminés (suivant : 10-05)
-Status: Executing
+Plan: 5/5 terminés
+Status: Phase 10 exécutée ; vérification et contrôles sur appareil à faire
 Last activity: 2026-12-08
 
-Progress: [██████████] 97%
+Progress: [██████████] 100%
 
 ## Workflow
 
@@ -83,6 +83,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 10]: 10-02 : états communs (StateMessage, OfflineEmptyState, RappelCardShimmer) ; POLISH-01 reste Pending jusqu'à 10-05
 - [Phase 10]: 10-03 : libellé unique des cartes (danger compris), erreurs et résultats annoncés ; POLISH-03 reste Pending jusqu'à 10-05
 - [Phase 10]: 10-04 : matrice des écrans à 100 % et 200 % (accessibility_screens_test.dart) ; ProductSearchBar partagée ; POLISH-03 reste Pending jusqu'à 10-05
+- [Phase 10]: 10-05 : mouvements coupés par reduceMotionOf, fondu StateFade par type d'état, mises en page aérées à partir de 150 % ; POLISH-01 à 04 complètes, contrôles sur appareil à faire
 
 ### Blockers/Concerns
 
@@ -103,6 +104,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-08T18:04:57.229Z
-Stopped at: Completed 10-04-PLAN.md
-Next: exécuter 10-05-PLAN.md
+Last session: 2026-12-08T18:32:00.907Z
+Stopped at: Completed 10-05-PLAN.md
+Next: vérifier la phase 10 (contrôles sur appareil listés dans 10-05-SUMMARY.md)

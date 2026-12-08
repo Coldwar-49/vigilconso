@@ -28,7 +28,7 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
 - [x] **Phase 7: Système de design** - Thème clair et sombre, échelle typographique, espacements et composants partagés
 - [x] **Phase 8: Nouvel accueil** - Recherche en avant, dernières alertes, scan et résumé de « Mes alertes suivies » (completed 2026-12-07)
 - [x] **Phase 9: Refonte des écrans** - Listes, détail, alertes et favoris, scanner, À propos, contact et onboarding (completed 2026-12-08)
-- [ ] **Phase 10: Finitions et accessibilité** - États homogènes, libellés, accessibilité AA et animations sobres
+- [x] **Phase 10: Finitions et accessibilité** - États homogènes, libellés, accessibilité AA et animations sobres (completed 2026-12-08)
 
 ## Phase Details
 
@@ -175,7 +175,7 @@ Plans:
 - [x] 10-02-PLAN.md — États de chargement, vide, erreur et hors ligne homogènes, scanner compris (vague 2)
 - [x] 10-03-PLAN.md — Lecteur d'écran, contraste et cibles tactiles (vague 3)
 - [x] 10-04-PLAN.md — Texte à 200 % et audit d'accessibilité de tous les écrans (vague 4)
-- [ ] 10-05-PLAN.md — Animations sobres, réduction des animations et porte de fin de phase (vague 5)
+- [x] 10-05-PLAN.md — Animations sobres, réduction des animations et porte de fin de phase (vague 5)
 
 **UI hint**: yes
 
@@ -192,4 +192,4 @@ Plans:
 | 7. Système de design | v2.1 | 9/9 | Complete    | 2026-12-06 |
 | 8. Nouvel accueil | v2.1 | 8/8 | Complete    | 2026-12-07 |
 | 9. Refonte des écrans | v2.1 | 8/8 | Complete    | 2026-12-08 |
-| 10. Finitions et accessibilité | v2.1 | 4/5 | In Progress|  |
+| 10. Finitions et accessibilité | v2.1 | 5/5 | Complete   | 2026-12-08 |
