@@ -21,6 +21,10 @@ class StateFade extends StatelessWidget {
       duration: reduceMotionOf(context) ? Duration.zero : kFadeDuration,
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeOut,
+      // Sans clé : le constructeur par défaut reprend celle de l'état, en double
+      // si un même état sort deux fois avant la fin du fondu.
+      transitionBuilder: (child, animation) =>
+          FadeTransition(opacity: animation, child: child),
       // Les contraintes du parent passent telles quelles (listes, états
       // défilants sous « tirer pour actualiser »).
       layoutBuilder: (current, previous) => Stack(

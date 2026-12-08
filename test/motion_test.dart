@@ -124,6 +124,19 @@ void main() {
       expect(_opacityOf(t, 'nouveau'), 1);
     });
 
+    testWidgets('états alternés pendant le fondu : aucune clé en double',
+        (t) async {
+      await t.pumpWidget(_state('a', 'a0'));
+      for (final (i, key) in ['b', 'a', 'b', 'a'].indexed) {
+        await t.pumpWidget(_state(key, '$key${i + 1}'));
+        await t.pump(const Duration(milliseconds: 30));
+        expect(t.takeException(), isNull);
+      }
+      await t.pumpAndSettle();
+      expect(find.text('a4'), findsOneWidget);
+      expect(find.byType(Text), findsOneWidget);
+    });
+
     testWidgets('recherche : liste vidée pendant le fondu, sans exception',
         (t) async {
       await http.runWithClient(() async {
