@@ -11,6 +11,7 @@ import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
@@ -45,9 +46,12 @@ class FollowRappelsScreen extends ConsumerWidget {
     }
 
     final Widget content;
+    // Type d'état affiché, pour le fondu.
+    var state = 'data';
     // hasValue avant isLoading : un rechargement garde la liste affichée.
     if (async.hasValue) {
       final rappels = async.requireValue.rappels;
+      if (rappels.isEmpty) state = fromLocal ? 'offline' : 'empty';
       content = rappels.isEmpty
           // Enfant direct de PullToRefresh : ces états défilent d'eux-mêmes.
           ? (fromLocal
@@ -77,6 +81,7 @@ class FollowRappelsScreen extends ConsumerWidget {
               },
             );
     } else if (async.hasError) {
+      state = 'error';
       debugPrint('Rappels du suivi : ${async.error}');
       content = StateMessage(
         icon: Icons.wifi_off_rounded,
@@ -88,6 +93,7 @@ class FollowRappelsScreen extends ConsumerWidget {
         onAction: refresh,
       );
     } else {
+      state = 'loading';
       content = ListView.separated(
         padding: _listPadding,
         separatorBuilder: _separator,
@@ -105,7 +111,10 @@ class FollowRappelsScreen extends ConsumerWidget {
           if (stale) const _StaleNotice(),
           Expanded(
             child: ContentWidth(
-              child: PullToRefresh(onRefresh: refresh, child: content),
+              child: PullToRefresh(
+                onRefresh: refresh,
+                child: StateFade(stateKey: state, child: content),
+              ),
             ),
           ),
         ],

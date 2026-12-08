@@ -18,6 +18,7 @@ import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
@@ -92,16 +93,16 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
     }
 
     final alertesAsync = ref.watch(mesAlertesProvider);
-    final content = alertesAsync.when(
-      loading: () => ListView.separated(
+    final (state, content) = alertesAsync.when<(String, Widget)>(
+      loading: () => ('loading', ListView.separated(
         padding: _listPadding,
         separatorBuilder: _separator,
         itemCount: 5,
         itemBuilder: (_, __) => const RappelCardShimmer(),
-      ),
+      )),
       error: (e, _) {
         debugPrint('Fil : $e');
-        return StateMessage(
+        return ('error', StateMessage(
           icon: Icons.wifi_off_rounded,
           isError: true,
           title: 'Impossible de charger les rappels',
@@ -109,25 +110,25 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
           actionLabel: 'Réessayer',
           actionIcon: Icons.refresh,
           onAction: _retry,
-        );
+        ));
       },
       data: (rappels) => rappels.isEmpty
           // Enfant direct de PullToRefresh : ces états défilent d'eux-mêmes.
           ? (fromLocal
-              ? const OfflineEmptyState()
-              : const StateMessage(
+              ? ('offline', const OfflineEmptyState())
+              : ('empty', const StateMessage(
                   icon: Icons.notifications_none_outlined,
                   title: 'Aucun rappel pour vos abonnements',
                   message:
                       "Ajoutez des marques ou catégories depuis l'onglet Abonnements.",
-                ))
-          : ListView.separated(
+                )))
+          : ('data', ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: _listPadding,
               separatorBuilder: _separator,
               itemCount: rappels.length,
               itemBuilder: (_, i) => _buildCard(rappels[i], readIds),
-            ),
+            )),
     );
     return Column(
       children: [
@@ -147,7 +148,7 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
                   debugPrint('Actualisation du Fil : $e');
                 }
               },
-              child: content,
+              child: StateFade(stateKey: state, child: content),
             ),
           ),
         ),

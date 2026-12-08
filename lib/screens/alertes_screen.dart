@@ -12,6 +12,7 @@ import 'package:vigiconso/screens/mes_alertes_screen.dart';
 import 'package:vigiconso/utils/constants.dart';
 import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 import 'package:vigiconso/widgets/state_message.dart';
 
 class AlertesScreen extends ConsumerStatefulWidget {
@@ -109,9 +110,12 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
 
     // Les données priment sur le rechargement, puis l'erreur (pas de `when`).
     final List<Widget> content;
+    // Type d'état affiché, pour le fondu.
+    var state = 'data';
     if (subsAsync.hasValue) {
       content = _buildSubscriptions(context, subsAsync.requireValue);
     } else if (subsAsync.hasError) {
+      state = 'error';
       debugPrint('Abonnements illisibles : ${subsAsync.error}');
       content = [
         StateMessage(
@@ -125,6 +129,7 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
         ),
       ];
     } else {
+      state = 'loading';
       content = [
         for (var i = 0; i < 4; i++) ...[
           if (i > 0) const SizedBox(height: AppSpacing.sm),
@@ -149,7 +154,13 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          ...content,
+          StateFade(
+            stateKey: state,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: content,
+            ),
+          ),
         ],
       ),
     );

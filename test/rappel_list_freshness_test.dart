@@ -73,11 +73,11 @@ void main() {
       (tester) async {
     await _openList(tester,
         const [Rappel(id: 1, libelle: 'Yaourt', marqueProduit: 'Marque')]);
-    final fade = tester.widget<FadeTransition>(find
-        .ancestor(
-            of: find.text('Yaourt'), matching: find.byType(FadeTransition))
-        .first);
-    expect(fade.opacity.value, 1.0);
+    expect(find.text('Yaourt'), findsOneWidget);
+    for (final fade in tester.widgetList<FadeTransition>(find.ancestor(
+        of: find.text('Yaourt'), matching: find.byType(FadeTransition)))) {
+      expect(fade.opacity.value, 1.0);
+    }
   });
 
   testWidgets('"Actualiser" ignore le cache', (tester) async {

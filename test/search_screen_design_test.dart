@@ -370,6 +370,7 @@ void main() {
         expect(find.text('Réessayer'), findsOneWidget);
         await t.tap(find.byTooltip('Effacer'));
         await t.pump();
+        await t.pump(kFadeDuration * 2); // fin du fondu
         expect(find.text('Réessayer'), findsNothing);
         expect(find.text('Recherches récentes'), findsOneWidget);
         await _drain(t);
@@ -383,6 +384,7 @@ void main() {
         expect(find.text('Réessayer'), findsOneWidget);
         await t.enterText(find.byType(TextField), '');
         await t.pump();
+        await t.pump(kFadeDuration * 2); // fin du fondu
         expect(find.text('Réessayer'), findsNothing);
         await _drain(t);
       }, () => offline(() {}));

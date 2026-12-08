@@ -16,6 +16,7 @@ import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/product_search_bar.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
@@ -54,8 +55,7 @@ class SearchScreen extends ConsumerStatefulWidget {
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends ConsumerState<SearchScreen>
-    with SingleTickerProviderStateMixin {
+class _SearchScreenState extends ConsumerState<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   bool _isLoading = false;
@@ -67,7 +67,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   List<dynamic> _allResults = [];
   List<dynamic> _filteredResults = [];
   bool _isNewestFirst = true;
-  late AnimationController _staggerController;
 
   // ── Filtres ───────────────────────────────────────────────────────────────
   static const String _activeFiltersKey = 'active_filters';
@@ -87,10 +86,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   @override
   void initState() {
     super.initState();
-    _staggerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
     _loadPersistedFilters();
     _loadHistory();
     _searchFocusNode.addListener(() {
@@ -110,7 +105,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     _clearConfirmTimer?.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();
-    _staggerController.dispose();
     super.dispose();
   }
 
@@ -217,7 +211,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       _hasSearched = true;
       _isLoading = false;
     });
-    _staggerController.forward(from: 0);
     _loadReadStatus();
   }
 
@@ -391,48 +384,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   /// Carte de résultat : composant partagé RappelCard (DSGN-04, D-03).
-  Widget _buildRappelCard(dynamic rappel, int index) {
+  Widget _buildRappelCard(dynamic rappel) {
     final id = ReadStatusService.getRappelId(rappel);
-    final isRead = _readIds.contains(id);
-
-    final delay = (index * 0.05).clamp(0.0, 0.7);
-    final fadeAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _staggerController,
-        curve: Interval(
-          delay,
-          (delay + 0.4).clamp(0.0, 1.0),
-          curve: Curves.easeOut,
-        ),
-      ),
-    );
-    final slideAnim =
-        Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero).animate(
-      CurvedAnimation(
-        parent: _staggerController,
-        curve: Interval(
-          delay,
-          (delay + 0.4).clamp(0.0, 1.0),
-          curve: Curves.easeOut,
-        ),
-      ),
-    );
-
-    return FadeTransition(
-      opacity: fadeAnim,
-      child: SlideTransition(
-        position: slideAnim,
-        child: RappelCard(
-          rappel: rappel,
-          isRead: isRead,
-          onTap: () {
-            if (id.isNotEmpty && !_readIds.contains(id)) {
-              setState(() => _readIds = {..._readIds, id});
-            }
-            _openDetails(rappel);
-          },
-        ),
-      ),
+    return RappelCard(
+      rappel: rappel,
+      isRead: _readIds.contains(id),
+      onTap: () {
+        if (id.isNotEmpty && !_readIds.contains(id)) {
+          setState(() => _readIds = {..._readIds, id});
+        }
+        _openDetails(rappel);
+      },
     );
   }
 
@@ -529,18 +491,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _resolveMainContent(ColorScheme cs) {
-    if (_isLoading) return _buildShimmerList();
-    if (_errorMessage != null) return _buildErrorState();
-    if (!_hasSearched || _showingHistory) return _buildIdleState(cs);
+    final (state, content) = _currentState(cs);
+    return StateFade(stateKey: state, child: content);
+  }
+
+  /// Type d'état (pour le fondu) et contenu à afficher.
+  (String, Widget) _currentState(ColorScheme cs) {
+    if (_isLoading) return ('loading', _buildShimmerList());
+    if (_errorMessage != null) return ('error', _buildErrorState());
+    if (!_hasSearched || _showingHistory) {
+      return ('idle', _buildIdleState(cs));
+    }
     if (_filteredResults.isEmpty) {
       // B4 : hors ligne, ne jamais affirmer « Aucun rappel ne correspond ».
-      if (_resultsFromLocal) return const OfflineEmptyState();
+      if (_resultsFromLocal) return ('offline', const OfflineEmptyState());
       if (_resultsOfflineOther || ref.watch(syncControllerProvider).offline) {
-        return const OfflineEmptyState(limitedTo30Days: false);
+        return ('offline', const OfflineEmptyState(limitedTo30Days: false));
       }
-      return _buildEmptyState();
+      return ('empty', _buildEmptyState());
     }
-    return _buildResultsList(cs);
+    return ('data', _buildResultsList(cs));
   }
 
   Widget _buildShimmerList() {
@@ -555,7 +525,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   Widget _buildIdleState(ColorScheme cs) {
     final tt = Theme.of(context).textTheme;
-    if (_searchHistory.isEmpty) {
+    // Copie locale : l'historique peut changer pendant le fondu de sortie.
+    final history = _searchHistory;
+    if (history.isEmpty) {
       return const StateMessage(
         icon: Icons.history,
         title: 'Aucune recherche récente',
@@ -577,9 +549,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         ),
         Expanded(
           child: ListView.builder(
-            itemCount: _searchHistory.length,
+            itemCount: history.length,
             itemBuilder: (_, i) {
-              final query = _searchHistory[i];
+              final query = history[i];
               return ListTile(
                 leading: Icon(Icons.history, color: cs.onSurfaceVariant),
                 title: Text(query, style: tt.bodyLarge),
@@ -677,7 +649,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildResultsList(ColorScheme cs) {
-    final count = _filteredResults.length;
+    // Copie locale : « Effacer » vide la liste pendant le fondu de sortie.
+    final results = _filteredResults;
+    final count = results.length;
     final total = _allResults.length;
     final tt = Theme.of(context).textTheme;
     final label = count == total
@@ -749,7 +723,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ? header
           : Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: _buildRappelCard(_filteredResults[i - 1], i - 1),
+              child: _buildRappelCard(results[i - 1]),
             ),
     );
   }

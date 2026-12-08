@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../design/design.dart';
 import '../services/scan_lookup_service.dart';
 import '../widgets/scan_result_view.dart';
+import '../widgets/state_fade.dart';
 import '../widgets/state_message.dart';
 
 /// Affiché à la place de l'aperçu quand la caméra ne démarre pas.
@@ -227,6 +228,54 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
     });
   }
 
+  /// Attente, résultat, erreur ou consigne, avec un fondu entre eux.
+  Widget _buildStatus(TextTheme tt) {
+    final String state;
+    final Widget child;
+    if (_isLoading) {
+      state = 'loading';
+      child = AppCard(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'Consultation de la base de rappels...',
+              style: tt.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    } else if (_result != null) {
+      state = 'data';
+      child = ScanResultView(result: _result!);
+    } else if (_errorTitle != null) {
+      state = 'error';
+      child = StateMessage(
+        scrollable: false,
+        isError: true,
+        icon: Icons.error_outline,
+        title: _errorTitle!,
+        message: _statusMessage,
+      );
+    } else {
+      state = 'idle';
+      child = SizedBox(
+        width: double.infinity,
+        child: AppCard(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Text(_statusMessage, style: tt.bodyLarge),
+        ),
+      );
+    }
+    return StateFade(stateKey: state, child: child);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -254,42 +303,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                       : cs.primary,
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                if (_isLoading)
-                  AppCard(
-                    margin: EdgeInsets.zero,
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const CircularProgressIndicator(),
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          'Consultation de la base de rappels...',
-                          style: tt.bodyLarge,
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                if (!_isLoading && _result != null)
-                  ScanResultView(result: _result!),
-                if (!_isLoading && _result == null && _errorTitle != null)
-                  StateMessage(
-                    scrollable: false,
-                    isError: true,
-                    icon: Icons.error_outline,
-                    title: _errorTitle!,
-                    message: _statusMessage,
-                  ),
-                if (!_isLoading && _result == null && _errorTitle == null)
-                  SizedBox(
-                    width: double.infinity,
-                    child: AppCard(
-                      margin: EdgeInsets.zero,
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Text(_statusMessage, style: tt.bodyLarge),
-                    ),
-                  ),
+                _buildStatus(tt),
                 const SizedBox(height: AppSpacing.xxxl),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 250),

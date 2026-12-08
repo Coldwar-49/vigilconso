@@ -10,6 +10,7 @@ import 'package:vigiconso/screens/follow_rappels_screen.dart';
 import 'package:vigiconso/widgets/home/category_icons.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 
 /// Hauteur minimale d'une ligne de suivi et taille de l'indicateur de chargement (UI-SPEC § 2).
 const double kFollowRowMinHeight = 56;
@@ -37,24 +38,37 @@ class FollowSummarySection extends ConsumerWidget {
     ref.listen(syncSuccessTickProvider,
         (_, __) => ref.invalidate(followRappelsProvider));
     final summary = ref.watch(followSummaryProvider);
+
+    final String state;
+    final Widget body;
+    // hasValue d'abord : un rechargement garde le résumé affiché.
+    if (summary.hasValue) {
+      state = summary.requireValue.isEmpty ? 'empty' : 'data';
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: _content(context, ref, summary.requireValue),
+      );
+    } else if (summary.hasError) {
+      state = 'error';
+      // Jamais l'invitation : les suivis sont inconnus, pas absents.
+      body = const AppCard(
+        margin: EdgeInsets.zero,
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Text(_unavailableText),
+      );
+    } else {
+      state = 'loading';
+      body = const _SummarySkeleton();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         const SectionHeader(title: 'Mes alertes suivies'),
         const SizedBox(height: AppSpacing.md),
-        // hasValue d'abord : un rechargement garde le résumé affiché.
-        if (summary.hasValue)
-          ..._content(context, ref, summary.requireValue)
-        else if (summary.hasError)
-          // Jamais l'invitation : les suivis sont inconnus, pas absents.
-          const AppCard(
-            margin: EdgeInsets.zero,
-            padding: EdgeInsets.all(AppSpacing.lg),
-            child: Text(_unavailableText),
-          )
-        else
-          const _SummarySkeleton(),
+        StateFade(stateKey: state, child: body),
       ],
     );
   }

@@ -14,6 +14,7 @@ import 'package:vigiconso/widgets/product_search_bar.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
@@ -33,8 +34,7 @@ class RappelListScreen extends ConsumerStatefulWidget {
   ConsumerState<RappelListScreen> createState() => _RappelListScreenState();
 }
 
-class _RappelListScreenState extends ConsumerState<RappelListScreen>
-    with TickerProviderStateMixin {
+class _RappelListScreenState extends ConsumerState<RappelListScreen> {
   bool _isNewestFirst = true;
   Set<String> _readIds = {};
   List<dynamic> _filteredRappels = [];
@@ -45,16 +45,9 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
   static const EdgeInsets _listPadding = EdgeInsets.fromLTRB(
       AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg);
 
-  // Contrôleur d'animation pour l'apparition staggerée des cartes
-  late AnimationController _staggerController;
-
   @override
   void initState() {
     super.initState();
-    _staggerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
     _loadReadStatus();
     if (widget.initialSearch.isNotEmpty) {
       _searchQuery = widget.initialSearch;
@@ -77,8 +70,6 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
       categoryKey: widget.categoryKey,
       forceRefresh: forceRefresh,
     );
-    // Les cartes sont transparentes tant que l'animation n'est pas lancée.
-    if (mounted) _staggerController.forward(from: 0);
   }
 
   void _openProductDetails(dynamic rappel) {
@@ -117,40 +108,22 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
   }
 
 
-  /// Carte partagée, avec l'apparition en cascade propre à cette liste.
-  Widget _buildRappelCard(dynamic rappel, int index) {
+  Widget _buildRappelCard(dynamic rappel) {
     final id = ReadStatusService.getRappelId(rappel);
-    final delay = (index * 0.05).clamp(0.0, 0.7);
-    final fadeAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _staggerController,
-        curve: Interval(delay, (delay + 0.4).clamp(0.0, 1.0), curve: Curves.easeOut),
-      ),
-    );
-    final slideAnim = Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero).animate(
-      CurvedAnimation(
-        parent: _staggerController,
-        curve: Interval(delay, (delay + 0.4).clamp(0.0, 1.0), curve: Curves.easeOut),
-      ),
-    );
-
-    return FadeTransition(
-      opacity: fadeAnim,
-      child: SlideTransition(
-        position: slideAnim,
-        child: RappelCard(
-          rappel: rappel,
-          isRead: _readIds.contains(id),
-          onTap: () {
-            if (id.isNotEmpty && !_readIds.contains(id)) {
-              setState(() => _readIds = {..._readIds, id});
-            }
-            _openProductDetails(rappel);
-          },
-        ),
-      ),
+    return RappelCard(
+      rappel: rappel,
+      isRead: _readIds.contains(id),
+      onTap: () {
+        if (id.isNotEmpty && !_readIds.contains(id)) {
+          setState(() => _readIds = {..._readIds, id});
+        }
+        _openProductDetails(rappel);
+      },
     );
   }
+
+  Widget _fade((String, Widget) state) =>
+      StateFade(stateKey: state.$1, child: state.$2);
 
   @override
   Widget build(BuildContext context) {
@@ -226,18 +199,18 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                     _loadRappels(forceRefresh: true),
                   ]);
                 },
-              child: rappelsAsync.when(
-              loading: () => ListView.separated(
+              child: _fade(rappelsAsync.when(
+              loading: () => ('loading', ListView.separated(
                 padding: _listPadding,
                 itemCount: 6,
                 separatorBuilder: (_, __) =>
                     const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (_, __) => const RappelCardShimmer(),
-              ),
+              )),
               error: (e, _) {
                 // Le détail reste dans le journal, jamais à l'écran.
                 debugPrint('Liste ${widget.categoryKey} : $e');
-                return StateMessage(
+                return ('error', StateMessage(
                   icon: Icons.wifi_off_rounded,
                   isError: true,
                   title: 'Impossible de charger les rappels',
@@ -245,7 +218,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                   actionLabel: 'Réessayer',
                   actionIcon: Icons.refresh,
                   onAction: _loadRappels,
-                );
+                ));
               },
               data: (rappels) {
                 // Apply local search filter and sort
@@ -271,13 +244,16 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                     : (filtered.length - 1) ~/ _pageSize;
                 if (_currentPage > lastPage) _currentPage = lastPage;
                 if (filtered.isEmpty) {
-                  if (fromDrift) return const OfflineEmptyState();
+                  if (fromDrift) return ('offline', const OfflineEmptyState());
                   if (ref.watch(listFromLocalProvider) || isOffline) {
-                    return const OfflineEmptyState(limitedTo30Days: false);
+                    return (
+                      'offline',
+                      const OfflineEmptyState(limitedTo30Days: false)
+                    );
                   }
                   // La catégorie a des rappels : seule la recherche les écarte.
                   if (_searchQuery.isNotEmpty && rappels.isNotEmpty) {
-                    return StateMessage(
+                    return ('empty', StateMessage(
                       icon: Icons.search_off_rounded,
                       title: 'Aucun résultat pour « $_searchQuery »',
                       message:
@@ -291,9 +267,9 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                           _currentPage = 0;
                         });
                       },
-                    );
+                    ));
                   }
-                  return StateMessage(
+                  return ('empty', StateMessage(
                     icon: Icons.search_off_rounded,
                     title: 'Aucun rappel trouvé',
                     message:
@@ -301,7 +277,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                     actionLabel: 'Rafraîchir',
                     actionIcon: Icons.refresh,
                     onAction: () => _loadRappels(forceRefresh: true),
-                  );
+                  ));
                 }
                 // Compteur + tri : défilent avec la liste, pour lui laisser
                 // toute la hauteur quand le texte est agrandi.
@@ -336,7 +312,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                   ),
                 );
                 final page = _paginatedRappels;
-                return Column(
+                return ('data', Column(
                   children: [
                     Expanded(
                       child: ListView.separated(
@@ -350,7 +326,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                             : Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: AppSpacing.lg),
-                                child: _buildRappelCard(page[i - 1], i - 1),
+                                child: _buildRappelCard(page[i - 1]),
                               ),
                       ),
                     ),
@@ -365,7 +341,7 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                               icon: const Icon(Icons.chevron_left),
                               tooltip: 'Page précédente',
                               onPressed: _currentPage > 0
-                                  ? () => setState(() { _currentPage--; _staggerController.forward(from: 0); })
+                                  ? () => setState(() => _currentPage--)
                                   : null,
                             ),
                             Flexible(
@@ -380,16 +356,16 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                               icon: const Icon(Icons.chevron_right),
                               tooltip: 'Page suivante',
                               onPressed: (_currentPage + 1) * _pageSize < filtered.length
-                                  ? () => setState(() { _currentPage++; _staggerController.forward(from: 0); })
+                                  ? () => setState(() => _currentPage++)
                                   : null,
                             ),
                           ],
                         ),
                       ),
                   ],
-                );
+                ));
               },
-              ),
+              )),
             ),
           ),
           ),
@@ -401,7 +377,6 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
   @override
   void dispose() {
     _searchController.dispose();
-    _staggerController.dispose();
     super.dispose();
   }
 }

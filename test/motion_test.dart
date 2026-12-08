@@ -8,11 +8,17 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/models/rappel.dart';
+import 'package:vigiconso/providers/follow_summary_provider.dart';
 import 'package:vigiconso/screens/alertes_screen.dart';
+import 'package:vigiconso/screens/follow_rappels_screen.dart';
+import 'package:vigiconso/screens/search_screen.dart';
 import 'package:vigiconso/screens/home_screen.dart';
 import 'package:vigiconso/screens/onboarding_screen.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
+import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 
 import 'helpers/fake_notifications.dart';
 import 'helpers/main_screen_harness.dart';
@@ -75,8 +81,165 @@ Widget _twoPages() => MaterialApp(
       ),
     );
 
+Widget _state(String key, String text) =>
+    MaterialApp(home: StateFade(stateKey: key, child: Text(text)));
+
+double _opacityOf(WidgetTester t, String text) => t
+    .widget<FadeTransition>(find
+        .ancestor(of: find.text(text), matching: find.byType(FadeTransition))
+        .first)
+    .opacity
+    .value;
+
 void main() {
   setUpMainScreenTests();
+
+  group('fondu entre états', () {
+    testWidgets('changement d\'état : fondu de 200 ms', (t) async {
+      await t.pumpWidget(_state('loading', 'ancien'));
+      await t.pumpWidget(_state('data', 'nouveau'));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(_opacityOf(t, 'nouveau'), inExclusiveRange(0, 1));
+      expect(find.text('ancien'), findsOneWidget);
+      await t.pump(const Duration(milliseconds: 110));
+      await t.pump();
+      expect(_opacityOf(t, 'nouveau'), 1);
+      expect(find.text('ancien'), findsNothing);
+    });
+
+    testWidgets('nouvelles données, même état : aucun fondu', (t) async {
+      await t.pumpWidget(_state('data', 'avant'));
+      await t.pumpWidget(_state('data', 'après'));
+      expect(find.text('avant'), findsNothing);
+      expect(_opacityOf(t, 'après'), 1);
+      expect(t.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('réduit : instantané', (t) async {
+      _reduceMotion(t);
+      await t.pumpWidget(_state('loading', 'ancien'));
+      await t.pumpWidget(_state('data', 'nouveau'));
+      await t.pump();
+      expect(find.text('ancien'), findsNothing);
+      expect(_opacityOf(t, 'nouveau'), 1);
+    });
+
+    testWidgets('recherche : liste vidée pendant le fondu, sans exception',
+        (t) async {
+      await http.runWithClient(() async {
+        await _pumpApp(t, const SearchScreen(initialQuery: 'produit'));
+        await settle(t);
+        expect(find.text('Produit 1'), findsOneWidget);
+        await t.tap(find.byTooltip('Effacer'));
+        await t.pump();
+        // L'ancienne liste construit de nouvelles cartes pendant sa sortie.
+        t.view.physicalSize = const Size(2400, 6000);
+        addTearDown(t.view.reset);
+        await t.pump(const Duration(milliseconds: 50));
+        expect(t.takeException(), isNull);
+        await settle(t);
+        expect(find.text('Produit 1'), findsNothing);
+        await _unmount(t);
+      },
+          () => MockClient((_) async => http.Response(
+              jsonEncode({
+                'results': [for (var i = 1; i <= 12; i++) _rappel(i)]
+              }),
+              200)));
+    });
+
+    testWidgets('liste d\'un suivi : pleine puis vide, actualisation conservée',
+        (t) async {
+      const follow = (isBrand: true, value: 'Marque');
+      var rappels = [for (var i = 1; i <= 8; i++) Rappel.fromJson(_rappel(i))];
+      final container = ProviderContainer(overrides: [
+        ...offlineTestOverrides(),
+        followRappelsProvider(follow)
+            .overrideWith((ref) async => (rappels: rappels, fromLocal: false)),
+      ]);
+      addTearDown(container.dispose);
+      await t.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const FollowRappelsScreen(follow: follow, title: 'Marque'),
+        ),
+      ));
+      await settle(t);
+      expect(find.text('Produit 1'), findsOneWidget);
+
+      rappels = [];
+      container.invalidate(followRappelsProvider(follow));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(t.takeException(), isNull);
+      await settle(t);
+      expect(find.text('Aucun rappel trouvé pour ce suivi'), findsOneWidget);
+      expect(find.text('Produit 1'), findsNothing);
+
+      // Le fondu est sous « tirer pour actualiser », qui répond toujours.
+      expect(
+          find.descendant(
+              of: find.byType(PullToRefresh), matching: find.byType(StateFade)),
+          findsOneWidget);
+      rappels = [Rappel.fromJson(_rappel(9))];
+      await t.fling(find.text('Aucun rappel trouvé pour ce suivi'),
+          const Offset(0, 400), 1000);
+      await settle(t);
+      await settle(t);
+      expect(find.text('Produit 9'), findsOneWidget);
+      await _unmount(t);
+    });
+  });
+
+  group('cœur de la fiche', () {
+    Future<void> openDetails(WidgetTester t, {required bool favorite}) async {
+      SharedPreferences.setMockInitialValues({
+        if (favorite) 'favorites': jsonEncode([_rappel(1)]),
+      });
+      await _pumpApp(t, RappelDetailsPage(rappel: _rappel(1)));
+      await t.pump();
+      await t.pump();
+    }
+
+    Finder heart(IconData icon) => find.descendant(
+        of: find.byType(AppBar), matching: find.byIcon(icon));
+
+    testWidgets('lecture initiale : aucune animation', (t) async {
+      await openDetails(t, favorite: true);
+      expect(heart(Icons.favorite), findsOneWidget);
+      expect(heart(Icons.favorite_border), findsNothing);
+      await _unmount(t);
+    });
+
+    testWidgets('au toucher : échelle et fondu', (t) async {
+      await openDetails(t, favorite: false);
+      await t.tap(find.byTooltip('Ajouter aux favoris'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      final scale = t.widget<ScaleTransition>(find
+          .ancestor(
+              of: heart(Icons.favorite),
+              matching: find.byType(ScaleTransition))
+          .first);
+      expect(scale.scale.value, inExclusiveRange(0.8, 1));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(scale.scale.value, 1);
+      expect(heart(Icons.favorite_border), findsNothing);
+      await _unmount(t);
+    });
+
+    testWidgets('au toucher, réduit : instantané', (t) async {
+      _reduceMotion(t);
+      await openDetails(t, favorite: false);
+      await t.tap(find.byTooltip('Ajouter aux favoris'));
+      await t.pump();
+      await t.pump();
+      expect(heart(Icons.favorite), findsOneWidget);
+      expect(heart(Icons.favorite_border), findsNothing);
+      await _unmount(t);
+    });
+  });
 
   group('règle de réduction', () {
     for (final (name, features, expected) in [

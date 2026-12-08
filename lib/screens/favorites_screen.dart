@@ -7,6 +7,7 @@ import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 import 'package:vigiconso/widgets/state_message.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {
@@ -101,6 +102,42 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   Widget build(BuildContext context) {
     final favoritesAsync = ref.watch(favoritesProvider);
     final count = favoritesAsync.value?.length;
+    final (state, content) = favoritesAsync.when<(String, Widget)>(
+      loading: () => (
+        'loading',
+        ListView.separated(
+          padding: _listPadding,
+          separatorBuilder: _separator,
+          itemCount: 4,
+          itemBuilder: (_, __) => const RappelCardShimmer(),
+        )
+      ),
+      error: (e, _) {
+        debugPrint('Favoris illisibles : $e');
+        return (
+          'error',
+          StateMessage(
+            icon: Icons.error_outline,
+            isError: true,
+            title: 'Impossible de lire vos favoris',
+            message: 'Réessayez.',
+            actionLabel: 'Réessayer',
+            actionIcon: Icons.refresh,
+            onAction: () => ref.invalidate(favoritesProvider),
+          )
+        );
+      },
+      data: (favorites) => favorites.isEmpty
+          ? (
+              'empty',
+              const StateMessage(
+                icon: Icons.favorite_border,
+                title: 'Aucun favori pour le moment',
+                message: 'Ajoutez des rappels depuis leur page détail.',
+              )
+            )
+          : ('data', _buildList([for (final r in favorites) r.toJson()])),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -115,33 +152,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
         ],
       ),
       body: ContentWidth(
-        child: favoritesAsync.when(
-          loading: () => ListView.separated(
-            padding: _listPadding,
-            separatorBuilder: _separator,
-            itemCount: 4,
-            itemBuilder: (_, __) => const RappelCardShimmer(),
-          ),
-          error: (e, _) {
-            debugPrint('Favoris illisibles : $e');
-            return StateMessage(
-              icon: Icons.error_outline,
-              isError: true,
-              title: 'Impossible de lire vos favoris',
-              message: 'Réessayez.',
-              actionLabel: 'Réessayer',
-              actionIcon: Icons.refresh,
-              onAction: () => ref.invalidate(favoritesProvider),
-            );
-          },
-          data: (favorites) => favorites.isEmpty
-              ? const StateMessage(
-                  icon: Icons.favorite_border,
-                  title: 'Aucun favori pour le moment',
-                  message: 'Ajoutez des rappels depuis leur page détail.',
-                )
-              : _buildList([for (final r in favorites) r.toJson()]),
-        ),
+        child: StateFade(stateKey: state, child: content),
       ),
     );
   }

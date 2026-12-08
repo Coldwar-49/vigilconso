@@ -23,6 +23,7 @@ import 'package:vigiconso/widgets/home/notifications_card.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_fade.dart';
 import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
@@ -245,7 +246,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final tt = Theme.of(context).textTheme;
 
     final Widget body;
+    // Type d'état affiché, pour le fondu.
+    var state = 'data';
     if (_isLoadingLatest) {
+      state = 'loading';
       body = Column(children: [
         for (var i = 0; i < 5; i++) ...[
           if (i > 0) const SizedBox(height: AppSpacing.sm),
@@ -253,6 +257,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ]);
     } else if (_latestError != null && _latestRappels.isEmpty) {
+      state = 'error';
       body = StateMessage(
         scrollable: false,
         icon: Icons.wifi_off_rounded,
@@ -266,7 +271,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     } else if (_latestRappels.isEmpty) {
       // Hors ligne, ne jamais affirmer qu'aucune alerte n'existe.
-      body = ref.watch(syncControllerProvider.select((s) => s.offline))
+      final offline =
+          ref.watch(syncControllerProvider.select((s) => s.offline));
+      state = offline ? 'offline' : 'empty';
+      body = offline
           ? const OfflineEmptyState(limitedTo30Days: false, scrollable: false)
           : const StateMessage(
               scrollable: false,
@@ -313,7 +321,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        body,
+        StateFade(stateKey: state, child: body),
         const SizedBox(height: AppSpacing.md),
         AppButton(
           label: 'Voir tous les rappels',

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/providers/rappel_provider.dart';
 import 'package:vigiconso/screens/rappel_screen.dart';
@@ -102,6 +103,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Réessayer'), findsOneWidget);
+    await tester.pump(kFadeDuration); // fin du fondu depuis le squelette
     expect(find.byType(RappelCardShimmer), findsNothing);
     expect(notifier.refreshCalls, 1);
 

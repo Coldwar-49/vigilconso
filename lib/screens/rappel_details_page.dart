@@ -29,6 +29,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   bool _isFullScreenImage = false;
   String? _fullScreenImageUrl;
   bool _isFavorite = false;
+  // Le cœur ne s'anime qu'après un appui, pas à la lecture initiale.
+  bool _animateFavorite = false;
   late final PageController _imagePageController;
   int _currentImagePage = 0;
 
@@ -64,7 +66,10 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         .read(favoritesProvider.notifier)
         .toggle(Map<String, dynamic>.from(widget.rappel));
     if (mounted) {
-      setState(() => _isFavorite = fav);
+      setState(() {
+        _isFavorite = fav;
+        _animateFavorite = true;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_isFavorite ? 'Ajouté aux favoris' : 'Retiré des favoris'),
@@ -131,10 +136,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
               title: const Text('Détail du rappel'),
               actions: [
                 IconButton(
-                  icon: Icon(
-                    _isFavorite ? Icons.favorite : Icons.favorite_border,
-                    color: _isFavorite ? Theme.of(context).colorScheme.primary : null,
-                  ),
+                  icon: _buildFavoriteIcon(),
                   tooltip: _isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
                   onPressed: _toggleFavorite,
                 ),
@@ -157,6 +159,26 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                 child: ContentWidth(child: _buildBody(imageUrls)),
               ),
             ),
+    );
+  }
+
+  Widget _buildFavoriteIcon() {
+    return AnimatedSwitcher(
+      duration: _animateFavorite && !reduceMotionOf(context)
+          ? kFadeDuration
+          : Duration.zero,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
+          child: child,
+        ),
+      ),
+      child: Icon(
+        _isFavorite ? Icons.favorite : Icons.favorite_border,
+        key: ValueKey(_isFavorite),
+        color: _isFavorite ? Theme.of(context).colorScheme.primary : null,
+      ),
     );
   }
 
