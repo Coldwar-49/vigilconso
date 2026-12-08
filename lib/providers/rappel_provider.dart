@@ -88,5 +88,8 @@ class RappelNotifier extends AsyncNotifier<List<Rappel>> {
   }
 }
 
+// Pas de réessai automatique : il relancerait build(), donc « all », par-dessus
+// la catégorie demandée.
 final rappelServiceProvider =
-    AsyncNotifierProvider<RappelNotifier, List<Rappel>>(RappelNotifier.new);
+    AsyncNotifierProvider<RappelNotifier, List<Rappel>>(RappelNotifier.new,
+        retry: (_, __) => null);

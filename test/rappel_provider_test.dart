@@ -86,4 +86,35 @@ void main() {
       }, () => MockClient((_) async => fail('aucune requête attendue')));
     });
   });
+
+  test('WR-03 : les deux requêtes échouent puis le réseau revient, '
+      'la catégorie demandée reste en erreur', () async {
+    SharedPreferences.setMockInitialValues({});
+    var online = false;
+    var requests = 0;
+    await http.runWithClient(() async {
+      final container = ProviderContainer(overrides: offlineTestOverrides());
+      addTearDown(container.dispose);
+      // Comme à l'ouverture de l'écran : build() charge « all » et refresh()
+      // demande la catégorie pendant ce chargement.
+      container.listen(rappelServiceProvider, (_, __) {});
+      await container
+          .read(rappelServiceProvider.notifier)
+          .refresh(categoryKey: 'alimentation');
+      final failedRequests = requests;
+      online = true;
+      // Les premiers réessais automatiques tomberaient à 200 et 600 ms.
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      final state = container.read(rappelServiceProvider);
+      expect(requests, failedRequests);
+      expect(state.isLoading, isFalse);
+      expect(state.hasError, isTrue);
+    },
+        () => MockClient((_) async {
+              requests++;
+              if (!online) throw http.ClientException('offline');
+              return http.Response(
+                  '{"results": [{"id": 1, "libelle": "autre catégorie"}]}', 200);
+            }));
+  });
 }
