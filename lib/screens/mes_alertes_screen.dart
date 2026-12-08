@@ -137,10 +137,15 @@ class _MesAlertesScreenState extends ConsumerState<MesAlertesScreen> {
           child: ContentWidth(
             child: PullToRefresh(
               onRefresh: () async {
-                await Future.wait([
-                  ref.read(syncControllerProvider.notifier).sync(force: true),
-                  ref.refresh(alertesRappelsProvider.future),
-                ]);
+                try {
+                  await Future.wait([
+                    ref.read(syncControllerProvider.notifier).sync(force: true),
+                    ref.refresh(alertesRappelsProvider.future),
+                  ]);
+                } catch (e) {
+                  // L'état d'erreur du provider s'affiche déjà à l'écran.
+                  debugPrint('Actualisation du Fil : $e');
+                }
               },
               child: content,
             ),
