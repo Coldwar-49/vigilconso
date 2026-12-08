@@ -12,7 +12,7 @@ Version web : https://coldwar-49.github.io/vigilconso/
 
 - Rappels par catégorie, avec fiche détaillée (photos, risques, lots, dates clés, lien officiel, partage)
 - Recherche dans toutes les catégories, avec suggestions de marques et historique
-- Filtres (niveau de risque, dates, marque, lu / non lu) et tri
+- Filtres (dates, marque, lu / non lu) et tri
 - Favoris enregistrés sur l'appareil
 - Alertes : suivi de marques et de catégories, avec un fil dédié
 - Notifications push via OneSignal (Android et iOS)
