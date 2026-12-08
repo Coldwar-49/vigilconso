@@ -221,14 +221,16 @@ class _SummarySkeleton extends StatelessWidget {
     return const AppCard(
       margin: EdgeInsets.zero,
       padding: EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        children: [
-          bar,
-          SizedBox(height: AppSpacing.lg),
-          bar,
-          SizedBox(height: AppSpacing.lg),
-          bar,
-        ],
+      child: ShimmerLoading(
+        child: Column(
+          children: [
+            bar,
+            SizedBox(height: AppSpacing.lg),
+            bar,
+            SizedBox(height: AppSpacing.lg),
+            bar,
+          ],
+        ),
       ),
     );
   }

@@ -38,15 +38,20 @@ class OfflineLimitNotice extends StatelessWidget {
 
 /// État vide neutre hors ligne (jamais « Aucun rappel »).
 class OfflineEmptyState extends StatelessWidget {
-  const OfflineEmptyState({super.key, this.limitedTo30Days = true});
+  const OfflineEmptyState(
+      {super.key, this.limitedTo30Days = true, this.scrollable = true});
 
   final bool limitedTo30Days;
+
+  /// Voir [StateMessage.scrollable].
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
     // StateMessage défile sur toute la surface : le geste d'actualisation
     // répond partout, pas seulement sur le texte.
     return StateMessage(
+      scrollable: scrollable,
       icon: Icons.cloud_off,
       title: 'Aucun résultat dans les données hors ligne',
       message: limitedTo30Days

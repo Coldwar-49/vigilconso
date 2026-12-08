@@ -16,13 +16,14 @@ import 'package:vigiconso/screens/search_screen.dart';
 import 'package:vigiconso/services/alerts_notifier.dart';
 import 'package:vigiconso/services/sync_service.dart';
 import 'package:vigiconso/widgets/home/latest_alert_card.dart';
+import 'package:vigiconso/widgets/shimmer_loading.dart';
 
 import 'helpers/fake_notifications.dart';
 import 'helpers/offline_overrides.dart';
 import 'helpers/subscription_seed.dart';
 import 'helpers/test_database.dart';
 
-const _errorText = 'Impossible de charger les alertes.';
+const _errorText = 'Impossible de charger les alertes';
 
 Map<String, dynamic> _rec(int id, String libelle) => {
       'id': id,
@@ -76,8 +77,6 @@ Future<void> _drain(WidgetTester t) async {
   await t.pump(const Duration(seconds: 20));
 }
 
-bool _isAlertShimmer(Widget w) => w.runtimeType.toString() == '_AlertCardShimmer';
-
 void main() {
   setUpAll(() => initializeDateFormatting('fr_FR'));
   setUp(() {
@@ -93,7 +92,7 @@ void main() {
       final pending = Completer<http.Response>();
       await http.runWithClient(() async {
         await _pumpHome(t, size);
-        expect(find.byWidgetPredicate(_isAlertShimmer), findsWidgets);
+        expect(find.byType(RappelCardShimmer), findsWidgets);
         expect(find.text(_errorText), findsNothing);
         expect(t.takeException(), isNull);
         pending.complete(http.Response('{"results": []}', 200));
@@ -144,7 +143,9 @@ void main() {
   double top(WidgetTester t, String text) => t.getTopLeft(find.text(text)).dy;
 
   Future<void> pull(WidgetTester t) async {
-    await t.fling(find.byType(CustomScrollView), const Offset(0, 400), 1000);
+    // Départ sur un titre : un fling synthétique parti d'un bouton n'arme pas
+    // l'indicateur.
+    await t.fling(find.text('Dernières alertes'), const Offset(0, 400), 1000);
     await t.pump(const Duration(milliseconds: 100));
     await t.pump(const Duration(seconds: 1));
     await t.pump(const Duration(seconds: 1));
@@ -156,7 +157,7 @@ void main() {
       await _pumpHome(t, tall);
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text(_errorText), findsOneWidget);
-      expect(find.text('Aucune alerte disponible.'), findsNothing);
+      expect(find.text('Aucune alerte disponible'), findsNothing);
       await _drain(t);
     }, () => MockClient((_) async => http.Response('panne', 500)));
   });

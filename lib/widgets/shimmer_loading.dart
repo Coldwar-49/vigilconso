@@ -131,38 +131,3 @@ class RappelCardShimmer extends StatelessWidget {
     );
   }
 }
-
-/// Carte shimmer pour la section "Dernières alertes" (home_screen.dart)
-class HomeAlertShimmer extends StatelessWidget {
-  const HomeAlertShimmer({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ShimmerLoading(
-      child: AppCard(
-        color: Theme.of(context).colorScheme.surface,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            const ShimmerBox(width: 64, height: 64, borderRadius: AppRadius.md),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const ShimmerBox(width: double.infinity, height: 13),
-                  const SizedBox(height: AppSpacing.sm),
-                  ShimmerBox(
-                      width: MediaQuery.of(context).size.width * 0.3,
-                      height: 11),
-                  const SizedBox(height: AppSpacing.sm),
-                  const ShimmerBox(width: 70, height: 11),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

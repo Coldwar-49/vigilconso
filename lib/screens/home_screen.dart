@@ -20,8 +20,10 @@ import 'package:vigiconso/widgets/home/follow_summary_section.dart';
 import 'package:vigiconso/widgets/home/home_header_delegate.dart';
 import 'package:vigiconso/widgets/home/latest_alert_card.dart';
 import 'package:vigiconso/widgets/home/notifications_card.dart';
+import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
 /// Défilement à partir duquel le bouton de retour en haut apparaît.
@@ -102,7 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (stale()) return;
       setState(() {
         _isLoadingLatest = false;
-        _latestError = 'Impossible de charger les alertes.';
+        _latestError = 'Impossible de charger les alertes';
       });
     }
   }
@@ -243,20 +245,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body = Column(children: [
         for (var i = 0; i < 5; i++) ...[
           if (i > 0) const SizedBox(height: AppSpacing.sm),
-          const _AlertCardShimmer(),
+          const RappelCardShimmer(),
         ],
       ]);
     } else if (_latestError != null && _latestRappels.isEmpty) {
-      body = Column(children: [
-        Text(_latestError!, style: tt.bodyMedium?.copyWith(color: cs.error)),
-        const SizedBox(height: AppSpacing.xs),
-        Text('Vérifiez votre connexion, puis réessayez.', style: tt.bodySmall),
-      ]);
+      body = StateMessage(
+        scrollable: false,
+        icon: Icons.wifi_off_rounded,
+        isError: true,
+        title: _latestError!,
+        message: 'Vérifiez votre connexion, puis réessayez.',
+        actionLabel: 'Réessayer',
+        actionIcon: Icons.refresh,
+        actionLoading: _refreshing,
+        onAction: _onRefreshPressed,
+      );
     } else if (_latestRappels.isEmpty) {
-      body = Column(children: [
-        Text('Aucune alerte disponible.', style: tt.bodyMedium),
-        Text('Tirez vers le bas pour actualiser.', style: tt.bodySmall),
-      ]);
+      // Hors ligne, ne jamais affirmer qu'aucune alerte n'existe.
+      body = ref.watch(syncControllerProvider.select((s) => s.offline))
+          ? const OfflineEmptyState(limitedTo30Days: false, scrollable: false)
+          : const StateMessage(
+              scrollable: false,
+              icon: Icons.notifications_none_outlined,
+              title: 'Aucune alerte disponible',
+              message: 'Tirez vers le bas pour actualiser.',
+            );
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -336,42 +349,5 @@ class _KeepAliveState extends State<_KeepAlive>
   Widget build(BuildContext context) {
     super.build(context);
     return widget.child;
-  }
-}
-
-/// Squelette d'une dernière alerte, à la géométrie de [LatestAlertCard].
-class _AlertCardShimmer extends StatelessWidget {
-  const _AlertCardShimmer();
-
-  @override
-  Widget build(BuildContext context) {
-    return const ShimmerLoading(
-      child: AppCard(
-        margin: EdgeInsets.zero,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ShimmerBox(
-                width: kLatestAlertThumbSize, height: kLatestAlertThumbSize),
-            SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ShimmerBox(width: double.infinity, height: AppSpacing.lg),
-                  SizedBox(height: AppSpacing.xs),
-                  ShimmerBox(
-                      width: kLatestAlertThumbSize * 1.5,
-                      height: AppSpacing.md),
-                  SizedBox(height: AppSpacing.xs),
-                  ShimmerBox(
-                      width: kLatestAlertThumbSize, height: AppSpacing.sm),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

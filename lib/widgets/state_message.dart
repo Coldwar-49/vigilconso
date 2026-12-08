@@ -15,6 +15,7 @@ class StateMessage extends StatelessWidget {
     this.actionLabel,
     this.actionIcon,
     this.onAction,
+    this.actionLoading = false,
     this.actionVariant = AppButtonVariant.secondary,
     this.isError = false,
     this.scrollable = true,
@@ -26,6 +27,7 @@ class StateMessage extends StatelessWidget {
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
+  final bool actionLoading;
   final AppButtonVariant actionVariant;
   final bool isError;
   final bool scrollable;
@@ -67,6 +69,7 @@ class StateMessage extends StatelessWidget {
             label: label,
             icon: actionIcon,
             variant: actionVariant,
+            loading: actionLoading,
             onPressed: onAction,
           ),
         ],
