@@ -276,6 +276,24 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                   if (ref.watch(listFromLocalProvider) || isOffline) {
                     return const OfflineEmptyState(limitedTo30Days: false);
                   }
+                  // La catégorie a des rappels : seule la recherche les écarte.
+                  if (_searchQuery.isNotEmpty && rappels.isNotEmpty) {
+                    return StateMessage(
+                      icon: Icons.search_off_rounded,
+                      title: 'Aucun résultat pour « $_searchQuery »',
+                      message:
+                          'Aucun des rappels chargés dans la catégorie « ${widget.categoryTitle} » ne correspond. D\'autres rappels peuvent exister.',
+                      actionLabel: 'Effacer la recherche',
+                      actionIcon: Icons.clear,
+                      onAction: () {
+                        _searchController.clear();
+                        setState(() {
+                          _searchQuery = '';
+                          _currentPage = 0;
+                        });
+                      },
+                    );
+                  }
                   return StateMessage(
                     icon: Icons.search_off_rounded,
                     title: 'Aucun rappel trouvé',

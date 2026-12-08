@@ -9,10 +9,12 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/models/rappel.dart';
+import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/providers/rappel_provider.dart';
 import 'package:vigiconso/screens/categories_screen.dart';
 import 'package:vigiconso/screens/rappel_screen.dart';
 import 'package:vigiconso/widgets/filter_panel.dart';
+import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 
 import 'helpers/offline_overrides.dart';
@@ -50,12 +52,13 @@ Future<_Notifier> _pumpList(
   int count = 0,
   bool fails = false,
   double textScale = 1,
+  bool offline = false,
 }) async {
   final notifier = _Notifier(count: count, fails: fails);
   await t.pumpWidget(ProviderScope(
     retry: (_, __) => null,
     overrides: [
-      ...offlineTestOverrides(),
+      ...offlineTestOverrides(initial: SyncStatus(offline: offline)),
       rappelServiceProvider.overrideWith(() => notifier),
     ],
     child: MaterialApp(
@@ -247,6 +250,59 @@ void main() {
         (t) async {
       _setView(t, const Size(360, 640));
       await _pumpList(t, count: 11, textScale: 2);
+      expect(t.takeException(), isNull);
+    });
+  });
+
+  group('recherche sans résultat', () {
+    Future<void> search(WidgetTester t) async {
+      await t.enterText(find.byType(TextField), 'zzz');
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('ne prétend pas que la catégorie est vide', (t) async {
+      await _pumpList(t, count: 3);
+      await search(t);
+      expect(find.text('Aucun résultat pour « zzz »'), findsOneWidget);
+      expect(
+          find.text('Aucun des rappels chargés dans la catégorie « Cat » ne '
+              'correspond. D\'autres rappels peuvent exister.'),
+          findsOneWidget);
+      expect(find.textContaining('Aucun rappel dans la catégorie'),
+          findsNothing);
+    });
+
+    testWidgets('« Effacer la recherche » réaffiche les rappels', (t) async {
+      _setView(t, const Size(360, 800));
+      await _pumpList(t, count: 3);
+      await search(t);
+      await t.tap(find.text('Effacer la recherche'));
+      await t.pumpAndSettle();
+      expect(t.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(find.text('3 résultats'), findsOneWidget);
+      expect(find.byType(RappelCard), findsNWidgets(3));
+    });
+
+    testWidgets('catégorie vide avec saisie : message de la catégorie',
+        (t) async {
+      await _pumpList(t);
+      await search(t);
+      expect(find.text('Aucun rappel trouvé'), findsOneWidget);
+      expect(find.text('Rafraîchir'), findsOneWidget);
+      expect(find.text('Effacer la recherche'), findsNothing);
+    });
+
+    testWidgets('hors ligne : état hors ligne inchangé', (t) async {
+      await _pumpList(t, count: 3, offline: true);
+      await search(t);
+      expect(find.byType(OfflineEmptyState), findsOneWidget);
+      expect(find.text('Effacer la recherche'), findsNothing);
+    });
+
+    testWidgets('360 x 640 et 200 % : aucune exception', (t) async {
+      _setView(t, const Size(360, 640));
+      await _pumpList(t, count: 3, textScale: 2);
+      await search(t);
       expect(t.takeException(), isNull);
     });
   });
