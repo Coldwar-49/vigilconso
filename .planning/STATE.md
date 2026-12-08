@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
 status: executing
-stopped_at: Completed 09-07-PLAN.md
-last_updated: "2026-12-08T15:09:12.497Z"
-last_activity: 2026-12-08 -- Plan 09-07 complete
+stopped_at: Completed 09-08-PLAN.md
+last_updated: "2026-12-08T15:20:52.341Z"
+last_activity: 2026-12-08
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 25
-  completed_plans: 24
-  percent: 50
+  completed_plans: 25
+  percent: 75
 ---
 
 # Project State: VigilConso v2.1
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 9
-Plan: 7 of 8 complete
-Status: Ready to execute
-Last activity: 2026-12-08 -- Plan 09-07 complete
+Plan: 8 of 8 complete
+Status: Plans de la phase 9 terminés, vérification de phase à faire
+Last activity: 2026-12-08 -- Plan 09-08 complete
 
-Progress: [██████████] 96%
+Progress: [██████████] 100%
 
 ## Workflow
 
@@ -75,6 +75,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 09]: 09-05 : recherche restylée ; SCRN-01 Pending jusqu'à 09-08
 - [Phase 09]: 09-06 : fiche détail restylée ; ligne « Conditionnement » retirée (clé absente de l'API)
 - [Phase 09]: 09-07 : Fil, suivi, abonnements et favoris restylés ; OfflineEmptyState défile sur toute la surface ; favoritesProvider sans réessai automatique
+- [Phase 09]: 09-08 : scanner, À propos, Contact et onboarding restylés ; porte de phase verte (764 tests) ; constats antérieurs dans deferred-items.md de la phase 9
 
 ### Blockers/Concerns
 
@@ -95,6 +96,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-08T15:09:12.480Z
-Stopped at: Completed 09-07-PLAN.md
-Next: 09-08-PLAN.md
+Last session: 2026-12-08T15:20:52.323Z
+Stopped at: Completed 09-08-PLAN.md
+Next: vérification de la phase 9, puis phase 10
