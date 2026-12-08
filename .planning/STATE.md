@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
-status: ready_to_plan
-stopped_at: Phase 9.1 complete (3/3) — ready to discuss Phase 10
-last_updated: 2026-12-08T17:01:11.045Z
+status: executing
+stopped_at: Completed 10-01-PLAN.md
+last_updated: "2026-12-08T17:18:30.784Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 28
-  completed_plans: 28
+  total_plans: 33
+  completed_plans: 29
   percent: 80
 ---
 
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 10
-Plan: Not started
-Status: Ready to plan
+Plan: 1/5 terminé (suivant : 10-02)
+Status: Executing
 Last activity: 2026-12-08
 
-Progress: [██████████] 100%
+Progress: [█████████░] 88%
 
 ## Workflow
 
@@ -79,6 +79,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 09.1]: 09.1-01 : risques et consignes séparés sur « | » seulement ; badge de danger neutre, niveaux et filtre supprimés ; RiskColors réservé au scan
 - [Phase 09.1]: 09.1-02 : lots, codes-barres et dates tirés de identification_produits (valeur brute si non reconnue) ; liens http/https ouverts sans canLaunchUrl, message si échec ; à contrôler sur Android 11+
 - [Phase 09.1]: 09.1-03 : « Actualiser » dans la barre de la liste par catégorie ; une recherche sans résultat ne déclare plus la catégorie vide
+- [Phase 10]: 10-01 : catégories et dates mises en forme par display_labels.dart ; POLISH-02 reste Pending jusqu'à 10-05
 
 ### Blockers/Concerns
 
@@ -99,6 +100,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-08T16:48:26.558Z
-Stopped at: Completed 09.1-03-PLAN.md
-Next: vérification de la phase 09.1, puis phase 10
+Last session: 2026-12-08T17:18:30.765Z
+Stopped at: Completed 10-01-PLAN.md
+Next: exécuter 10-02-PLAN.md
