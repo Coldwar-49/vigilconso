@@ -54,12 +54,12 @@ class ScanResultView extends StatelessWidget {
   }
 
   List<Widget> _content(BuildContext context, Color color) {
-    final body = Theme.of(context).textTheme.bodyLarge!.copyWith(height: 1.5);
+    final tt = Theme.of(context).textTheme;
+    final body = tt.bodyLarge;
     switch (result.outcome) {
       case ScanOutcome.incomplete:
         return [
-          Text('Vérification incomplète hors ligne',
-              style: body.copyWith(fontWeight: FontWeight.bold)),
+          Text('Vérification incomplète hors ligne', style: tt.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           Text(
               'Les rappels de plus de 30 jours ne sont pas disponibles sans connexion. Reconnectez-vous pour une vérification complète.',
@@ -83,35 +83,58 @@ class ScanResultView extends StatelessWidget {
               style: body),
         ];
       case ScanOutcome.recalled:
-        final widgets = <Widget>[
-          Text('⚠️ ATTENTION: Produit rappelé!',
-              style: body.copyWith(color: color, fontWeight: FontWeight.bold)),
-          Text('Code-barres: ${result.gtin}', style: body),
+        return [
+          Text('ATTENTION: Produit rappelé!',
+              style: tt.titleMedium?.copyWith(color: color)),
+          Text('Code-barres : ${result.gtin}', style: body),
+          if (result.fromLocal)
+            Text('(données hors ligne)',
+                style: tt.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          for (final item in result.recalls)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: _recallCard(context, item),
+            ),
+          if (result.totalCount > 5) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text('${result.totalCount - 5} autres rappels trouvés.',
+                style: tt.bodyMedium),
+          ],
         ];
-        if (result.fromLocal) {
-          widgets.add(Text('(données hors ligne)',
-              style: body.copyWith(fontStyle: FontStyle.italic)));
-        }
-        for (var i = 0; i < result.recalls.length; i++) {
-          final item = result.recalls[i];
-          final url = item['lien_vers_la_fiche_rappel']?.toString() ?? '';
-          widgets.add(const SizedBox(height: AppSpacing.md));
-          widgets.add(Text(
-            '--- Rappel ${i + 1} ---\n'
-            'Produit: ${item['libelle'] ?? item['modeles_ou_references'] ?? 'Non spécifié'}\n'
-            'Marque: ${item['marque_produit'] ?? 'Non spécifiée'}\n'
-            'Raison: ${item['motif_rappel'] ?? 'Non spécifiée'}\n'
-            'Date: ${item['date_publication'] ?? 'Non spécifiée'}'
-            '${url.isNotEmpty ? '\nPlus d\'infos: $url' : ''}',
-            style: body.copyWith(color: color),
-          ));
-        }
-        if (result.totalCount > 5) {
-          widgets.add(const SizedBox(height: AppSpacing.md));
-          widgets.add(Text('NB: ${result.totalCount - 5} autres rappels trouvés.',
-              style: body));
-        }
-        return widgets;
     }
+  }
+
+  /// Texte en couleur normale : seuls l'en-tête, l'icône et la bordure du
+  /// résultat portent le rouge.
+  Widget _recallCard(BuildContext context, Map<String, dynamic> item) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final detail = tt.bodyMedium?.copyWith(color: cs.onSurface);
+    final url = item['lien_vers_la_fiche_rappel']?.toString() ?? '';
+    return AppCard(
+      margin: EdgeInsets.zero,
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                '${item['libelle'] ?? item['modeles_ou_references'] ?? 'Non spécifié'}',
+                style: tt.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
+            Text('Marque : ${item['marque_produit'] ?? 'Non spécifiée'}',
+                style: detail),
+            Text('Raison : ${item['motif_rappel'] ?? 'Non spécifiée'}',
+                style: detail),
+            Text('Date : ${item['date_publication'] ?? 'Non spécifiée'}',
+                style: detail),
+            if (url.isNotEmpty)
+              SelectableText(url,
+                  style: tt.bodySmall?.copyWith(color: cs.primary)),
+          ],
+        ),
+      ),
+    );
   }
 }

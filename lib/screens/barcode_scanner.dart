@@ -100,24 +100,52 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
       final result = await Navigator.push<String?>(
         context,
         MaterialPageRoute(
-          builder: (context) => Scaffold(
-            appBar: AppBar(
-              title: const Text('Scanner le code-barres'),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => Navigator.pop(context, null),
+          builder: (context) {
+            final cs = Theme.of(context).colorScheme;
+            final tt = Theme.of(context).textTheme;
+            return Scaffold(
+              appBar: AppBar(
+                title: const Text('Scanner le code-barres'),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.pop(context, null),
+                ),
               ),
-            ),
-            body: MobileScanner(
-              controller: _controller,
-              onDetect: (capture) {
-                final barcodes = capture.barcodes;
-                if (barcodes.isNotEmpty && barcodes.first.rawValue != null) {
-                  Navigator.pop(context, barcodes.first.rawValue);
-                }
-              },
-            ),
-          ),
+              body: Stack(
+                // L'aperçu occupe tout l'écran, même avant le démarrage.
+                fit: StackFit.expand,
+                children: [
+                  MobileScanner(
+                    controller: _controller,
+                    onDetect: (capture) {
+                      final barcodes = capture.barcodes;
+                      if (barcodes.isNotEmpty &&
+                          barcodes.first.rawValue != null) {
+                        Navigator.pop(context, barcodes.first.rawValue);
+                      }
+                    },
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      color: cs.surface,
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: SafeArea(
+                        top: false,
+                        child: Text(
+                          'Placez le code-barres devant la caméra',
+                          style: tt.bodyLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       );
 
@@ -189,27 +217,31 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 if (_isLoading)
-                  const Column(
-                    children: [
-                      CircularProgressIndicator(),
-                      SizedBox(height: AppSpacing.xl),
-                      Text('Consultation de la base de rappels...'),
-                    ],
+                  AppCard(
+                    margin: EdgeInsets.zero,
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          'Consultation de la base de rappels...',
+                          style: tt.bodyLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
                 if (!_isLoading && _result != null)
                   ScanResultView(result: _result!),
                 if (!_isLoading && _result == null)
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
+                  SizedBox(
                     width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: cs.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      border: Border.all(color: cs.outlineVariant),
-                    ),
-                    child: Text(
-                      _statusMessage,
-                      style: tt.bodyLarge?.copyWith(height: 1.5),
+                    child: AppCard(
+                      margin: EdgeInsets.zero,
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Text(_statusMessage, style: tt.bodyLarge),
                     ),
                   ),
                 const SizedBox(height: AppSpacing.xxxl),
