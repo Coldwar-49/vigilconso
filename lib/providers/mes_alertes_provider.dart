@@ -34,7 +34,8 @@ final alertesRappelsProvider = FutureProvider<List<Rappel>>((ref) async {
         ref.read(filFromLocalProvider.notifier).set(fromLocal),
   );
   return results.map(Rappel.fromJson).toList();
-});
+  // Pas de réessai automatique : il garderait le squelette au lieu de l'erreur.
+}, retry: (_, __) => null);
 
 /// Rappels filtered by user subscriptions (brand OR category match).
 final mesAlertesProvider = Provider<AsyncValue<List<Rappel>>>((ref) {
