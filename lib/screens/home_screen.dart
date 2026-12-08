@@ -164,8 +164,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _scrollToTop() {
+    if (reduceMotionOf(context)) {
+      _scrollController.jumpTo(0);
+      return;
+    }
     _scrollController.animateTo(0,
-        duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+        duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
   }
 
   @override

@@ -45,8 +45,12 @@ void main() {
 
   test('transitions de page', () {
     final b = AppTheme.light.pageTransitionsTheme.builders;
-    expect(b[TargetPlatform.windows], isA<FadeUpwardsPageTransitionsBuilder>());
-    expect(b[TargetPlatform.android], isA<CupertinoPageTransitionsBuilder>());
+    PageTransitionsBuilder wrapped(TargetPlatform p) =>
+        (b[p]! as ReducibleTransitionsBuilder).delegate;
+    expect(wrapped(TargetPlatform.windows),
+        isA<FadeUpwardsPageTransitionsBuilder>());
+    expect(wrapped(TargetPlatform.android),
+        isA<CupertinoPageTransitionsBuilder>());
   });
 
   test('typographie Inter, 11 px minimum', () {

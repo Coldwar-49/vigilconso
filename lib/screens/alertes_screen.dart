@@ -22,24 +22,35 @@ class AlertesScreen extends ConsumerStatefulWidget {
 }
 
 class _AlertesScreenState extends ConsumerState<AlertesScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final _addBrandController = TextEditingController();
-  late final TabController _tabController;
+  TabController? _tabController;
+  bool? _reduceMotion;
 
+  // La durée d'un TabController est fixée à sa création : il est recréé, sur le
+  // même onglet, quand le réglage d'animation change.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = reduceMotionOf(context);
+    if (reduce == _reduceMotion) return;
+    _reduceMotion = reduce;
+    final previous = _tabController;
     _tabController = TabController(
       length: 2,
       vsync: this,
-      initialIndex: ref.read(navigationProvider).alertesSubTab?.index ?? 0,
+      initialIndex: previous?.index ??
+          ref.read(navigationProvider).alertesSubTab?.index ??
+          0,
+      animationDuration: reduce ? Duration.zero : null,
     );
+    previous?.dispose();
   }
 
   @override
   void dispose() {
     _addBrandController.dispose();
-    _tabController.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
@@ -242,7 +253,7 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
     ref.listen(navigationProvider, (prev, next) {
       final sub = next.alertesSubTab;
       if (next.tab == kAlertesTabIndex && sub != null) {
-        _tabController.animateTo(sub.index);
+        _tabController?.animateTo(sub.index);
       }
     });
     return Scaffold(

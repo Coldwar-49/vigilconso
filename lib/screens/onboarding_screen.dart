@@ -44,6 +44,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
+  void _nextPage() {
+    if (reduceMotionOf(context)) {
+      _ctrl.jumpToPage(_currentPage + 1);
+      return;
+    }
+    _ctrl.nextPage(
+        duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+  }
+
   @override
   void dispose() {
     _ctrl.dispose();
@@ -83,7 +92,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(_pages.length, (i) => AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
+                duration: reduceMotionOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 250),
                 margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 width: _currentPage == i ? 24 : 8,
                 height: 8,
@@ -101,9 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: AppButton(
               label: isLast ? 'Commencer' : 'Suivant',
               expand: true,
-              onPressed: isLast
-                  ? _finish
-                  : () => _ctrl.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeInOut),
+              onPressed: isLast ? _finish : _nextPage,
             ),
           ),
           const SizedBox(height: AppSpacing.xl),

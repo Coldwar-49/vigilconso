@@ -284,7 +284,9 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(imageUrls.length, (i) => AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
+              duration: reduceMotionOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 250),
               margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
               width: _currentImagePage == i ? 14 : 7,
               height: 7,

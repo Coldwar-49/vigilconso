@@ -1,9 +1,61 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:vigiconso/design/app_typography.dart';
+import 'package:vigiconso/design/motion.dart';
 import 'package:vigiconso/design/risk.dart';
 import 'package:vigiconso/design/tokens/app_colors.dart';
 import 'package:vigiconso/design/tokens/app_spacing.dart';
+
+/// Transition de [delegate], sans aucun mouvement si l'utilisateur le demande.
+/// Le geste de retour de [delegate] reste en place.
+class ReducibleTransitionsBuilder extends PageTransitionsBuilder {
+  const ReducibleTransitionsBuilder(this.delegate);
+
+  final PageTransitionsBuilder delegate;
+
+  @override
+  Duration get transitionDuration => delegate.transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration => delegate.reverseTransitionDuration;
+
+  // Sinon la page précédente suivrait encore la transition Cupertino.
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition {
+    final inner = delegate.delegatedTransition;
+    if (inner == null) return null;
+    return (context, animation, secondaryAnimation, allowSnapshotting, child) =>
+        reduceMotionOf(context)
+            ? child
+            : inner(context, animation, secondaryAnimation, allowSnapshotting,
+                child);
+  }
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (!reduceMotionOf(context)) {
+      return delegate.buildTransitions<T>(
+          route, context, animation, secondaryAnimation, child);
+    }
+    // Retour : la page quittée disparaît aussitôt, au lieu de rester figée le
+    // temps de la transition. Pendant le geste, elle reste affichée.
+    final leaving = animation.status == AnimationStatus.reverse &&
+        !route.popGestureInProgress;
+    return delegate.buildTransitions<T>(
+      route,
+      context,
+      leaving ? kAlwaysDismissedAnimation : kAlwaysCompleteAnimation,
+      kAlwaysDismissedAnimation,
+      child,
+    );
+  }
+}
 
 /// Thèmes clair et sombre de VigilConso, construits par une seule fonction.
 abstract final class AppTheme {
@@ -107,11 +159,16 @@ abstract final class AppTheme {
       extensions: <ThemeExtension<dynamic>>[risk],
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
-          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
-          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android:
+              ReducibleTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+          TargetPlatform.iOS:
+              ReducibleTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+          TargetPlatform.windows:
+              ReducibleTransitionsBuilder(FadeUpwardsPageTransitionsBuilder()),
+          TargetPlatform.linux:
+              ReducibleTransitionsBuilder(FadeUpwardsPageTransitionsBuilder()),
+          TargetPlatform.macOS:
+              ReducibleTransitionsBuilder(CupertinoPageTransitionsBuilder()),
         },
       ),
       appBarTheme: AppBarTheme(

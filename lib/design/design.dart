@@ -1,5 +1,6 @@
 export 'app_theme.dart';
 export 'app_typography.dart';
+export 'motion.dart';
 export 'risk.dart';
 export 'tokens/app_colors.dart';
 export 'tokens/app_spacing.dart';
