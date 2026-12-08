@@ -55,12 +55,11 @@ class RappelCardLayout extends StatelessWidget {
     final url = imageUrl;
     final published = date;
     final risk = riskText;
+    final large = largeTextOf(context);
+    final badge =
+        risk == null || risk.isEmpty ? null : RiskBadge(text: risk);
 
-    return AppCard(
-      margin: margin,
-      onTap: onTap,
-      semanticLabel: semanticLabel,
-      child: Row(
+    final row = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
@@ -95,16 +94,15 @@ class RappelCardLayout extends StatelessWidget {
                 Text(title,
                     style: tt.titleSmall,
                     // Texte très agrandi : 2 lignes ne montrent que 2 mots.
-                    maxLines:
-                        MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? 4 : 2,
+                    maxLines: large ? 4 : 2,
                     overflow: TextOverflow.ellipsis),
                 if (brand.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(brand,
                       style:
                           tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
+                      maxLines: large ? null : 1,
+                      overflow: large ? null : TextOverflow.ellipsis),
                 ],
                 if (published != null || dateExtras.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
@@ -120,9 +118,9 @@ class RappelCardLayout extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (risk != null && risk.isNotEmpty) ...[
+                if (badge != null && !large) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  RiskBadge(text: risk),
+                  badge,
                 ],
               ],
             ),
@@ -134,7 +132,27 @@ class RappelCardLayout extends StatelessWidget {
               child: Center(child: trailing),
             ),
         ],
-      ),
+      );
+
+    return AppCard(
+      margin: margin,
+      onTap: onTap,
+      semanticLabel: semanticLabel,
+      // Texte très agrandi : le danger prend toute la largeur de la carte,
+      // sinon les mots longs sont coupés.
+      child: badge == null || !large
+          ? row
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                row,
+                const SizedBox(height: AppSpacing.sm),
+                ExcludeSemantics(
+                  excluding: semanticLabel != null,
+                  child: badge,
+                ),
+              ],
+            ),
     );
   }
 
@@ -209,8 +227,9 @@ class RappelCard extends StatelessWidget {
         if (category.isNotEmpty)
           Text(categoryLabel(category),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis),
+              maxLines: largeTextOf(context) ? null : 1,
+              overflow:
+                  largeTextOf(context) ? null : TextOverflow.ellipsis),
       ],
       riskText: risk,
       trailing: trailing,

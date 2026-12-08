@@ -272,6 +272,9 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
         title: const Text('Alertes'),
         bottom: TabBar(
           controller: _tabController,
+          // Texte très agrandi : à parts égales, « Abonnements » est rogné.
+          isScrollable: largeTextOf(context),
+          tabAlignment: largeTextOf(context) ? TabAlignment.center : null,
           tabs: const [
             Tab(text: 'Fil'),
             Tab(text: 'Abonnements'),

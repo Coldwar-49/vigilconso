@@ -148,8 +148,9 @@ class CategoriesScreen extends StatelessWidget {
                   description,
                   style: tt.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: largeTextOf(context) ? null : 2,
+                  overflow:
+                      largeTextOf(context) ? null : TextOverflow.ellipsis,
                 ),
               ],
             ),

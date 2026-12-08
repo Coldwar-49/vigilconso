@@ -14,6 +14,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/app_theme.dart';
+import 'package:vigiconso/design/widgets/risk_badge.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/providers/follow_summary_provider.dart';
@@ -283,6 +284,30 @@ void _expectWhole(WidgetTester t, Finder finder) {
   }
 }
 
+/// Aucun texte de [finder] n'est rogné ni coupé au milieu d'un mot.
+void _expectReadable(WidgetTester t, Finder finder) {
+  _expectWhole(t, finder);
+  final texts = find.descendant(
+      of: finder, matching: find.byType(RichText), matchRoot: true);
+  for (final paragraph in t.renderObjectList<RenderParagraph>(texts)) {
+    final text = paragraph.text.toPlainText();
+    if (!paragraph.softWrap) {
+      expect(paragraph.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(paragraph.size.width + 0.5),
+          reason: 'rogné : $text');
+    }
+    // Les mots seuls : les icônes sont aussi des paragraphes.
+    for (final word in RegExp(r'[A-Za-zÀ-ÿ]{2,}').allMatches(text)) {
+      final lines = paragraph
+          .getBoxesForSelection(
+              TextSelection(baseOffset: word.start, extentOffset: word.end))
+          .map((box) => box.top.round())
+          .toSet();
+      expect(lines.length, 1, reason: 'mot coupé : ${word[0]}');
+    }
+  }
+}
+
 void _screens() {
   testWidgets('accueil', (t) async {
     await _audit(t, const MainScreen(), (audit, _) async {
@@ -294,6 +319,12 @@ void _screens() {
     await _audit(t, const MainScreen(), (audit, container) async {
       await _tab(t, container, 1);
       expect(find.byType(CategoriesScreen), findsOneWidget);
+      if (_scale >= 1.5) {
+        _expectReadable(
+            t,
+            find.text('Accédez à tous les rappels de produits sans filtrage '
+                'par catégorie'));
+      }
       await audit.screen('catégories');
     });
   });
@@ -413,6 +444,8 @@ void _screens() {
     await _audit(t, const MainScreen(), (audit, container) async {
       await _tab(t, container, 2);
       expect(find.byTooltip('Retirer des favoris'), findsWidgets);
+      _expectReadable(t, find.byType(RiskBadge).first);
+      if (_scale >= 1.5) _expectReadable(t, find.text(_longBrand).first);
       await audit.screen('favoris');
     });
   });
@@ -431,6 +464,13 @@ void _screens() {
           .openAlertes(AlertesSubTab.abonnements);
       await settle(t);
       expect(find.text('Marques suivies'), findsOneWidget);
+      for (final tab in ['Fil', 'Abonnements']) {
+        final label =
+            find.descendant(of: find.byType(TabBar), matching: find.text(tab));
+        _expectReadable(t, label);
+        expect(t.getTopLeft(label).dx, greaterThanOrEqualTo(0));
+        expect(t.getTopRight(label).dx, lessThanOrEqualTo(360));
+      }
       await audit.screen('Abonnements');
     });
   });
@@ -467,6 +507,7 @@ void _screens() {
   testWidgets('contact avec erreurs de validation', (t) async {
     await _audit(t, const ContactScreen(), (audit, _) async {
       await audit.screen('contact');
+      _expectReadable(t, find.text('Adresse e-mail'));
       await _tapVisible(t, find.text('Envoyer le message'));
       expect(find.text('Veuillez entrer votre nom'), findsOneWidget);
       await audit.screen('contact, erreurs');

@@ -45,7 +45,8 @@ class _ContactScreenState extends State<ContactScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              padding: EdgeInsets.all(
+                  largeTextOf(context) ? AppSpacing.lg : AppSpacing.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -64,7 +65,10 @@ class _ContactScreenState extends State<ContactScreen> {
                   _buildContactInfo(context),
                   const SizedBox(height: AppSpacing.xxl),
                   AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    // Texte très agrandi : la largeur revient aux libellés.
+                    padding: EdgeInsets.all(largeTextOf(context)
+                        ? AppSpacing.md
+                        : AppSpacing.xl),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -242,7 +246,8 @@ class _ContactScreenState extends State<ContactScreen> {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: Icon(icon),
+        // L'icône décorative cède sa place au libellé.
+        prefixIcon: largeTextOf(context) ? null : Icon(icon),
       ),
       maxLines: maxLines,
       keyboardType: keyboardType,

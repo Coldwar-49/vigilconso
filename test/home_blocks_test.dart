@@ -38,7 +38,11 @@ Future<void> _pumpCard(
     tester,
     ProviderScope(
       overrides: offlineTestOverrides(),
-      child: LatestAlertCard(rappel: rappel, onTap: onTap ?? () {}, now: _now),
+      // Comme dans l'accueil, la carte vit dans une page défilante.
+      child: SingleChildScrollView(
+        child:
+            LatestAlertCard(rappel: rappel, onTap: onTap ?? () {}, now: _now),
+      ),
     ),
     brightness: brightness,
     textScale: textScale,

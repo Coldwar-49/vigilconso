@@ -113,3 +113,8 @@ abstract final class AppTypography {
         ),
       );
 }
+
+/// Texte très agrandi : les mises en page serrées passent à leur variante aérée
+/// pour ne rien masquer.
+bool largeTextOf(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(1) >= 1.5;
