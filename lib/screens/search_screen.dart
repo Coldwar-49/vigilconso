@@ -199,6 +199,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   /// Applique un résultat de recherche (filtres client-side puis affichage).
   void _showResults(Map<String, dynamic> result) {
     if (result.containsKey('error')) {
+      debugPrint('Recherche : ${result['error']}');
       setState(() {
         _isLoading = false;
         _errorMessage = result['error'];
@@ -228,6 +229,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     await prefs.setString(_activeFiltersKey, jsonEncode(_activeFilters.toJson()));
 
     setState(() {
+      // Sinon l'historique du champ vide masque les résultats.
+      _showingHistory = false;
+      _suggestions = [];
       _isLoading = true;
       _errorMessage = null;
       _hasSearched = true;
@@ -237,6 +241,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       if (!mounted) return;
       _showResults(result);
     } catch (e) {
+      debugPrint('Recherche : $e');
       if (!mounted) return;
       setState(() {
         _isLoading = false;
@@ -291,6 +296,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       if (!mounted) return;
       _showResults(result);
     } catch (e) {
+      debugPrint('Recherche : $e');
       if (!mounted) return;
       setState(() {
         _isLoading = false;
@@ -658,10 +664,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   Widget _buildErrorState() {
     // Texte fixe : le contenu de _errorMessage n'est jamais affiché.
     return StateMessage(
-      icon: Icons.wifi_off,
+      icon: Icons.wifi_off_rounded,
       isError: true,
-      title: 'Impossible de charger les résultats.',
-      message: 'Vérifiez votre connexion et réessayez.',
+      title: 'Impossible de charger les résultats',
+      message: 'Vérifiez votre connexion, puis réessayez.',
       actionLabel: 'Réessayer',
       actionIcon: Icons.refresh,
       // Couvre aussi la recherche par filtres seuls (champ vide).

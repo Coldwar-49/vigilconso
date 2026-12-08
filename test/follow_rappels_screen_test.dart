@@ -99,8 +99,8 @@ void main() {
   testWidgets('erreur : texte fixe, aucun détail technique', (t) async {
     await _pump(t, () async => throw Exception('boom'));
 
-    expect(find.text('Impossible de charger les rappels.'), findsOneWidget);
-    expect(find.text('Vérifiez votre connexion, puis tirez vers le bas.'),
+    expect(find.text('Impossible de charger les rappels'), findsOneWidget);
+    expect(find.text('Vérifiez votre connexion, puis réessayez.'),
         findsOneWidget);
     expect(find.textContaining('Exception'), findsNothing);
   });

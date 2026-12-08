@@ -107,7 +107,7 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
           scrollable: false,
           icon: Icons.error_outline,
           isError: true,
-          title: 'Impossible de lire vos abonnements.',
+          title: 'Impossible de lire vos abonnements',
           actionLabel: 'Réessayer',
           actionIcon: Icons.refresh,
           onAction: () => ref.invalidate(subscriptionProvider),

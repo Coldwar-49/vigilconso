@@ -9,11 +9,17 @@ import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/models/sync_status.dart';
+import 'package:vigiconso/providers/follow_summary_provider.dart';
+import 'package:vigiconso/screens/alertes_screen.dart';
+import 'package:vigiconso/screens/follow_rappels_screen.dart';
 import 'package:vigiconso/screens/home_screen.dart';
+import 'package:vigiconso/screens/search_screen.dart';
 import 'package:vigiconso/widgets/first_launch_offline_view.dart';
 import 'package:vigiconso/widgets/home/latest_alert_card.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
+import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
 import 'package:vigiconso/widgets/state_message.dart';
 
@@ -128,4 +134,104 @@ void main() {
     expect(t.widget<StateMessage>(find.byType(StateMessage)).isError, isTrue);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
+
+  testWidgets('suivi en erreur : « Réessayer » recharge', (t) async {
+    const follow = (isBrand: true, value: 'Danone');
+    var calls = 0;
+    final sync = FakeSyncController();
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        ...offlineTestOverrides(controller: sync),
+        followRappelsProvider(follow).overrideWith((ref) async {
+          calls++;
+          if (calls == 1) throw Exception('boom');
+          return (rappels: <Rappel>[], fromLocal: false);
+        }),
+      ],
+      child: MaterialApp(
+          theme: AppTheme.light,
+          home: const FollowRappelsScreen(follow: follow, title: 'Danone')),
+    ));
+    await t.pump();
+    await t.pump();
+    final state = t.widget<StateMessage>(find.byType(StateMessage));
+    expect(state.title, 'Impossible de charger les rappels');
+    expect(state.message, _networkText);
+    expect(state.icon, Icons.wifi_off_rounded);
+    expect(state.isError, isTrue);
+    expect(find.textContaining('boom'), findsNothing);
+
+    await t.tap(find.text('Réessayer'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(sync.syncCalls, [true]);
+    expect(calls, 2);
+    expect(find.text('Aucun rappel trouvé pour ce suivi'), findsOneWidget);
+    await _drain(t);
+  });
+
+  testWidgets('recherche en erreur : contrat commun', (t) async {
+    await http.runWithClient(() async {
+      await _pump(t, const SearchScreen(initialQuery: 'lait'));
+      await t.pump(const Duration(seconds: 1));
+      final state = t.widget<StateMessage>(find.byType(StateMessage));
+      expect(state.title, 'Impossible de charger les résultats');
+      expect(state.message, _networkText);
+      expect(state.icon, Icons.wifi_off_rounded);
+      expect(state.isError, isTrue);
+      expect(state.actionLabel, 'Réessayer');
+      await _drain(t);
+    }, () => MockClient((_) async => throw http.ClientException('offline')));
+  });
+
+  testWidgets('abonnements illisibles : titre sans point', (t) async {
+    SharedPreferences.setMockInitialValues({'subscription_brands': 12345});
+    await http.runWithClient(() async {
+      await _pump(t, const AlertesScreen());
+      await t.tap(find.widgetWithText(Tab, 'Abonnements'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.text('Impossible de lire vos abonnements'), findsOneWidget);
+      await _drain(t);
+    }, _emptyApi);
+  });
+
+  for (final count in const [1, 0]) {
+    testWidgets(
+        "filtres seuls depuis l'historique : "
+        '${count == 0 ? 'état vide' : 'résultats'} affichés', (t) async {
+      SharedPreferences.setMockInitialValues({
+        'search_history': <String>['ancienne recherche'],
+      });
+      await http.runWithClient(() async {
+        await _pump(t, const SearchScreen());
+        await t.tap(find.byType(TextField));
+        await t.pump(const Duration(milliseconds: 100));
+        expect(find.text('Recherches récentes'), findsOneWidget);
+
+        await t.tap(find.byTooltip('Filtres'));
+        await t.pump();
+        await t.pump(const Duration(seconds: 1));
+        await t.tap(find.text('7 jours'));
+        await t.pump();
+        await t.tap(find.text('Appliquer les filtres'));
+        for (var i = 0; i < 4; i++) {
+          await t.pump(const Duration(milliseconds: 500));
+        }
+
+        expect(find.text('Recherches récentes'), findsNothing);
+        if (count == 0) {
+          expect(find.text('Aucun résultat'), findsOneWidget);
+        } else {
+          expect(find.byType(RappelCard), findsOneWidget);
+        }
+        await _drain(t);
+      },
+          () => MockClient((_) async => http.Response(
+              count == 0
+                  ? '{"results": []}'
+                  : '{"results": [{"id": 1, "libelle": "Produit"}]}',
+              200)));
+    });
+  }
 }

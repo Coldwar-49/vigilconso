@@ -287,7 +287,7 @@ void main() {
       _phone(t);
       _FailingOnceSubs.builds = 0;
       await _pumpAbonnements(t, subs: _FailingOnceSubs.new);
-      expect(find.text('Impossible de lire vos abonnements.'), findsOneWidget);
+      expect(find.text('Impossible de lire vos abonnements'), findsOneWidget);
       expect(find.textContaining('Exception'), findsNothing);
 
       await t.tap(find.text('Réessayer'));

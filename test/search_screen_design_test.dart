@@ -339,9 +339,9 @@ void main() {
         await _search(t, 'lait');
         final state = t.widget<StateMessage>(find.byType(StateMessage));
         expect(state.isError, isTrue);
-        expect(find.text('Impossible de charger les résultats.'),
+        expect(find.text('Impossible de charger les résultats'),
             findsOneWidget);
-        expect(find.text('Vérifiez votre connexion et réessayez.'),
+        expect(find.text('Vérifiez votre connexion, puis réessayez.'),
             findsOneWidget);
         expect(find.textContaining('Exception'), findsNothing);
         expect(find.textContaining('offline'), findsNothing);

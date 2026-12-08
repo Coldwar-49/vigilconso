@@ -175,7 +175,7 @@ void main() {
       await _openAbonnements(t, FakeNotificationGateway(),
           notifier: _FailingSubscriptionNotifier.new);
       await t.pump(const Duration(seconds: 1));
-      expect(find.text('Impossible de lire vos abonnements.'), findsOneWidget);
+      expect(find.text('Impossible de lire vos abonnements'), findsOneWidget);
       expect(find.byType(RappelCardShimmer), findsNothing);
       expect(find.byType(SwitchListTile), findsOneWidget);
       expect(find.textContaining('Exception'), findsNothing);

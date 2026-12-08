@@ -78,11 +78,14 @@ class FollowRappelsScreen extends ConsumerWidget {
             );
     } else if (async.hasError) {
       debugPrint('Rappels du suivi : ${async.error}');
-      content = const StateMessage(
+      content = StateMessage(
         icon: Icons.wifi_off_rounded,
         isError: true,
-        title: 'Impossible de charger les rappels.',
-        message: 'Vérifiez votre connexion, puis tirez vers le bas.',
+        title: 'Impossible de charger les rappels',
+        message: 'Vérifiez votre connexion, puis réessayez.',
+        actionLabel: 'Réessayer',
+        actionIcon: Icons.refresh,
+        onAction: refresh,
       );
     } else {
       content = ListView.separated(
