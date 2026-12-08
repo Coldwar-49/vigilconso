@@ -28,6 +28,9 @@ Finitions de la v2.1 (POLISH-01 à POLISH-04) : états homogènes, libellés et 
 - **D-07:** L'accueil n'affiche aucune version trouvée dans `lib/` : ne pas en ajouter. Le critère « même version sur l'accueil et À propos » se limite à vérifier qu'aucune version contradictoire n'est affichée.
 - **D-08:** Corriger les libellés relevés dans `09-refonte-des-crans/deferred-items.md` (dont l'accord « 1 autres rappels »).
 
+### Textes Material (choix de l'utilisateur)
+- **D-09:** Traduire avec `flutter_localizations` (paquet du SDK Flutter). Seule exception à « aucune nouvelle dépendance » ; remplace le délégué maison prévu par défaut dans `10-UI-SPEC.md`.
+
 ### Claude's Discretion
 Découpage des plans, durées d'animation et détails de mise en page, dans le respect des tokens de `lib/design/`.
 
