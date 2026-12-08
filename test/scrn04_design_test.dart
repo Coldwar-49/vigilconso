@@ -238,6 +238,62 @@ void main() {
       expect(t.getRect(legend).bottom, 640 - AppSpacing.lg);
       expect(t.takeException(), isNull);
     });
+
+    // WR-05 : une page sous le scanner permet de voir une fermeture de trop.
+    Future<void Function(BarcodeCapture)> openCamera(WidgetTester t) async {
+      final messenger = t.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(permissions, (call) async => 1);
+      addTearDown(
+          () => messenger.setMockMethodCallHandler(permissions, null));
+      final camera = MobileScannerPlatform.instance;
+      MobileScannerPlatform.instance = _FakeCamera();
+      addTearDown(() => MobileScannerPlatform.instance = camera);
+      await t.pumpWidget(ProviderScope(
+        overrides: [
+          scanLookupServiceProvider.overrideWithValue(ScanLookupService(null)),
+        ],
+        child: _app(Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                    builder: (_) => const BarcodeScannerPage())),
+            child: const Text('ouvrir'),
+          ),
+        )),
+      ));
+      await t.tap(find.text('ouvrir'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Scanner un produit'));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      return t.widget<MobileScanner>(find.byType(MobileScanner)).onDetect!;
+    }
+
+    // Code non EAN : le résultat « invalide » ne demande aucune requête.
+    const capture = BarcodeCapture(barcodes: [Barcode(rawValue: 'abc')]);
+
+    testWidgets('deux détections : un seul écran fermé', (t) async {
+      final onDetect = await openCamera(t);
+      onDetect(capture);
+      onDetect(capture);
+      await t.pumpAndSettle();
+
+      expect(find.byType(BarcodeScannerPage), findsOneWidget);
+      expect(find.byType(ScanResultView), findsOneWidget);
+    });
+
+    testWidgets('détection pendant le retour : la vérification reste ouverte',
+        (t) async {
+      final onDetect = await openCamera(t);
+      await t.tap(find.byIcon(Icons.arrow_back).last);
+      await t.pump();
+      onDetect(capture);
+      await t.pumpAndSettle();
+
+      expect(find.byType(BarcodeScannerPage), findsOneWidget);
+      expect(find.text('Scan annulé'), findsOneWidget);
+    });
   });
 
   group('À propos', () {

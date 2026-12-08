@@ -103,6 +103,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
           builder: (context) {
             final cs = Theme.of(context).colorScheme;
             final tt = Theme.of(context).textTheme;
+            final route = ModalRoute.of(context);
             return Scaffold(
               appBar: AppBar(
                 title: const Text('Scanner le code-barres'),
@@ -118,6 +119,9 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                   MobileScanner(
                     controller: _controller,
                     onDetect: (capture) {
+                      // La caméra émet encore pendant la fermeture : un second
+                      // pop retirerait la page de vérification.
+                      if (route?.isCurrent != true) return;
                       final barcodes = capture.barcodes;
                       if (barcodes.isNotEmpty &&
                           barcodes.first.rawValue != null) {
