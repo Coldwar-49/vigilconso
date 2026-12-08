@@ -23,8 +23,10 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       const SizedBox(height: AppSpacing.sm);
 
   Future<void> _removeFavorite(String id) async {
+    // Le conteneur survit à l'écran, contrairement à ref.
+    final container = ProviderScope.containerOf(context, listen: false);
     await FavoritesService.removeFavorite(id);
-    ref.invalidate(favoritesProvider); // trigger provider rebuild
+    container.invalidate(favoritesProvider); // trigger provider rebuild
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -37,6 +39,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   }
 
   Future<void> _removeAll() async {
+    final container = ProviderScope.containerOf(context, listen: false);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -63,7 +66,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       await FavoritesService.removeFavorite(
           FavoritesService.favoriteKey(Map<String, dynamic>.from(f)));
     }
-    if (mounted) ref.invalidate(favoritesProvider);
+    container.invalidate(favoritesProvider);
   }
 
   Widget _buildList(List<Map<String, dynamic>> favorites) {
