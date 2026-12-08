@@ -106,4 +106,4 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 Last session: 2026-12-08T18:32:00.907Z
 Stopped at: Completed 10-05-PLAN.md
-Next: vérifier la phase 10 (contrôles sur appareil listés dans 10-05-SUMMARY.md)
+Next: jalon v2.1 non clôturé à la demande de l'utilisateur (2026-12-08) : essais sur appareil d'abord (*-HUMAN-UAT.md), puis /gsd-complete-milestone v2.1. Défauts restants : voir .planning/v2.1-MILESTONE-AUDIT.md
