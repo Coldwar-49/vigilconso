@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
-status: executing
-stopped_at: Completed 10-05-PLAN.md
-last_updated: "2026-12-08T18:32:00.923Z"
+status: milestone_complete
+stopped_at: Milestone complete (Phase 10 was final phase)
+last_updated: 2026-12-08T18:53:08.390Z
 last_activity: 2026-12-08
 progress:
   total_phases: 5
@@ -21,13 +21,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Phase 10 — finitions et accessibilit
+**Current focus:** Milestone complete
 
 ## Current Position
 
 Phase: 10
-Plan: 5/5 terminés
-Status: Phase 10 exécutée ; vérification et contrôles sur appareil à faire
+Plan: Not started
+Status: Milestone complete
 Last activity: 2026-12-08
 
 Progress: [██████████] 100%

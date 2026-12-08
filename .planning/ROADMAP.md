@@ -192,4 +192,4 @@ Plans:
 | 7. Système de design | v2.1 | 9/9 | Complete    | 2026-12-06 |
 | 8. Nouvel accueil | v2.1 | 8/8 | Complete    | 2026-12-07 |
 | 9. Refonte des écrans | v2.1 | 8/8 | Complete    | 2026-12-08 |
-| 10. Finitions et accessibilité | v2.1 | 5/5 | Complete   | 2026-12-08 |
+| 10. Finitions et accessibilité | v2.1 | 5/5 | Complete    | 2026-12-08 |
