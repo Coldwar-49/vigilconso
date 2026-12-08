@@ -357,5 +357,56 @@ void main() {
                 throw http.ClientException('offline');
               }));
     });
+
+    http.Client offline(void Function() onCall) => MockClient((_) async {
+          onCall();
+          throw http.ClientException('offline');
+        });
+
+    testWidgets("WR-04 : Effacer quitte l'état d'erreur", (t) async {
+      await http.runWithClient(() async {
+        await _pump(t);
+        await _search(t, 'lait');
+        expect(find.text('Réessayer'), findsOneWidget);
+        await t.tap(find.byTooltip('Effacer'));
+        await t.pump();
+        expect(find.text('Réessayer'), findsNothing);
+        expect(find.text('Recherches récentes'), findsOneWidget);
+        await _drain(t);
+      }, () => offline(() {}));
+    });
+
+    testWidgets("WR-04 : vider le champ au clavier quitte l'erreur", (t) async {
+      await http.runWithClient(() async {
+        await _pump(t);
+        await _search(t, 'lait');
+        expect(find.text('Réessayer'), findsOneWidget);
+        await t.enterText(find.byType(TextField), '');
+        await t.pump();
+        expect(find.text('Réessayer'), findsNothing);
+        await _drain(t);
+      }, () => offline(() {}));
+    });
+
+    testWidgets('WR-04 : Réessayer relance une recherche par filtres seuls',
+        (t) async {
+      SharedPreferences.setMockInitialValues(_brandFilter());
+      var calls = 0;
+      await http.runWithClient(() async {
+        await _pump(t, size: const Size(800, 1600));
+        await t.tap(find.byTooltip('Filtres'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Appliquer les filtres'));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(seconds: 1));
+        expect(find.text('Réessayer'), findsOneWidget);
+        final before = calls;
+        await t.tap(find.text('Réessayer'));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(seconds: 1));
+        expect(calls, before + 1);
+        await _drain(t);
+      }, () => offline(() => calls++));
+    });
   });
 }

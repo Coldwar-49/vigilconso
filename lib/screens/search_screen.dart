@@ -162,6 +162,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       setState(() {
         _suggestions = [];
         _showingHistory = value.isEmpty;
+        // Champ vidé : plus rien à réessayer.
+        if (value.isEmpty) _errorMessage = null;
       });
       return;
     }
@@ -483,6 +485,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     _allResults = [];
                     _filteredResults = [];
                     _hasSearched = false;
+                    _errorMessage = null;
                   });
                 },
               ),
@@ -694,7 +697,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       message: 'Vérifiez votre connexion et réessayez.',
       actionLabel: 'Réessayer',
       actionIcon: Icons.refresh,
-      onAction: () => _performSearch(_searchController.text),
+      // Couvre aussi la recherche par filtres seuls (champ vide).
+      onAction: _applyFiltersAndSearch,
     );
   }
 
