@@ -168,7 +168,15 @@ Plans:
   3. L'utilisateur dispose d'un contraste conforme AA, de cibles tactiles d'au moins 48 dp, d'un texte agrandi qui reste utilisable et de libellés lus correctement par un lecteur d'écran
   4. L'utilisateur voit des transitions et micro-animations sobres, qui se réduisent quand l'option système « réduire les animations » est activée
 
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 10-01-PLAN.md — Version 2.1.0, À propos, accords, dates, catégories et textes Material en français (vague 1)
+- [ ] 10-02-PLAN.md — États de chargement, vide, erreur et hors ligne homogènes, scanner compris (vague 2)
+- [ ] 10-03-PLAN.md — Lecteur d'écran, contraste et cibles tactiles (vague 3)
+- [ ] 10-04-PLAN.md — Texte à 200 % et audit d'accessibilité de tous les écrans (vague 4)
+- [ ] 10-05-PLAN.md — Animations sobres, réduction des animations et porte de fin de phase (vague 5)
+
 **UI hint**: yes
 
 ## Progress
@@ -184,4 +192,4 @@ Plans:
 | 7. Système de design | v2.1 | 9/9 | Complete    | 2026-12-06 |
 | 8. Nouvel accueil | v2.1 | 8/8 | Complete    | 2026-12-07 |
 | 9. Refonte des écrans | v2.1 | 8/8 | Complete    | 2026-12-08 |
-| 10. Finitions et accessibilité | v2.1 | 0/? | Not started | - |
+| 10. Finitions et accessibilité | v2.1 | 0/5 | Not started | - |
