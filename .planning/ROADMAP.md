@@ -149,10 +149,10 @@ Plans:
   3. Le danger réel est affiché en entier, sans niveau déduit, et le filtre par niveau n'existe plus
   4. « Actualiser » ne recouvre pas la pagination à 360 dp, et une recherche sans résultat affiche un message exact
 
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
-- [ ] 09.1-01-PLAN.md — Danger réel seul : séparation sur « | », badge neutre, niveaux et filtre retirés (vague 1)
+- [x] 09.1-01-PLAN.md — Danger réel seul : séparation sur « | », badge neutre, niveaux et filtre retirés (vague 1)
 - [ ] 09.1-02-PLAN.md — Fiche : lots, codes-barres et dates ; liens officiels et message d'échec (vague 2)
 - [ ] 09.1-03-PLAN.md — Liste par catégorie : « Actualiser » dégagé et message de recherche exact (vague 3)
 

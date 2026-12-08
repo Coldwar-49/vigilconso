@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
-status: ready_to_plan
-stopped_at: Phase 9 complete (8/8) — ready to discuss Phase 10
-last_updated: 2026-12-08T16:11:11.197Z
+status: executing
+stopped_at: Completed 09.1-01-PLAN.md
+last_updated: "2026-12-08T16:30:50.622Z"
 last_activity: 2026-12-08
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 3
-  total_plans: 25
-  completed_plans: 25
-  percent: 75
+  total_plans: 28
+  completed_plans: 26
+  percent: 60
 ---
 
 # Project State: VigilConso v2.1
@@ -21,16 +21,16 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 **Core value:** Permettre à tout consommateur français d'être alerté rapidement quand un produit qu'il utilise fait l'objet d'un rappel.
-**Current focus:** Phase 10 — finitions et accessibilit
+**Current focus:** Phase 09.1 — correctifs bloquants avant finitions
 
 ## Current Position
 
-Phase: 10
-Plan: Not started
-Status: Ready to plan
+Phase: 09.1
+Plan: 1/3 terminé (prochain : 09.1-02)
+Status: Executing
 Last activity: 2026-12-08
 
-Progress: [██████████] 100%
+Progress: [█████████░] 93%
 
 ## Workflow
 
@@ -76,6 +76,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 09]: 09-06 : fiche détail restylée ; ligne « Conditionnement » retirée (clé absente de l'API)
 - [Phase 09]: 09-07 : Fil, suivi, abonnements et favoris restylés ; OfflineEmptyState défile sur toute la surface ; favoritesProvider sans réessai automatique
 - [Phase 09]: 09-08 : scanner, À propos, Contact et onboarding restylés ; porte de phase verte (764 tests) ; constats antérieurs dans deferred-items.md de la phase 9
+- [Phase 09.1]: 09.1-01 : risques et consignes séparés sur « | » seulement ; badge de danger neutre, niveaux et filtre supprimés ; RiskColors réservé au scan
 
 ### Blockers/Concerns
 
@@ -96,6 +97,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-08T15:20:52.323Z
-Stopped at: Completed 09-08-PLAN.md
-Next: vérification de la phase 9, puis phase 10
+Last session: 2026-12-08T16:30:50.604Z
+Stopped at: Completed 09.1-01-PLAN.md
+Next: 09.1-02, puis 09.1-03, puis phase 10
