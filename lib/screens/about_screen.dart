@@ -12,7 +12,6 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('À propos'),
-        elevation: 2,
         actions: const [AppMenu()],
       ),
       body: SingleChildScrollView(
@@ -41,44 +40,40 @@ class AboutScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'VigilConso',
-                    style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-                  ),
+                  Text('VigilConso', style: tt.titleLarge),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Version 1.0.0',
                     style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: SectionHeader(title: 'À propos de l\'application'),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'VigilConso est une application qui vous permet de surveiller et d\'analyser votre consommation quotidienne. Restez informé et prenez le contrôle de vos habitudes de consommation.',
-                    style: tt.bodyLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: SectionHeader(title: 'Contact'),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  SelectableText(
-                    'Email: vigilconso@gmail.com\nSite web: www.vigiconso.fr',
-                    style: tt.bodyLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: SectionHeader(title: 'Mentions légales'),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'Tous droits réservés © 2025 VigilConso\nDéveloppé par VigilConso Team',
-                    style: tt.bodyLarge,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _section(
+                        'À propos de l\'application',
+                        Text(
+                          'VigilConso est une application qui vous permet de surveiller et d\'analyser votre consommation quotidienne. Restez informé et prenez le contrôle de vos habitudes de consommation.',
+                          style: tt.bodyLarge,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      _section(
+                        'Contact',
+                        SelectableText(
+                          'Email: vigilconso@gmail.com\nSite web: www.vigiconso.fr',
+                          style: tt.bodyLarge,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      _section(
+                        'Mentions légales',
+                        Text(
+                          'Tous droits réservés © 2025 VigilConso\nDéveloppé par VigilConso Team',
+                          style: tt.bodyLarge,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -88,4 +83,17 @@ class AboutScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _section(String title, Widget text) => AppCard(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionHeader(title: title, compact: true),
+            const SizedBox(height: AppSpacing.sm),
+            text,
+          ],
+        ),
+      );
 }

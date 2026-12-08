@@ -38,7 +38,6 @@ class _ContactScreenState extends State<ContactScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Contact'),
-        elevation: 2,
         actions: const [AppMenu()],
       ),
       body: SingleChildScrollView(
@@ -50,11 +49,7 @@ class _ContactScreenState extends State<ContactScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Contactez-nous',
-                    style:
-                        tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-                  ),
+                  Text('Contactez-nous', style: tt.titleLarge),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     'Vous avez une question, une suggestion ou un problème ? '
@@ -71,10 +66,9 @@ class _ContactScreenState extends State<ContactScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Formulaire de contact',
-                            style: tt.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.bold),
+                          const SectionHeader(
+                            title: 'Formulaire de contact',
+                            compact: true,
                           ),
                           const SizedBox(height: AppSpacing.xl),
                           _buildFormField(
@@ -137,7 +131,7 @@ class _ContactScreenState extends State<ContactScreen> {
                             },
                           ),
                           const SizedBox(height: AppSpacing.xl),
-                          if (_statusMessage != null)
+                          if (_statusMessage != null) ...[
                             Container(
                               padding: const EdgeInsets.all(AppSpacing.md),
                               decoration: BoxDecoration(
@@ -170,7 +164,8 @@ class _ContactScreenState extends State<ContactScreen> {
                                 ],
                               ),
                             ),
-                          const SizedBox(height: AppSpacing.xl),
+                            const SizedBox(height: AppSpacing.lg),
+                          ],
                           AppButton(
                             label: _isSending
                                 ? 'Envoi en cours...'
@@ -239,9 +234,6 @@ class _ContactScreenState extends State<ContactScreen> {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
         prefixIcon: Icon(icon),
       ),
       maxLines: maxLines,

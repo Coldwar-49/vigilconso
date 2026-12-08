@@ -61,9 +61,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           // Bouton passer
           Align(
             alignment: Alignment.topRight,
-            child: TextButton(
+            child: AppButton(
+              label: 'Passer',
+              variant: AppButtonVariant.tertiary,
               onPressed: _finish,
-              child: Text('Passer', style: TextStyle(color: cs.onSurfaceVariant)),
             ),
           ),
           // Pages
@@ -111,30 +112,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final color = AppColors.accent(page.accentIndex, Theme.of(context).brightness);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Container(
-          width: 120, height: 120,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
+    // Centré tant que la page tient, défilable sinon (texte agrandi).
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 120, height: 120,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(page.icon, size: 60, color: color),
           ),
-          child: Icon(page.icon, size: 60, color: color),
-        ),
-        const SizedBox(height: AppSpacing.xxxl),
-        Text(
-          page.title,
-          style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold, height: 1.2),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          page.description,
-          style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant, height: 1.6),
-          textAlign: TextAlign.center,
-        ),
-      ]),
+          const SizedBox(height: AppSpacing.xxxl),
+          Text(
+            page.title,
+            style: tt.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            page.description,
+            style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+            textAlign: TextAlign.center,
+          ),
+        ]),
+      ),
     );
   }
 }
