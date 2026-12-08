@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/providers/favorites_provider.dart';
 import 'package:vigiconso/services/favorites_service.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
-import 'package:vigiconso/utils/image_utils.dart';
-import 'package:vigiconso/widgets/offline_image.dart';
+import 'package:vigiconso/widgets/content_width.dart';
+import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
@@ -16,179 +16,129 @@ class FavoritesScreen extends ConsumerStatefulWidget {
 }
 
 class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
+  static const _listPadding = EdgeInsets.fromLTRB(
+      AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm);
+
+  static Widget _separator(BuildContext context, int index) =>
+      const SizedBox(height: AppSpacing.sm);
 
   Future<void> _removeFavorite(String id) async {
     await FavoritesService.removeFavorite(id);
     ref.invalidate(favoritesProvider); // trigger provider rebuild
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Retiré des favoris'), duration: Duration(seconds: 2), behavior: SnackBarBehavior.floating),
+        const SnackBar(
+          content: Text('Retiré des favoris'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     }
   }
 
-  Widget _buildFavCard(Map<String, dynamic> rappel) {
-    final title = rappel['libelle'] ?? rappel['libelle_produit'] ?? 'Produit sans nom';
-    final brand = rappel['marque_produit'] ?? rappel['nom_marque'] ?? '';
-    final id = FavoritesService.favoriteKey(Map<String, dynamic>.from(rappel));
-    final rawImageUrl = ImageUtils.firstImageUrl(rappel['liens_vers_les_images']);
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    String formattedDate = '';
-    bool isNew = false;
-    final dateStr = rappel['date_publication'] ?? '';
-    if (dateStr.isNotEmpty) {
-      try {
-        final parsed = DateTime.parse(dateStr);
-        formattedDate = DateFormat('dd/MM/yyyy').format(parsed);
-        isNew = DateTime.now().difference(parsed).inDays <= 7;
-      } catch (_) { formattedDate = dateStr; }
-    }
-
-    return AppCard(
-      margin: EdgeInsets.zero,
-      padding: EdgeInsets.zero,
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RappelDetailsPage(rappel: rappel))),
-      child: Column(children: [
-          Stack(children: [
-            AspectRatio(
-              aspectRatio: 2.64,
-              child: rawImageUrl != null
-                  ? OfflineImage(
-                      rawImageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_) => _imagePlaceholder(cs),
-                    )
-                  : _imagePlaceholder(cs),
-            ),
-            if (isNew)
-              const Positioned(top: AppSpacing.sm, left: AppSpacing.sm, child: AppBadge(label: 'NOUVEAU')),
-            Positioned(top: AppSpacing.xs, right: AppSpacing.xs, child: GestureDetector(
-              onTap: () => _removeFavorite(id),
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                decoration: BoxDecoration(color: cs.primary, shape: BoxShape.circle),
-                child: Icon(Icons.favorite, color: cs.onPrimary, size: 14),
-              ),
-            )),
-          ]),
-          Expanded(
-            child: ClipRect(
-              child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
-                Text(title, style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-                if (brand.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(brand, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-                ],
-                if (formattedDate.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(Icons.calendar_today_outlined, size: 11, color: cs.primary),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Text(formattedDate, style: tt.labelSmall?.copyWith(color: cs.primary, fontWeight: FontWeight.w500)),
-                  ]),
-                ],
-              ]),
-            ),
-            ),
+  Future<void> _removeAll() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Vider les favoris'),
+        content: const Text(
+            'Supprimer tous vos favoris ? Cette action est définitive.'),
+        actions: [
+          AppButton(
+            label: 'Annuler',
+            variant: AppButtonVariant.tertiary,
+            onPressed: () => Navigator.pop(dialogContext, false),
           ),
-        ]),
+          AppButton(
+            label: 'Supprimer',
+            variant: AppButtonVariant.destructive,
+            onPressed: () => Navigator.pop(dialogContext, true),
+          ),
+        ],
+      ),
     );
+    if (confirm != true) return;
+    final maps = await FavoritesService.getFavorites();
+    for (final f in maps) {
+      await FavoritesService.removeFavorite(
+          FavoritesService.favoriteKey(Map<String, dynamic>.from(f)));
+    }
+    if (mounted) ref.invalidate(favoritesProvider);
   }
 
-  Widget _imagePlaceholder(ColorScheme cs) => Container(
-    color: cs.surfaceContainerHighest,
-    child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(Icons.image_not_supported_outlined, size: 22, color: cs.onSurfaceVariant),
-      const SizedBox(height: AppSpacing.xxs),
-      Text('Image indisponible', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
-    ])),
-  );
-
-  Widget _buildEmptyState(ColorScheme cs) => Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-    Icon(Icons.favorite_border, size: 80, color: cs.surfaceContainerHighest),
-    const SizedBox(height: AppSpacing.lg),
-    Text('Aucun favori pour le moment', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: cs.onSurfaceVariant)),
-    const SizedBox(height: AppSpacing.sm),
-    Text('Ajoutez des rappels depuis leur page détail.', style: TextStyle(color: cs.onSurfaceVariant), textAlign: TextAlign.center),
-  ]));
-
-  Widget _buildGrid(List<Map<String, dynamic>> favorites) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final cardWidth = (constraints.maxWidth - 32 - 10) / 2;
-      final ratio = cardWidth / (cardWidth / 2.64 + 90);
-      return GridView.builder(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: ratio),
-        itemCount: favorites.length,
-        itemBuilder: (_, i) => _buildFavCard(favorites[i]),
-      );
-    });
+  Widget _buildList(List<Map<String, dynamic>> favorites) {
+    final cs = Theme.of(context).colorScheme;
+    return ListView.separated(
+      padding: _listPadding,
+      separatorBuilder: _separator,
+      itemCount: favorites.length,
+      itemBuilder: (_, i) {
+        final rappel = favorites[i];
+        return RappelCard(
+          rappel: rappel,
+          // « NON LU » n'a pas de sens sur un favori.
+          isRead: true,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => RappelDetailsPage(rappel: rappel)),
+          ),
+          trailing: IconButton(
+            icon: Icon(Icons.favorite, color: cs.primary),
+            tooltip: 'Retirer des favoris',
+            onPressed: () => _removeFavorite(FavoritesService.favoriteKey(
+                Map<String, dynamic>.from(rappel))),
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final favoritesAsync = ref.watch(favoritesProvider);
+    final count = favoritesAsync.value?.length;
 
     return Scaffold(
       appBar: AppBar(
-        title: favoritesAsync.when(
-          data: (favs) => Text('Mes favoris (${favs.length})'),
-          loading: () => const Text('Mes favoris'),
-          error: (_, __) => const Text('Mes favoris'),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Colors.white,
+        title: Text(count == null ? 'Mes favoris' : 'Mes favoris ($count)'),
         actions: [
-          favoritesAsync.when(
-            data: (favs) => favs.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(Icons.delete_sweep),
-                    tooltip: 'Tout supprimer',
-                    onPressed: () async {
-                      final confirm = await showDialog<bool>(
-                        context: context,
-                        builder: (_) => AlertDialog(
-                          title: const Text('Vider les favoris'),
-                          content: const Text('Supprimer tous vos favoris ?'),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-                            AppButton(label: 'Supprimer', onPressed: () => Navigator.pop(context, true)),
-                          ],
-                        ),
-                      );
-                      if (confirm == true) {
-                        final maps = await FavoritesService.getFavorites();
-                        for (final f in maps) {
-                          await FavoritesService.removeFavorite(FavoritesService.favoriteKey(Map<String, dynamic>.from(f)));
-                        }
-                        ref.invalidate(favoritesProvider);
-                      }
-                    },
-                  )
-                : const SizedBox.shrink(),
-            loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
-          ),
+          if (count != null && count > 0)
+            IconButton(
+              icon: const Icon(Icons.delete_sweep),
+              tooltip: 'Tout supprimer',
+              onPressed: _removeAll,
+            ),
         ],
       ),
-      body: favoritesAsync.when(
-        loading: () => ListView.builder(
-          itemCount: 4,
-          itemBuilder: (_, __) => const RappelCardShimmer(),
+      body: ContentWidth(
+        child: favoritesAsync.when(
+          loading: () => ListView.separated(
+            padding: _listPadding,
+            separatorBuilder: _separator,
+            itemCount: 4,
+            itemBuilder: (_, __) => const RappelCardShimmer(),
+          ),
+          error: (e, _) {
+            debugPrint('Favoris illisibles : $e');
+            return StateMessage(
+              icon: Icons.error_outline,
+              isError: true,
+              title: 'Impossible de lire vos favoris',
+              message: 'Réessayez.',
+              actionLabel: 'Réessayer',
+              actionIcon: Icons.refresh,
+              onAction: () => ref.invalidate(favoritesProvider),
+            );
+          },
+          data: (favorites) => favorites.isEmpty
+              ? const StateMessage(
+                  icon: Icons.favorite_border,
+                  title: 'Aucun favori pour le moment',
+                  message: 'Ajoutez des rappels depuis leur page détail.',
+                )
+              : _buildList([for (final r in favorites) r.toJson()]),
         ),
-        error: (e, _) => _buildEmptyState(cs),
-        data: (favorites) {
-          final maps = favorites.map((r) => r.toJson()).toList();
-          return maps.isEmpty
-              ? _buildEmptyState(cs)
-              : _buildGrid(maps);
-        },
       ),
     );
   }

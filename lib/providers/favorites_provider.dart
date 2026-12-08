@@ -69,4 +69,8 @@ class FavoritesNotifier extends AsyncNotifier<List<Rappel>> {
 }
 
 final favoritesProvider =
-    AsyncNotifierProvider<FavoritesNotifier, List<Rappel>>(FavoritesNotifier.new);
+    AsyncNotifierProvider<FavoritesNotifier, List<Rappel>>(
+  FavoritesNotifier.new,
+  // Pas de réessai automatique : il masquerait l'erreur de lecture.
+  retry: (_, __) => null,
+);
