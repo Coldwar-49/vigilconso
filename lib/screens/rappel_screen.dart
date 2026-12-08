@@ -41,9 +41,8 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
   final TextEditingController _searchController = TextEditingController();
   int _currentPage = 0;
   static const int _pageSize = AppConstants.pageSize;
-  // Le bas laisse la place au bouton flottant.
-  static const EdgeInsets _listPadding = EdgeInsets.fromLTRB(AppSpacing.lg,
-      AppSpacing.sm, AppSpacing.lg, AppSpacing.xxxl + AppSpacing.xxl);
+  static const EdgeInsets _listPadding = EdgeInsets.fromLTRB(
+      AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg);
 
   // Contrôleur d'animation pour l'apparition staggerée des cartes
   late AnimationController _staggerController;
@@ -169,7 +168,14 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.categoryTitle),
-        actions: const [AppMenu()],
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Actualiser',
+            onPressed: () => _loadRappels(forceRefresh: true),
+          ),
+          const AppMenu(),
+        ],
       ),
       body: Column(
         children: [
@@ -360,11 +366,6 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
           ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _loadRappels(forceRefresh: true),
-        icon: const Icon(Icons.refresh),
-        label: const Text('Actualiser'),
       ),
     );
   }

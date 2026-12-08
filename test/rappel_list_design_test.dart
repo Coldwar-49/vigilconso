@@ -221,6 +221,34 @@ void main() {
       expect(find.byTooltip('Page précédente'), findsOneWidget);
       expect(find.byTooltip('Page suivante'), findsOneWidget);
     });
+
+    testWidgets('360 x 640 : rien ne recouvre « Page suivante »', (t) async {
+      _setView(t, const Size(360, 640));
+      await _pumpList(t, count: 11);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      await t.tap(find.byTooltip('Page suivante'));
+      await t.pumpAndSettle();
+      expect(find.text('Page 2 / 2'), findsOneWidget);
+    });
+
+    testWidgets('« Actualiser » est dans la barre et force le rechargement',
+        (t) async {
+      final notifier = await _pumpList(t, count: 3);
+      notifier.forced.clear();
+      final refresh = find.descendant(
+          of: find.byType(AppBar), matching: find.byTooltip('Actualiser'));
+      expect(refresh, findsOneWidget);
+      await t.tap(refresh);
+      await t.pumpAndSettle();
+      expect(notifier.forced, [true]);
+    });
+
+    testWidgets('360 x 640 et 200 % avec pagination : aucune exception',
+        (t) async {
+      _setView(t, const Size(360, 640));
+      await _pumpList(t, count: 11, textScale: 2);
+      expect(t.takeException(), isNull);
+    });
   });
 
   group('filtres et catégories', () {

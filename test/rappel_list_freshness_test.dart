@@ -84,7 +84,7 @@ void main() {
     final spy = await _openList(tester);
     tester.takeException();
     spy.forced.clear();
-    await tester.tap(find.text('Actualiser'));
+    await tester.tap(find.byTooltip('Actualiser'));
     await tester.pumpAndSettle();
     expect(spy.forced, [true]);
   });
