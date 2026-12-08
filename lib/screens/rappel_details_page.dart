@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/utils/image_utils.dart';
+import 'package:vigiconso/utils/rappel_values.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
 import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/providers/favorites_provider.dart';
@@ -89,22 +90,10 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   void _shareRappel() {
-    final title = widget.rappel['libelle'] ?? 'Produit rappelé';
-    final brand = widget.rappel['marque_produit'] ?? widget.rappel['nom_marque'] ?? '';
-    final officialUrl = widget.rappel['lien_vers_la_fiche_rappel']?.toString() ?? '';
-    final rawRisques = widget.rappel['risques_encourus'];
-    String risques = '';
-    if (rawRisques is String) risques = rawRisques.split(RegExp(r'[|,]')).first.trim();
-
-    final buffer = StringBuffer();
-    buffer.writeln('🚨 Rappel produit : $title');
-    if (brand.isNotEmpty) buffer.writeln('Marque : $brand');
-    if (risques.isNotEmpty) buffer.writeln('Risque : $risques');
-    if (officialUrl.isNotEmpty) buffer.writeln('\nFiche officielle :');
-    if (officialUrl.isNotEmpty) buffer.writeln(officialUrl);
-    buffer.writeln('\nVia VigilConso');
-
-    Share.share(buffer.toString(), subject: title);
+    Share.share(
+      buildShareText(widget.rappel),
+      subject: widget.rappel['libelle'] ?? 'Produit rappelé',
+    );
   }
 
   /// Opens the official recall page using the full URL from lien_vers_la_fiche_rappel.
@@ -494,18 +483,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   Widget _buildRiskSection() {
-    // Découpe par | ou , pour gérer les valeurs multiples de l'API
-    final rawRisques = widget.rappel['risques_encourus'];
-    List<String> risques = [];
-    if (rawRisques is String && rawRisques.trim().isNotEmpty) {
-      risques = rawRisques
-          .split(RegExp(r'[|,]'))
-          .map((e) => e.trim())
-          .where((e) => e.isNotEmpty)
-          .toList();
-    } else if (rawRisques is List) {
-      risques = rawRisques.whereType<String>().map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-    }
+    final risques = splitRappelValues(widget.rappel['risques_encourus']);
 
     final descComp = (widget.rappel['description_complementaire_risque'] ?? '').toString().trim();
 
@@ -541,20 +519,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
   Widget _buildConsumerActions() {
-    final dynamic actions = widget.rappel['conduites_a_tenir_par_le_consommateur'];
-    List<String> actionsList;
-
-    if (actions == null) {
-      actionsList = [];
-    } else if (actions is String) {
-      actionsList = actions.trim().isNotEmpty
-          ? actions.split(RegExp(r'[|,]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
-          : [];
-    } else if (actions is List) {
-      actionsList = actions.whereType<String>().map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-    } else {
-      actionsList = [];
-    }
+    final actionsList = splitRappelValues(
+        widget.rappel['conduites_a_tenir_par_le_consommateur']);
 
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;

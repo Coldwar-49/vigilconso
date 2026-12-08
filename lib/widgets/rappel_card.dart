@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/utils/image_utils.dart';
+import 'package:vigiconso/utils/rappel_values.dart';
 import 'package:vigiconso/widgets/home/latest_alert_card.dart';
 import 'package:vigiconso/widgets/offline_image.dart';
 
@@ -170,8 +171,9 @@ class RappelCard extends StatelessWidget {
     final brand =
         (rappel['marque_produit'] ?? rappel['nom_marque'])?.toString() ?? '';
     final category = rappel['categorie_produit']?.toString() ?? '';
-    final risk = rappel['risques_encourus']?.toString() ??
-        rappel['risque_produit']?.toString();
+    final risk = splitRappelValues(
+            rappel['risques_encourus'] ?? rappel['risque_produit'])
+        .join(' · ');
     final date = RappelService.parseDate(
         rappel['date_publication']?.toString() ?? '');
     final dateLabel =
