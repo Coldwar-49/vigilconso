@@ -1,4 +1,6 @@
 // SCRN-03 : Fil, abonnements et favoris au nouveau design.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,10 +9,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/models/rappel.dart';
 import 'package:vigiconso/models/subscriptions.dart';
+import 'package:vigiconso/providers/favorites_provider.dart';
 import 'package:vigiconso/providers/mes_alertes_provider.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 import 'package:vigiconso/screens/alertes_screen.dart';
+import 'package:vigiconso/screens/favorites_screen.dart';
 import 'package:vigiconso/screens/mes_alertes_screen.dart';
+import 'package:vigiconso/screens/rappel_details_page.dart';
+import 'package:vigiconso/services/favorites_service.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 
@@ -115,6 +121,35 @@ Future<void> _pumpAbonnements(
 
 Finder _cardOf(String text) =>
     find.ancestor(of: find.text(text), matching: find.byType(AppCard));
+
+class _FailingOnceFavorites extends FavoritesNotifier {
+  static int builds = 0;
+
+  @override
+  Future<List<Rappel>> build() async {
+    if (builds++ == 0) throw Exception('boom');
+    return const [];
+  }
+}
+
+Future<void> _pumpFavoris(
+  WidgetTester t, {
+  List<Rappel> favorites = _rappels,
+  FavoritesNotifier Function()? notifier,
+}) async {
+  _phone(t);
+  SharedPreferences.setMockInitialValues({
+    'favorites': jsonEncode([for (final r in favorites) r.toJson()]),
+  });
+  await t.pumpWidget(ProviderScope(
+    overrides: [
+      ...offlineTestOverrides(),
+      if (notifier != null) favoritesProvider.overrideWith(notifier),
+    ],
+    child: MaterialApp(theme: AppTheme.light, home: const FavoritesScreen()),
+  ));
+  await t.pumpAndSettle();
+}
 
 void _expectFilError() {
   expect(find.text('Impossible de charger les rappels'), findsOneWidget);
@@ -270,6 +305,89 @@ void main() {
       await t.pumpAndSettle();
 
       expect(t.takeException(), isNull);
+    });
+  });
+
+  group('Favoris', () {
+    testWidgets('liste de cartes partagées, sans « NON LU »', (t) async {
+      await _pumpFavoris(t);
+
+      expect(find.byType(RappelCard), findsNWidgets(2));
+      expect(find.byType(GridView), findsNothing);
+      expect(find.text('NON LU'), findsNothing);
+      expect(find.text('Mes favoris (2)'), findsOneWidget);
+      expect(t.widget<AppBar>(find.byType(AppBar)).backgroundColor, isNull);
+      final hearts = find.byTooltip('Retirer des favoris');
+      expect(hearts, findsNWidgets(2));
+      final size =
+          t.getSize(find.widgetWithIcon(IconButton, Icons.favorite).first);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('le cœur retire le favori', (t) async {
+      await _pumpFavoris(t);
+
+      await t.tap(find.byTooltip('Retirer des favoris').first);
+      await t.pumpAndSettle();
+
+      expect(find.text('Retiré des favoris'), findsOneWidget);
+      expect(find.byType(RappelCard), findsOneWidget);
+      expect(await FavoritesService.getFavorites(), hasLength(1));
+    });
+
+    testWidgets('toucher la carte ouvre la fiche', (t) async {
+      await _pumpFavoris(t);
+
+      await t.tap(find.text('Yaourt A'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(RappelDetailsPage), findsOneWidget);
+    });
+
+    testWidgets('« Tout supprimer » : confirmation destructive', (t) async {
+      await _pumpFavoris(t);
+
+      await t.tap(find.byTooltip('Tout supprimer'));
+      await t.pumpAndSettle();
+      expect(find.text('Vider les favoris'), findsOneWidget);
+      expect(
+          find.text(
+              'Supprimer tous vos favoris ? Cette action est définitive.'),
+          findsOneWidget);
+      final button = t.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Supprimer'));
+      expect(button.style?.backgroundColor?.resolve({}),
+          AppTheme.light.colorScheme.error);
+
+      await t.tap(find.text('Annuler'));
+      await t.pumpAndSettle();
+      expect(await FavoritesService.getFavorites(), hasLength(2));
+
+      await t.tap(find.byTooltip('Tout supprimer'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Supprimer'));
+      await t.pumpAndSettle();
+      expect(await FavoritesService.getFavorites(), isEmpty);
+      expect(find.text('Aucun favori pour le moment'), findsOneWidget);
+      expect(find.text('Ajoutez des rappels depuis leur page détail.'),
+          findsOneWidget);
+    });
+
+    testWidgets('erreur de lecture : distincte du vide, « Réessayer »',
+        (t) async {
+      _FailingOnceFavorites.builds = 0;
+      await _pumpFavoris(t, notifier: _FailingOnceFavorites.new);
+
+      expect(find.text('Impossible de lire vos favoris'), findsOneWidget);
+      expect(find.text('Réessayez.'), findsOneWidget);
+      expect(find.textContaining('Aucun favori'), findsNothing);
+      expect(find.textContaining('Exception'), findsNothing);
+
+      await t.tap(find.text('Réessayer'));
+      await t.pumpAndSettle();
+      expect(find.text('Aucun favori pour le moment'), findsOneWidget);
     });
   });
 }
