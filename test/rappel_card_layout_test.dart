@@ -70,8 +70,10 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       expect(find.textContaining('il y a'), findsNothing);
-      expect(_semanticLabel(tester),
-          'Yaourt nature, Danone, 05/12/2026, non lu');
+      expect(
+          _semanticLabel(tester),
+          'Yaourt nature, Danone, 05/12/2026, Alimentation, '
+          'danger : Listeria, nouveau, non lu');
     });
 
     testWidgets('long danger entier à 320 px et 200 %', (tester) async {
@@ -96,7 +98,10 @@ void main() {
       await _pumpCard(tester, _yaourt, isRead: true);
 
       expect(find.text('NON LU'), findsNothing);
-      expect(_semanticLabel(tester), 'Yaourt nature, Danone, 05/12/2026');
+      expect(
+          _semanticLabel(tester),
+          'Yaourt nature, Danone, 05/12/2026, Alimentation, '
+          'danger : Listeria, nouveau');
     });
 
     testWidgets('ancienne et date illisible : pas de NOUVEAU', (tester) async {

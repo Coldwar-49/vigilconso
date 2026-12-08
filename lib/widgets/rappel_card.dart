@@ -42,6 +42,9 @@ class RappelCardLayout extends StatelessWidget {
   /// Action à droite, dans un carré de 48.
   final Widget? trailing;
   final VoidCallback onTap;
+
+  /// S'il est fourni, il remplace la lecture de la colonne de texte : il doit
+  /// donc tout dire, danger compris.
   final String? semanticLabel;
   final EdgeInsetsGeometry? margin;
 
@@ -67,13 +70,17 @@ class RappelCardLayout extends StatelessWidget {
               height: kLatestAlertThumbSize,
               child: url != null
                   ? OfflineImage(url,
-                      fit: BoxFit.cover, errorBuilder: _placeholder)
+                      fit: BoxFit.cover,
+                      semanticLabel: 'Photo du produit',
+                      errorBuilder: _placeholder)
                   : _placeholder(context),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: Column(
+            child: ExcludeSemantics(
+              excluding: semanticLabel != null,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (topBadges.isNotEmpty) ...[
@@ -117,6 +124,7 @@ class RappelCardLayout extends StatelessWidget {
                 ],
               ],
             ),
+            ),
           ),
           if (trailing != null)
             SizedBox.square(
@@ -140,6 +148,10 @@ class RappelCardLayout extends StatelessWidget {
     );
   }
 }
+
+/// Libellé lu d'une carte : parties vides omises.
+String rappelSemanticLabel(List<String> parts) =>
+    parts.where((part) => part.trim().isNotEmpty).join(', ');
 
 /// Carte d'un rappel dans les listes. L'écart entre cartes vient de la liste.
 class RappelCard extends StatelessWidget {
@@ -188,8 +200,10 @@ class RappelCard extends StatelessWidget {
       brand: brand,
       date: date,
       topBadges: [
-        if (!isRead) const AppBadge(label: 'NON LU'),
-        if (isNew) const AppBadge(label: 'NOUVEAU'),
+        if (!isRead)
+          const AppBadge(label: 'NON LU', semanticsLabel: 'Non lu'),
+        if (isNew)
+          const AppBadge(label: 'NOUVEAU', semanticsLabel: 'Nouveau'),
         if (category.isNotEmpty)
           Text(categoryLabel(category),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -199,7 +213,15 @@ class RappelCard extends StatelessWidget {
       riskText: risk,
       trailing: trailing,
       onTap: onTap,
-      semanticLabel: '$title, $brand, $dateLabel${isRead ? '' : ', non lu'}',
+      semanticLabel: rappelSemanticLabel([
+        title,
+        brand,
+        dateLabel,
+        categoryLabel(category),
+        if (risk.isNotEmpty) 'danger : $risk',
+        if (isNew) 'nouveau',
+        if (!isRead) 'non lu',
+      ]),
       margin: EdgeInsets.zero,
     );
   }

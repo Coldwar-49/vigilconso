@@ -26,8 +26,13 @@ class AppCard extends StatelessWidget {
     if (onTap != null) {
       content = InkWell(onTap: onTap, child: content);
     }
-    if (semanticLabel != null) {
-      content = Semantics(label: semanticLabel, child: content);
+    if (onTap != null || semanticLabel != null) {
+      content = Semantics(
+        container: true,
+        button: onTap != null,
+        label: semanticLabel,
+        child: content,
+      );
     }
     return Card(
       margin: margin,

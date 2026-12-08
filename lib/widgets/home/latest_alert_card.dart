@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/services/rappel_service.dart';
 import 'package:vigiconso/utils/image_utils.dart';
@@ -44,7 +45,16 @@ class LatestAlertCard extends StatelessWidget {
       title: title,
       brand: brand,
       date: date,
-      dateExtras: [if (isNew) const AppBadge(label: 'NOUVEAU')],
+      dateExtras: [
+        if (isNew)
+          const AppBadge(label: 'NOUVEAU', semanticsLabel: 'Nouveau'),
+      ],
+      semanticLabel: rappelSemanticLabel([
+        title,
+        brand,
+        if (date != null) DateFormat('dd/MM/yyyy').format(date),
+        if (isNew) 'nouveau',
+      ]),
       margin: EdgeInsets.zero,
       onTap: onTap,
     );

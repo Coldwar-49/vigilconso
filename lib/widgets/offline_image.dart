@@ -16,6 +16,7 @@ class OfflineImage extends ConsumerStatefulWidget {
     this.errorBuilder,
     this.width,
     this.height,
+    this.semanticLabel,
   });
 
   final String url;
@@ -23,6 +24,9 @@ class OfflineImage extends ConsumerStatefulWidget {
   final Widget Function(BuildContext)? errorBuilder;
   final double? width;
   final double? height;
+
+  /// Libellé de l'image réelle ; le repli garde le sien.
+  final String? semanticLabel;
 
   @override
   ConsumerState<OfflineImage> createState() => _OfflineImageState();
@@ -114,6 +118,7 @@ class _OfflineImageState extends ConsumerState<OfflineImage> {
         fit: widget.fit,
         width: widget.width,
         height: widget.height,
+        semanticLabel: widget.semanticLabel,
         loadingBuilder: (c, child, p) => p == null ? child : _loading(c),
         errorBuilder: (c, e, s) => _error(c),
       );
@@ -126,6 +131,7 @@ class _OfflineImageState extends ConsumerState<OfflineImage> {
       fit: widget.fit,
       width: widget.width,
       height: widget.height,
+      semanticLabel: widget.semanticLabel,
       errorBuilder: (c, e, s) => _error(c),
     );
   }
