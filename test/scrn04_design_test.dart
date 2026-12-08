@@ -1,11 +1,11 @@
 // SCRN-04 : scanner, résultat de scan, À propos, Contact et onboarding.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-// ignore: implementation_imports
-import 'package:mobile_scanner/src/mobile_scanner_platform_interface.dart';
 // ignore: implementation_imports
 import 'package:mobile_scanner/src/mobile_scanner_view_attributes.dart';
 // ignore: implementation_imports
@@ -385,5 +385,45 @@ void main() {
         }
       });
     }
+  });
+
+  group('porte de phase', () {
+    /// Lignes de code seules : les commentaires ne comptent pas.
+    String code(String path) => File(path)
+        .readAsLinesSync()
+        .where((line) => !line.trimLeft().startsWith('//'))
+        .join('\n');
+
+    test('aucun titre en headlineSmall dans les écrans', () {
+      final screens = Directory('lib/screens')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'));
+      expect(screens, isNotEmpty);
+      for (final f in screens) {
+        expect(code(f.path), isNot(contains('headlineSmall')), reason: f.path);
+      }
+    });
+
+    test('aucune graisse locale dans les écrans refondus', () {
+      for (final path in [
+        'lib/screens/rappel_screen.dart',
+        'lib/screens/search_screen.dart',
+        'lib/screens/rappel_details_page.dart',
+        'lib/screens/favorites_screen.dart',
+        'lib/screens/categories_screen.dart',
+        'lib/widgets/filter_panel.dart',
+        'lib/widgets/rappel_card.dart',
+        'lib/widgets/scan_result_view.dart',
+      ]) {
+        expect(code(path), isNot(contains('fontWeight')), reason: path);
+      }
+    });
+
+    test('pas de rouge d\'erreur sur la fiche détail (D-04)', () {
+      final details = code('lib/screens/rappel_details_page.dart');
+      expect(details, isNot(contains('cs.error')));
+      expect(details, isNot(contains('colorScheme.error')));
+    });
   });
 }
