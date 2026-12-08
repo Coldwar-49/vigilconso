@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../design/design.dart';
 import '../services/scan_lookup_service.dart';
+import '../utils/display_labels.dart';
 
 /// Affiche le résultat d'une vérification de code-barres, piloté par
 /// [ScanOutcome] (jamais par analyse de texte).
@@ -79,12 +80,14 @@ class ScanResultView extends StatelessWidget {
       case ScanOutcome.clear:
         return [
           Text(
-              '✅ Aucun rappel trouvé pour ce produit (code-barres: ${result.gtin})',
+              'Aucun rappel trouvé pour ce produit (code-barres : ${result.gtin})',
               style: body),
         ];
       case ScanOutcome.recalled:
+        // Seuls les rappels absents de la liste sont « autres ».
+        final others = result.totalCount - result.recalls.length;
         return [
-          Text('ATTENTION: Produit rappelé!',
+          Text('ATTENTION : produit rappelé !',
               style: tt.titleMedium?.copyWith(color: color)),
           Text('Code-barres : ${result.gtin}', style: body),
           if (result.fromLocal)
@@ -96,11 +99,12 @@ class ScanResultView extends StatelessWidget {
               padding: const EdgeInsets.only(top: AppSpacing.md),
               child: _recallCard(context, item),
             ),
-          // Seuls les rappels absents de la liste sont « autres ».
-          if (result.totalCount > result.recalls.length) ...[
+          if (others > 0) ...[
             const SizedBox(height: AppSpacing.md),
             Text(
-                '${result.totalCount - result.recalls.length} autres rappels trouvés.',
+                others == 1
+                    ? '1 autre rappel trouvé.'
+                    : '$others autres rappels trouvés.',
                 style: tt.bodyMedium),
           ],
         ];
@@ -129,7 +133,8 @@ class ScanResultView extends StatelessWidget {
                 style: detail),
             Text('Raison : ${item['motif_rappel'] ?? 'Non spécifiée'}',
                 style: detail),
-            Text('Date : ${item['date_publication'] ?? 'Non spécifiée'}',
+            Text(
+                'Date : ${formatDisplayDate(item['date_publication']) ?? 'Non spécifiée'}',
                 style: detail),
             if (url.isNotEmpty)
               SelectableText(url,

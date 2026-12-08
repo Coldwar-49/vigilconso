@@ -204,7 +204,7 @@ void main() {
       final screen =
           tester.widget<RappelListScreen>(find.byType(RappelListScreen));
       expect(screen.categoryKey, 'bebe_enfant');
-      expect(screen.categoryTitle, 'Bébé');
+      expect(screen.categoryTitle, 'Bébé et enfant');
       await _drain(tester);
     });
 

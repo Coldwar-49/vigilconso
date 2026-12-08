@@ -162,18 +162,18 @@ void main() {
               gtin: '123',
               totalCount: 1,
               fromLocal: true));
-      expect(find.textContaining('ATTENTION: Produit rappelé!'),
+      expect(find.textContaining('ATTENTION : produit rappelé !'),
           findsOneWidget);
       expect(find.textContaining('Pizza'), findsOneWidget);
       expect(find.textContaining('(données hors ligne)'), findsOneWidget);
-      expect(find.textContaining('autres rappels'), findsNothing);
+      expect(find.textContaining('autre'), findsNothing);
     });
 
     testWidgets('clear', (t) async {
       await pump(t, const ScanLookupResult(ScanOutcome.clear, gtin: '123'));
       expect(
           find.text(
-              '✅ Aucun rappel trouvé pour ce produit (code-barres: 123)'),
+              'Aucun rappel trouvé pour ce produit (code-barres : 123)'),
           findsOneWidget);
     });
 

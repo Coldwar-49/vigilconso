@@ -86,7 +86,7 @@ class _ContactScreenState extends State<ContactScreen> {
                           const SizedBox(height: AppSpacing.lg),
                           _buildFormField(
                             controller: _emailController,
-                            label: 'Adresse email',
+                            label: 'Adresse e-mail',
                             hint: 'exemple@email.com',
                             icon: Icons.email,
                             keyboardType: TextInputType.emailAddress,
@@ -95,7 +95,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                   value.isEmpty ||
                                   !value.contains('@') ||
                                   !value.contains('.')) {
-                                return 'Veuillez entrer une adresse email valide';
+                                return 'Veuillez entrer une adresse e-mail valide';
                               }
                               return null;
                             },

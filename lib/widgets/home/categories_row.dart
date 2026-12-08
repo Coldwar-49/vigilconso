@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/screens/categories_screen.dart';
 import 'package:vigiconso/screens/rappel_screen.dart';
+import 'package:vigiconso/utils/constants.dart';
 import 'package:vigiconso/widgets/home/category_icons.dart';
 
 /// Largeur minimale d'une entrée et côté de sa tuile (UI-SPEC § 5).
@@ -71,8 +72,10 @@ class _CategoryEntry extends StatelessWidget {
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
+          // Titre complet, identique à celui ouvert depuis les catégories.
           builder: (_) => RappelListScreen(
-              categoryKey: categoryKey, categoryTitle: title),
+              categoryKey: categoryKey,
+              categoryTitle: AppConstants.categories[categoryKey]!),
         ),
       ),
       child: ConstrainedBox(

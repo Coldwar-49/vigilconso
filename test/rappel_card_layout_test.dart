@@ -61,7 +61,7 @@ void main() {
       for (final text in [
         'NON LU',
         'NOUVEAU',
-        'alimentation',
+        'Alimentation',
         'Yaourt nature',
         'Danone',
         '05/12/2026',

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/utils/display_labels.dart';
 import 'package:vigiconso/utils/identification_produits.dart';
 import 'package:vigiconso/utils/image_utils.dart';
 import 'package:vigiconso/utils/rappel_values.dart';
@@ -198,7 +199,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                       fit: BoxFit.contain,
                       hasError: (context) => Center(
                         child: Text(
-                          'Image non disponible',
+                          'Image indisponible',
                           style: Theme.of(context)
                               .textTheme
                               .bodyLarge
@@ -356,14 +357,20 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildInfoRow('Publié', widget.rappel['date_publication']),
-          _buildInfoRow('Début de commercialisation', widget.rappel['date_debut_commercialisation']),
-          _buildInfoRow('Fin de commercialisation', widget.rappel['date_date_fin_commercialisation']),
-          _buildInfoRow('Fin de rappel', widget.rappel['date_de_fin_de_la_procedure_de_rappel']),
+          _buildDateRow('Publié', 'date_publication'),
+          _buildDateRow(
+              'Début de commercialisation', 'date_debut_commercialisation'),
+          _buildDateRow(
+              'Fin de commercialisation', 'date_date_fin_commercialisation'),
+          _buildDateRow(
+              'Fin de rappel', 'date_de_fin_de_la_procedure_de_rappel'),
         ],
       ),
     );
   }
+
+  Widget _buildDateRow(String label, String field) =>
+      _buildInfoRow(label, formatDisplayDate(widget.rappel[field]));
 
   /// Lots, codes-barres et dates de chaque produit, tirés de
   /// `identification_produits`, et lien vers la liste jointe à la fiche (le
@@ -497,7 +504,10 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildInfoRow('Catégorie', widget.rappel['categorie_produit']),
+          _buildInfoRow(
+              'Catégorie',
+              categoryLabel(
+                  widget.rappel['categorie_produit']?.toString() ?? '')),
           _buildInfoRow('Sous-catégorie', widget.rappel['sous_categorie_produit']),
           if (packaging.isNotEmpty)
             _buildInfoRow('Conditionnement', packaging),

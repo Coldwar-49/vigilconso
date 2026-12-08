@@ -190,7 +190,7 @@ void main() {
   testWidgets('le libellé est au-dessus de sa valeur', (tester) async {
     await _open(tester, _full());
     final label = tester.getTopLeft(_inBody('Publié :'));
-    final value = tester.getTopLeft(_inBody('2026-01-15'));
+    final value = tester.getTopLeft(_inBody('15/01/2026'));
     expect(label.dy, lessThan(value.dy));
     expect(label.dx, value.dx);
   });

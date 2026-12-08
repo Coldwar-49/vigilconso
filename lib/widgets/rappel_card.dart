@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:vigiconso/design/design.dart';
 import 'package:vigiconso/services/rappel_service.dart';
+import 'package:vigiconso/utils/display_labels.dart';
 import 'package:vigiconso/utils/image_utils.dart';
 import 'package:vigiconso/utils/rappel_values.dart';
 import 'package:vigiconso/widgets/home/latest_alert_card.dart';
@@ -190,7 +191,7 @@ class RappelCard extends StatelessWidget {
         if (!isRead) const AppBadge(label: 'NON LU'),
         if (isNew) const AppBadge(label: 'NOUVEAU'),
         if (category.isNotEmpty)
-          Text(category,
+          Text(categoryLabel(category),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               maxLines: 1,
               overflow: TextOverflow.ellipsis),

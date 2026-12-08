@@ -105,13 +105,13 @@ void main() {
         (t) async {
       await _pumpResult(t, recalled);
 
-      expect(find.text('ATTENTION: Produit rappelé!'), findsOneWidget);
+      expect(find.text('ATTENTION : produit rappelé !'), findsOneWidget);
       expect(find.textContaining('⚠'), findsNothing);
       expect(find.text('Code-barres : 123'), findsOneWidget);
       expect(find.text('(données hors ligne)'), findsOneWidget);
       expect(find.byType(AppCard), findsNWidgets(2));
       expect(find.textContaining('--- Rappel'), findsNothing);
-      expect(find.textContaining('autres rappels'), findsNothing);
+      expect(find.textContaining('autre'), findsNothing);
 
       final tt = AppTheme.light.textTheme;
       expect(_styleOf(t, 'Pizza quatre fromages')?.fontSize,
@@ -120,7 +120,7 @@ void main() {
           tt.titleSmall?.fontWeight);
       expect(find.text('Marque : Nestle'), findsOneWidget);
       expect(find.text('Raison : Présence de Listeria'), findsOneWidget);
-      expect(find.text('Date : 2026-12-01'), findsOneWidget);
+      expect(find.text('Date : 01/12/2026'), findsOneWidget);
       expect(find.text('Marque : Non spécifiée'), findsOneWidget);
       expect(find.text('Raison : Non spécifiée'), findsOneWidget);
       expect(find.text('Date : Non spécifiée'), findsOneWidget);
@@ -137,7 +137,7 @@ void main() {
       for (final text in inCards) {
         expect(text.style?.color, isNot(red), reason: text.data);
       }
-      expect(_styleOf(t, 'ATTENTION: Produit rappelé!')?.color, red);
+      expect(_styleOf(t, 'ATTENTION : produit rappelé !')?.color, red);
     });
 
     testWidgets('au-delà de 5 rappels : nombre restant', (t) async {
@@ -165,16 +165,16 @@ void main() {
               fromLocal: true));
 
       expect(find.byType(AppCard), findsNWidgets(7));
-      expect(find.textContaining('autres rappels'), findsNothing);
+      expect(find.textContaining('autre'), findsNothing);
     });
 
-    testWidgets('aucun rappel : phrase inchangée', (t) async {
+    testWidgets('aucun rappel : phrase sans emoji', (t) async {
       await _pumpResult(
           t, const ScanLookupResult(ScanOutcome.clear, gtin: '123'));
 
       expect(
           find.text(
-              '✅ Aucun rappel trouvé pour ce produit (code-barres: 123)'),
+              'Aucun rappel trouvé pour ce produit (code-barres : 123)'),
           findsOneWidget);
     });
 
@@ -360,7 +360,7 @@ void main() {
           findsOneWidget);
       for (final label in [
         'Nom complet',
-        'Adresse email',
+        'Adresse e-mail',
         'Sujet',
         'Message',
       ]) {
@@ -385,7 +385,7 @@ void main() {
       Future<void> fill(String label, String value) =>
           t.enterText(find.widgetWithText(TextFormField, label), value);
       await fill('Nom complet', 'Jeanne');
-      await fill('Adresse email', 'jeanne@example.com');
+      await fill('Adresse e-mail', 'jeanne@example.com');
       await fill('Sujet', 'Question');
       await fill('Message', 'Un message assez long.');
 

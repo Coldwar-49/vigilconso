@@ -55,7 +55,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.byType(RappelCard), findsOneWidget);
-    expect(find.text('alimentation'), findsOneWidget);
+    expect(find.text('Alimentation'), findsOneWidget);
     expect(find.text('Listeria'), findsOneWidget);
     expect(find.text('NON LU'), findsOneWidget);
   });

@@ -53,7 +53,7 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
           controller: _addBrandController,
           autofocus: true,
           decoration: const InputDecoration(
-            hintText: 'Ex: Nestlé, Samsung...',
+            hintText: 'Ex : Nestlé, Samsung…',
             border: OutlineInputBorder(),
           ),
           textCapitalization: TextCapitalization.words,
