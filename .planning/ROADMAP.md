@@ -28,6 +28,7 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
 - [x] **Phase 7: Système de design** - Thème clair et sombre, échelle typographique, espacements et composants partagés
 - [x] **Phase 8: Nouvel accueil** - Recherche en avant, dernières alertes, scan et résumé de « Mes alertes suivies » (completed 2026-12-07)
 - [x] **Phase 9: Refonte des écrans** - Listes, détail, alertes et favoris, scanner, À propos, contact et onboarding (completed 2026-12-08)
+- [x] **Phase 09.1: Correctifs bloquants avant finitions** - Liens officiels, lots et dates, danger réel, pagination et messages exacts (completed 2026-12-08)
 - [x] **Phase 10: Finitions et accessibilité** - États homogènes, libellés, accessibilité AA et animations sobres (completed 2026-12-08)
 
 ## Phase Details
@@ -192,4 +193,5 @@ Plans:
 | 7. Système de design | v2.1 | 9/9 | Complete    | 2026-12-06 |
 | 8. Nouvel accueil | v2.1 | 8/8 | Complete    | 2026-12-07 |
 | 9. Refonte des écrans | v2.1 | 8/8 | Complete    | 2026-12-08 |
+| 09.1. Correctifs bloquants avant finitions | v2.1 | 3/3 | Complete | 2026-12-08 |
 | 10. Finitions et accessibilité | v2.1 | 5/5 | Complete    | 2026-12-08 |
