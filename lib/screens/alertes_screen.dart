@@ -23,7 +23,10 @@ class AlertesScreen extends ConsumerStatefulWidget {
 }
 
 class _AlertesScreenState extends ConsumerState<AlertesScreen>
-    with TickerProviderStateMixin {
+    with
+        TickerProviderStateMixin,
+        WidgetsBindingObserver,
+        ReduceMotionObserver {
   final _addBrandController = TextEditingController();
   TabController? _tabController;
   bool? _reduceMotion;
@@ -31,8 +34,7 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
   // La durée d'un TabController est fixée à sa création : il est recréé, sur le
   // même onglet, quand le réglage d'animation change.
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void applyMotionSetting() {
     final reduce = reduceMotionOf(context);
     if (reduce == _reduceMotion) return;
     _reduceMotion = reduce;

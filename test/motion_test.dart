@@ -91,6 +91,12 @@ double _opacityOf(WidgetTester t, String text) => t
     .opacity
     .value;
 
+/// Les deux réglages ; seul le premier passe par MediaQuery.
+const _settings = [
+  ('Android', FakeAccessibilityFeatures(disableAnimations: true)),
+  ('iOS', FakeAccessibilityFeatures(reduceMotion: true)),
+];
+
 void main() {
   setUpMainScreenTests();
 
@@ -348,25 +354,27 @@ void main() {
       expect(t.binding.hasScheduledFrame, isFalse);
     });
 
-    testWidgets('le réglage changé à l\'écran arrête puis relance', (t) async {
-      await t.pumpWidget(skeleton());
-      await t.pump(const Duration(milliseconds: 100));
-      expect(find.byType(ShaderMask), findsOneWidget);
-      expect(t.binding.hasScheduledFrame, isTrue);
+    for (final (platform, features) in _settings) {
+      testWidgets('réglage $platform changé à l\'écran : arrêt puis relance',
+          (t) async {
+        await t.pumpWidget(skeleton());
+        await t.pump(const Duration(milliseconds: 100));
+        expect(find.byType(ShaderMask), findsOneWidget);
+        expect(t.binding.hasScheduledFrame, isTrue);
 
-      _reduceMotion(t,
-          features: const FakeAccessibilityFeatures(disableAnimations: true));
-      await t.pump();
-      await t.pump();
-      expect(find.byType(ShaderMask), findsNothing);
-      expect(t.binding.hasScheduledFrame, isFalse);
+        _reduceMotion(t, features: features);
+        await t.pump();
+        await t.pump();
+        expect(find.byType(ShaderMask), findsNothing);
+        expect(t.binding.hasScheduledFrame, isFalse);
 
-      t.platformDispatcher.clearAccessibilityFeaturesTestValue();
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 100));
-      expect(find.byType(ShaderMask), findsOneWidget);
-      expect(t.binding.hasScheduledFrame, isTrue);
-    });
+        t.platformDispatcher.clearAccessibilityFeaturesTestValue();
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 100));
+        expect(find.byType(ShaderMask), findsOneWidget);
+        expect(t.binding.hasScheduledFrame, isTrue);
+      });
+    }
   });
 
   group('défilements et indicateurs', () {
@@ -473,28 +481,35 @@ void main() {
       }, () => MockClient((_) async => http.Response('{"results": []}', 200)));
     });
 
-    testWidgets('onglets d\'Alertes : le réglage changé garde l\'onglet',
-        (t) async {
-      SharedPreferences.setMockInitialValues({});
-      await http.runWithClient(() async {
-        await _pumpApp(t, const AlertesScreen());
-        await settle(t);
-        await t.tap(find.text('Abonnements'));
-        await settle(t);
-        expect(t.widget<TabBar>(find.byType(TabBar)).controller!
-            .animationDuration, kTabScrollDuration);
+    for (final (platform, features) in _settings) {
+      testWidgets('onglets d\'Alertes : le réglage $platform garde l\'onglet',
+          (t) async {
+        SharedPreferences.setMockInitialValues({});
+        await http.runWithClient(() async {
+          await _pumpApp(t, const AlertesScreen());
+          await settle(t);
+          await t.tap(find.text('Abonnements'));
+          await settle(t);
+          TabController controller() =>
+              t.widget<TabBar>(find.byType(TabBar)).controller!;
+          expect(controller().animationDuration, kTabScrollDuration);
 
-        _reduceMotion(t,
-            features:
-                const FakeAccessibilityFeatures(disableAnimations: true));
-        await settle(t);
-        final controller = t.widget<TabBar>(find.byType(TabBar)).controller!;
-        expect(controller.index, 1);
-        expect(controller.animationDuration, Duration.zero);
-        expect(find.byType(SwitchListTile), findsOneWidget);
-        expect(t.takeException(), isNull);
-        await _unmount(t);
-      }, () => MockClient((_) async => http.Response('{"results": []}', 200)));
-    });
+          _reduceMotion(t, features: features);
+          await settle(t);
+          expect(controller().index, 1);
+          expect(controller().animationDuration, Duration.zero);
+          expect(find.byType(SwitchListTile), findsOneWidget);
+
+          t.platformDispatcher.clearAccessibilityFeaturesTestValue();
+          await settle(t);
+          expect(controller().index, 1);
+          expect(controller().animationDuration, kTabScrollDuration);
+          expect(t.takeException(), isNull);
+          await _unmount(t);
+        },
+            () => MockClient(
+                (_) async => http.Response('{"results": []}', 200)));
+      });
+    }
   });
 }

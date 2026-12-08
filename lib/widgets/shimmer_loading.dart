@@ -15,7 +15,10 @@ class ShimmerLoading extends StatefulWidget {
 }
 
 class _ShimmerLoadingState extends State<ShimmerLoading>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        WidgetsBindingObserver,
+        ReduceMotionObserver {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -32,8 +35,7 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void applyMotionSetting() {
     if (reduceMotionOf(context)) {
       _controller.stop();
     } else if (!_controller.isAnimating) {

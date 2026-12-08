@@ -10,3 +10,32 @@ const Duration kFadeDuration = Duration(milliseconds: 200);
 bool reduceMotionOf(BuildContext context) =>
     MediaQuery.disableAnimationsOf(context) ||
     View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
+
+/// Pour les effets qui durent (boucle, contrôleur) : [reduceMotionOf] n'abonne
+/// pas au réglage iOS, il faut observer son changement.
+mixin ReduceMotionObserver<T extends StatefulWidget>
+    on State<T>, WidgetsBindingObserver {
+  /// Réapplique le réglage ; l'écran est reconstruit ensuite.
+  void applyMotionSetting();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    applyMotionSetting();
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() => setState(applyMotionSetting);
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+}
