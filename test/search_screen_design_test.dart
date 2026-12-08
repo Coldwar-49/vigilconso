@@ -211,6 +211,69 @@ void main() {
     });
   });
 
+  group('retrait des filtres, champ vide', () {
+    Future<void> openPanelAndTap(WidgetTester t, String button) async {
+      await t.tap(find.byIcon(Icons.tune));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      await t.tap(find.text(button));
+      await t.pump(const Duration(milliseconds: 100));
+      await t.pump(const Duration(seconds: 1));
+    }
+
+    Future<void> filterOnlySearch(WidgetTester t) async {
+      SharedPreferences.setMockInitialValues(_brandFilter());
+      await _pump(t, size: const Size(800, 1600));
+      await openPanelAndTap(t, 'Appliquer les filtres');
+    }
+
+    Future<void> expectCleared(WidgetTester t) async {
+      expect(find.textContaining('résultat'), findsNothing);
+      expect(find.byType(RappelCard), findsNothing);
+      expect(find.text('Aucune recherche récente'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('active_filters'), isNull);
+    }
+
+    testWidgets('dernière puce retirée : résultats et préférence effacés',
+        (t) async {
+      await http.runWithClient(() async {
+        await filterOnlySearch(t);
+        expect(find.text('1 / 3 résultats'), findsOneWidget);
+        await t.tap(find.byTooltip('Delete'));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(seconds: 1));
+        await expectCleared(t);
+        await _drain(t);
+      }, () => _client(3));
+    });
+
+    testWidgets('Réinitialiser : résultats effacés', (t) async {
+      await http.runWithClient(() async {
+        await filterOnlySearch(t);
+        expect(find.text('1 / 3 résultats'), findsOneWidget);
+        await openPanelAndTap(t, 'Réinitialiser');
+        await expectCleared(t);
+        await _drain(t);
+      }, () => _client(3));
+    });
+
+    testWidgets('Réinitialiser pendant le chargement : réponse ignorée',
+        (t) async {
+      final response = Completer<http.Response>();
+      await http.runWithClient(() async {
+        await filterOnlySearch(t);
+        expect(find.byType(RappelCardShimmer), findsWidgets);
+        await openPanelAndTap(t, 'Réinitialiser');
+        response.complete(_results(3));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(seconds: 1));
+        await expectCleared(t);
+        await _drain(t);
+      }, () => MockClient((_) => response.future));
+    });
+  });
+
   group('historique et états', () {
     Map<String, Object> history() => {
           'search_history': <String>['lait', 'velo'],

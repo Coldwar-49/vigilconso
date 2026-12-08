@@ -67,6 +67,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   List<dynamic> _allResults = [];
   List<dynamic> _filteredResults = [];
   bool _isNewestFirst = true;
+  // Une réponse demandée avant la remise à zéro est ignorée.
+  int _resetCount = 0;
 
   // ── Filtres ───────────────────────────────────────────────────────────────
   static const String _activeFiltersKey = 'active_filters';
@@ -216,7 +218,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Future<void> _applyFiltersAndSearch() async {
     final query = _searchController.text.trim().replaceAll('"', '');
-    if (query.isEmpty && !_activeFilters.hasActiveFilters) return;
+    if (query.isEmpty && !_activeFilters.hasActiveFilters) {
+      // Plus rien à chercher : ne pas laisser une liste filtrée sans puce.
+      _resetCount++;
+      setState(() {
+        _allResults = [];
+        _filteredResults = [];
+        _hasSearched = false;
+        _isLoading = false;
+        _errorMessage = null;
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_activeFiltersKey);
+      return;
+    }
+    final resetCount = _resetCount;
 
     // Persister les filtres actifs (per CONTEXT.md locked decision)
     final prefs = await SharedPreferences.getInstance();
@@ -232,11 +248,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     });
     try {
       final result = await _fetchResults(query);
-      if (!mounted) return;
+      if (!mounted || resetCount != _resetCount) return;
       _showResults(result);
     } catch (e) {
       debugPrint('Recherche : $e');
-      if (!mounted) return;
+      if (!mounted || resetCount != _resetCount) return;
       setState(() {
         _isLoading = false;
         _errorMessage =
@@ -262,7 +278,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           setState(() => _activeFilters = FilterState.empty);
           final prefs = await SharedPreferences.getInstance();
           await prefs.remove(_activeFiltersKey);
-          if (_searchController.text.isNotEmpty) {
+          if (_searchController.text.trim().replaceAll('"', '').isEmpty) {
+            _applyFiltersAndSearch();
+          } else {
             _performSearch(_searchController.text);
           }
         },
@@ -276,6 +294,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final q = query.trim().replaceAll('"', ''); // sanitize avant injection URL (T-1-01)
     if (q.isEmpty) return;
 
+    final resetCount = _resetCount;
     await SearchHistoryService.addToHistory(q);
     _loadHistory();
     setState(() {
@@ -287,11 +306,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     });
     try {
       final result = await _fetchResults(q);
-      if (!mounted) return;
+      if (!mounted || resetCount != _resetCount) return;
       _showResults(result);
     } catch (e) {
       debugPrint('Recherche : $e');
-      if (!mounted) return;
+      if (!mounted || resetCount != _resetCount) return;
       setState(() {
         _isLoading = false;
         _errorMessage =
