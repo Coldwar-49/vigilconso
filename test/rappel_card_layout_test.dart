@@ -74,6 +74,15 @@ void main() {
           'Yaourt nature, Danone, 05/12/2026, non lu');
     });
 
+    testWidgets('long danger entier à 320 px et 200 %', (tester) async {
+      final long = ('risque chimique, ' * 12).substring(0, 199);
+      await _pumpCard(tester, {..._yaourt, 'risques_encourus': long},
+          width: 320, textScale: 2);
+
+      expect(tester.widget<Text>(find.text(long)).maxLines, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('vignette de 80 x 80 à gauche du titre', (tester) async {
       await _pumpCard(tester, _yaourt);
 

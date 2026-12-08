@@ -1,26 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:vigiconso/design/risk.dart';
 import 'package:vigiconso/design/tokens/app_spacing.dart';
 
-/// Badge de risque partagé : icône + texte réel du rappel + couleur du niveau.
-/// Jamais la couleur seule (D-04) : l'icône et le libellé Semantics portent le niveau.
+/// Badge de danger partagé : style neutre unique, texte réel et entier (D-06).
+/// Aucun niveau n'est déduit du texte (D-02).
 class RiskBadge extends StatelessWidget {
-  const RiskBadge({super.key, required this.text, this.level});
+  const RiskBadge({super.key, required this.text});
 
   /// Texte réel affiché tel quel.
   final String text;
 
-  /// null : niveau déduit de [text] par [RiskLevel.fromText].
-  final RiskLevel? level;
-
   @override
   Widget build(BuildContext context) {
-    final lvl = level ?? RiskLevel.fromText(text);
-    final rc = context.riskColors;
     final cs = Theme.of(context).colorScheme;
-    final color = rc.colorFor(lvl);
     return Semantics(
-      label: '${lvl.label} : $text',
+      label: 'Danger : $text',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -28,23 +21,22 @@ class RiskBadge extends StatelessWidget {
           vertical: AppSpacing.xxs,
         ),
         decoration: BoxDecoration(
-          color: rc.backgroundFor(lvl, cs.surface),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+          color: cs.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(lvl.icon, size: 14, color: color),
+            Icon(Icons.warning_amber_rounded, size: 16, color: cs.onSurface),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
                 text,
                 style: Theme.of(context)
                     .textTheme
-                    .labelSmall
-                    ?.copyWith(color: color),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                    .bodySmall
+                    ?.copyWith(color: cs.onSurface),
               ),
             ),
           ],

@@ -5,36 +5,6 @@ import 'package:vigiconso/screens/search_screen.dart';
 import 'package:vigiconso/widgets/filter_panel.dart';
 
 void main() {
-  group('FilterLogic — applyRiskFilter', () {
-    final rappels = [
-      {'risques_encourus': 'risque grave pour la santé'},
-      {'risques_encourus': 'risque modéré'},
-      {'risques_encourus': 'risque faible'},
-      {'risques_encourus': null},
-    ];
-
-    test('filtre vide retourne tous les rappels', () {
-      final result = SearchScreen.applyRiskFilter({}, rappels);
-      expect(result.length, equals(4));
-    });
-
-    test('filtre grave retourne uniquement les rappels graves', () {
-      final result = SearchScreen.applyRiskFilter({'grave'}, rappels);
-      expect(result.length, equals(1));
-      expect(result.first['risques_encourus'], contains('grave'));
-    });
-
-    test('filtre multiple grave+faible retourne OR logic', () {
-      final result = SearchScreen.applyRiskFilter({'grave', 'faible'}, rappels);
-      expect(result.length, equals(2));
-    });
-
-    test('filtre modéré avec accent fonctionne', () {
-      final result = SearchScreen.applyRiskFilter({'modéré'}, rappels);
-      expect(result.length, equals(1));
-    });
-  });
-
   group('FilterLogic — applyBrandFilter', () {
     final rappels = [
       {'marque_produit': 'Danone SA'},
@@ -126,20 +96,25 @@ void main() {
 
   group('FilterState — toJson/fromJson (persistance)', () {
     test(
-        'toJson/fromJson round-trip préserve riskLevels, dateDays, brandKeyword, readFilter',
+        'toJson/fromJson round-trip préserve dateDays, brandKeyword, readFilter',
         () {
       final original = FilterState(
-        riskLevels: {'grave', 'faible'},
         dateDays: 30,
         brandKeyword: 'Danone',
         readFilter: 'unread',
       );
       final json = original.toJson();
       final restored = FilterState.fromJson(json);
-      expect(restored.riskLevels, equals({'grave', 'faible'}));
       expect(restored.dateDays, equals(30));
       expect(restored.brandKeyword, equals('Danone'));
       expect(restored.readFilter, equals('unread'));
+    });
+
+    test('ancienne préférence de niveau de risque ignorée', () {
+      final restored = FilterState.fromJson({
+        'riskLevels': ['grave'],
+      });
+      expect(restored.hasActiveFilters, isFalse);
     });
 
     test('fromJson avec JSON vide retourne FilterState.empty', () {

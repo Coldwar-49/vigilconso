@@ -54,16 +54,9 @@ void main() {
           cs.surfaceContainerHighest);
     });
 
-    test('contrastes $nom : niveaux de risque', () {
-      for (final level in RiskLevel.values) {
-        final c = risk.colorFor(level);
-        check('${level.name} vs surface', c, cs.surface);
-        check('${level.name} vs fond puce', c,
-            risk.backgroundFor(level, cs.surface));
-        if (level != RiskLevel.inconnu) {
-          check('onRisk vs ${level.name}', risk.onRisk, c);
-        }
-      }
+    test('contrastes $nom : résultat de scan', () {
+      check('grave vs surface', risk.grave, cs.surface);
+      check('faible vs surface', risk.faible, cs.surface);
     });
 
     test('contrastes $nom : accents', () {

@@ -22,25 +22,16 @@ void main() {
     expect(v, isEmpty, reason: v.join('\n'));
   });
 
-  test('logique de risque unique (D-03)', () {
+  test('aucun niveau de risque déduit (09.1, D-02)', () {
     final files = Directory('lib')
         .listSync(recursive: true)
         .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))
-        .where((f) => !f.path.replaceAll('\\', '/').endsWith('lib/design/risk.dart'));
+        .where((f) => f.path.endsWith('.dart'));
     for (final f in files) {
       final content = f.readAsStringSync();
-      expect(content.contains('_riskColor'), isFalse, reason: f.path);
-      expect(
-        RegExp(r"contains\('s[ée]rieux'\)").hasMatch(content),
-        isFalse,
-        reason: f.path,
-      );
+      expect(content.contains('RiskLevel'), isFalse, reason: f.path);
+      expect(content.contains('riskLevels'), isFalse, reason: f.path);
     }
-    expect(
-      File('lib/design/risk.dart').readAsStringSync(),
-      contains('static RiskLevel fromText('),
-    );
   });
 
   test('rouge de marque supprimé (D-01, D-02)', () {

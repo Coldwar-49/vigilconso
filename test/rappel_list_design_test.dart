@@ -224,18 +224,20 @@ void main() {
   });
 
   group('filtres et catégories', () {
-    testWidgets('filtres : 4 en-têtes de section', (t) async {
+    testWidgets('filtres : 3 en-têtes, aucun niveau de risque', (t) async {
       _setView(t, const Size(800, 1600));
       await _pumpPanel(t);
       for (final title in [
-        'Niveau de risque',
         'Période',
         'Marque / mot-clé',
         'Statut',
       ]) {
         expect(find.widgetWithText(SectionHeader, title), findsOneWidget);
       }
-      expect(find.byType(SectionHeader), findsNWidgets(4));
+      expect(find.byType(SectionHeader), findsNWidgets(3));
+      for (final gone in ['Niveau de risque', 'Grave', 'Modéré', 'Faible']) {
+        expect(find.text(gone), findsNothing, reason: gone);
+      }
     });
 
     testWidgets('filtres : Réinitialiser appelle onReset', (t) async {
@@ -254,13 +256,11 @@ void main() {
       _setView(t, const Size(800, 1600));
       FilterState? applied;
       await _pumpPanel(t, onApply: (s) => applied = s);
-      await t.tap(find.text('Grave'));
       await t.tap(find.text('7 jours'));
       await t.tap(find.text('Non lus'));
       await t.enterText(find.byType(TextField), ' Danone ');
       await t.tap(find.text('Appliquer les filtres'));
       await t.pumpAndSettle();
-      expect(applied!.riskLevels, {'grave'});
       expect(applied!.dateDays, 7);
       expect(applied!.customDateRange, isNull);
       expect(applied!.brandKeyword, 'Danone');

@@ -161,38 +161,42 @@ void main() {
         });
 
         group('RiskBadge', () {
-          const cases = {
-            'Risque grave': RiskLevel.grave,
-            'Risque modéré': RiskLevel.modere,
-            'faible': RiskLevel.faible,
-            'Listeria monocytogenes': RiskLevel.inconnu,
-          };
-          cases.forEach((t, lvl) {
-            testWidgets('niveau $lvl pour "$t"', (tester) async {
+          for (final t in ['Risque grave', 'Listeria monocytogenes']) {
+            testWidgets('style neutre pour "$t"', (tester) async {
               final handle = tester.ensureSemantics();
-                await pumpThemed(tester, RiskBadge(text: t),
+              await pumpThemed(tester, RiskBadge(text: t),
                   brightness: b, textScale: s);
-              expect(find.text(t), findsOneWidget);
-              expect(find.byIcon(lvl.icon), findsOneWidget);
               final ctx = tester.element(find.byType(RiskBadge));
-              final icon = tester.widget<Icon>(find.byIcon(lvl.icon));
-              expect(icon.color, ctx.riskColors.colorFor(lvl));
-              expect(find.bySemanticsLabel(RegExp(lvl.label)), findsOneWidget);
+              final cs = Theme.of(ctx).colorScheme;
+              final icon = tester.widget<Icon>(find.descendant(
+                  of: find.byType(RiskBadge), matching: find.byType(Icon)));
+              expect(icon.icon, Icons.warning_amber_rounded);
+              expect(icon.color, cs.onSurface);
+              final text = tester.widget<Text>(find.text(t));
+              expect(text.style?.color, cs.onSurface);
+              final box = tester.widget<Container>(find.descendant(
+                  of: find.byType(RiskBadge),
+                  matching: find.byType(Container)));
+              final color = (box.decoration! as BoxDecoration).color;
+              expect(color, cs.surfaceContainerHighest);
+              for (final c in [icon.color, text.style?.color, color]) {
+                expect(c, isNot(cs.error));
+                expect(c, isNot(ctx.riskColors.grave));
+              }
+              expect(find.bySemanticsLabel('Danger : $t'), findsOneWidget);
               handle.dispose();
               expect(tester.takeException(), isNull);
             });
-          });
+          }
 
-          testWidgets('niveau forcé', (tester) async {
+          testWidgets('texte long entier, 320 px et 200 %', (tester) async {
+            final long = ('risque chimique, ' * 12).substring(0, 199);
             await pumpThemed(
-                tester, const RiskBadge(text: 'Listeria', level: RiskLevel.grave),
-                brightness: b, textScale: s);
-            expect(find.byIcon(Icons.dangerous_outlined), findsOneWidget);
-          });
-
-          testWidgets('texte très long sans débordement', (tester) async {
-            await pumpThemed(tester, RiskBadge(text: 'risque ' * 30),
-                brightness: b, textScale: s);
+                tester, SingleChildScrollView(child: RiskBadge(text: long)),
+                brightness: b, textScale: 2, width: 320);
+            final text = tester.widget<Text>(find.text(long));
+            expect(text.maxLines, isNull);
+            expect(text.overflow, isNull);
             expect(tester.takeException(), isNull);
           });
         });
@@ -229,7 +233,7 @@ void main() {
                 tester,
                 AppChip(
                     label: 'Grave',
-                    icon: RiskLevel.grave.icon,
+                    icon: Icons.dangerous_outlined,
                     iconColor: Colors.red,
                     onSelected: (_) {}),
                 brightness: b,

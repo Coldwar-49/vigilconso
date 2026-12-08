@@ -24,24 +24,6 @@ class SearchScreen extends ConsumerStatefulWidget {
 
   // ── Méthodes statiques publiques (accessibles depuis les tests) ───────────
 
-  /// Filtre client-side par niveau de risque (OR logic).
-  /// riskLevels: {'grave', 'modéré', 'faible'} — vide = pas de filtre.
-  static List<dynamic> applyRiskFilter(
-      Set<String> riskLevels, List<dynamic> results) {
-    if (riskLevels.isEmpty) return results;
-    return results.where((r) {
-      final level = RiskLevel.fromText(r['risques_encourus']?.toString());
-      for (final wanted in riskLevels) {
-        if ((wanted == 'grave' && level == RiskLevel.grave) ||
-            (wanted == 'modéré' && level == RiskLevel.modere) ||
-            (wanted == 'faible' && level == RiskLevel.faible)) {
-          return true;
-        }
-      }
-      return false;
-    }).toList();
-  }
-
   /// Filtre client-side par marque (case-insensitive contains sur marque_produit).
   static List<dynamic> applyBrandFilter(
       String keyword, List<dynamic> results) {
@@ -224,7 +206,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       return;
     }
     var results = List<dynamic>.from(result['results'] ?? []);
-    results = SearchScreen.applyRiskFilter(_activeFilters.riskLevels, results);
     results = SearchScreen.applyBrandFilter(_activeFilters.brandKeyword, results);
     results =
         SearchScreen.applyReadFilter(_activeFilters.readFilter, results, _readIds);
@@ -343,20 +324,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   List<Widget> _buildActiveFilterChips() {
     final chips = <Widget>[];
-
-    for (final level in _activeFilters.riskLevels) {
-      final label = level == 'grave'
-          ? 'Grave'
-          : level == 'modéré'
-              ? 'Modéré'
-              : 'Faible';
-      chips.add(_activeChip(label, onRemove: () {
-        final newLevels = Set<String>.from(_activeFilters.riskLevels)
-          ..remove(level);
-        setState(() => _activeFilters = _activeFilters.copyWith(riskLevels: newLevels));
-        _applyFiltersAndSearch();
-      }));
-    }
 
     if (_activeFilters.customDateRange != null) {
       final r = _activeFilters.customDateRange!;

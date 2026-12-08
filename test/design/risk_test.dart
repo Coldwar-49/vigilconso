@@ -3,56 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vigiconso/design/risk.dart';
 
 void main() {
-  group('RiskLevel.fromText', () {
-    test('null, vide et inconnu', () {
-      expect(RiskLevel.fromText(null), RiskLevel.inconnu);
-      expect(RiskLevel.fromText(''), RiskLevel.inconnu);
-      expect(RiskLevel.fromText('Listeria monocytogenes'), RiskLevel.inconnu);
-    });
-    test('grave', () {
-      for (final t in ['Risque GRAVE', 'sérieux', 'serieux', 'élevé']) {
-        expect(RiskLevel.fromText(t), RiskLevel.grave, reason: t);
-      }
-    });
-    test('modéré', () {
-      expect(RiskLevel.fromText('Modéré'), RiskLevel.modere);
-      expect(RiskLevel.fromText('moyen'), RiskLevel.modere);
-    });
-    test('faible', () {
-      for (final t in ['faible', 'bénin', 'benin']) {
-        expect(RiskLevel.fromText(t), RiskLevel.faible, reason: t);
-      }
-    });
-    test('priorité grave > faible', () {
-      expect(RiskLevel.fromText('grave et faible'), RiskLevel.grave);
-    });
-    test('libellés et icônes', () {
-      expect(RiskLevel.grave.label, 'Risque grave');
-      expect(RiskLevel.grave.icon, Icons.dangerous_outlined);
-      expect(RiskLevel.modere.label, 'Risque modéré');
-      expect(RiskLevel.modere.icon, Icons.report_problem_outlined);
-      expect(RiskLevel.faible.label, 'Risque faible');
-      expect(RiskLevel.faible.icon, Icons.check_circle_outline);
-      expect(RiskLevel.inconnu.label, 'Risque non précisé');
-      expect(RiskLevel.inconnu.icon, Icons.help_outline);
-    });
-  });
-
   group('RiskColors', () {
-    test('valeurs clair', () {
-      expect(RiskColors.light.colorFor(RiskLevel.grave), const Color(0xFFB71C1C));
-      expect(RiskColors.light.colorFor(RiskLevel.modere), const Color(0xFFB23A00));
-      expect(RiskColors.light.colorFor(RiskLevel.faible), const Color(0xFF1B5E20));
-    });
-    test('valeurs sombre', () {
-      expect(RiskColors.dark.colorFor(RiskLevel.grave), const Color(0xFFFF8A80));
-      expect(RiskColors.dark.colorFor(RiskLevel.modere), const Color(0xFFFFB74D));
-      expect(RiskColors.dark.colorFor(RiskLevel.faible), const Color(0xFF81C784));
+    test('couleurs du résultat de scan, clair et sombre', () {
+      expect(RiskColors.light.grave, const Color(0xFFB71C1C));
+      expect(RiskColors.light.faible, const Color(0xFF1B5E20));
+      expect(RiskColors.dark.grave, const Color(0xFFFF8A80));
+      expect(RiskColors.dark.faible, const Color(0xFF81C784));
     });
     test('couleurs distinctes', () {
       for (final c in [RiskColors.light, RiskColors.dark]) {
-        final s = {c.grave, c.modere, c.faible};
-        expect(s.length, 3);
+        final s = {c.grave, c.faible};
+        expect(s.length, 2);
       }
     });
     test('lerp et copyWith', () {

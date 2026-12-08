@@ -105,20 +105,17 @@ void main() {
     expect(_inBody('EnseigneTest'), findsOneWidget);
   });
 
-  testWidgets('aucun rouge en dehors du RiskBadge', (tester) async {
+  testWidgets('aucun rouge, badge de danger compris', (tester) async {
     await _open(tester, _full());
     final cs = AppTheme.light.colorScheme;
-    final inBadge = find
-        .descendant(
-            of: find.byType(RiskBadge),
-            matching: find.byWidgetPredicate((w) => w is Text || w is Icon))
-        .evaluate()
-        .map((e) => e.widget)
-        .toSet();
+    final red = [cs.error, RiskColors.light.grave];
     for (final w in tester.allWidgets) {
-      if (inBadge.contains(w)) continue;
-      if (w is Text) expect(w.style?.color, isNot(cs.error), reason: w.data);
-      if (w is Icon) expect(w.color, isNot(cs.error), reason: '${w.icon}');
+      if (w is Text) {
+        expect(red, isNot(contains(w.style?.color)), reason: w.data);
+      }
+      if (w is Icon) {
+        expect(red, isNot(contains(w.color)), reason: '${w.icon}');
+      }
       if (w is AppCard) {
         final opaque = w.color?.withValues(alpha: 1);
         expect(opaque, isNot(cs.errorContainer));

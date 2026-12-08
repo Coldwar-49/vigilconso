@@ -53,15 +53,11 @@ abstract final class AppColors {
   static const Color darkOnErrorContainer = Color(0xFFFFDAD6);
   static const Color darkShadow = Color(0x66000000);
 
-  // Risque (D-03) : rouge = grave uniquement (D-02)
+  // Résultat de scan : rappelé (rouge) ou non rappelé (vert)
   static const Color riskGraveLight = Color(0xFFB71C1C);
-  static const Color riskModereLight = Color(0xFFB23A00); // orange assombri : contraste >= 4.5 sur blanc
   static const Color riskFaibleLight = Color(0xFF1B5E20);
   static const Color riskGraveDark = Color(0xFFFF8A80);
-  static const Color riskModereDark = Color(0xFFFFB74D);
   static const Color riskFaibleDark = Color(0xFF81C784);
-  static const Color onRiskLight = Color(0xFFFFFFFF);
-  static const Color onRiskDark = Color(0xFF0B1426);
 
   // Accents décoratifs (catégories, tuiles) : aucun rouge ni orange (réservés au risque, D-02)
   static const List<Color> accentsLight = [

@@ -7,14 +7,12 @@ import 'package:vigiconso/design/design.dart';
 // ---------------------------------------------------------------------------
 
 class FilterState {
-  final Set<String> riskLevels; // 'grave', 'modéré', 'faible' — vide = tous
   final int? dateDays; // 7, 30, 90 — null = pas de filtre date preset
   final DateTimeRange? customDateRange; // non-null si 'Personnalisé' sélectionné
   final String brandKeyword; // '' = pas de filtre marque
   final String readFilter; // 'all', 'unread', 'read' — défaut: 'all'
 
   const FilterState({
-    this.riskLevels = const {},
     this.dateDays,
     this.customDateRange,
     this.brandKeyword = '',
@@ -22,7 +20,6 @@ class FilterState {
   });
 
   bool get hasActiveFilters =>
-      riskLevels.isNotEmpty ||
       dateDays != null ||
       customDateRange != null ||
       brandKeyword.isNotEmpty ||
@@ -55,7 +52,6 @@ class FilterState {
   }
 
   FilterState copyWith({
-    Set<String>? riskLevels,
     int? dateDays,
     bool clearDateDays = false,
     DateTimeRange? customDateRange,
@@ -64,7 +60,6 @@ class FilterState {
     String? readFilter,
   }) {
     return FilterState(
-      riskLevels: riskLevels ?? this.riskLevels,
       dateDays: clearDateDays ? null : (dateDays ?? this.dateDays),
       customDateRange:
           clearCustomDateRange ? null : (customDateRange ?? this.customDateRange),
@@ -76,7 +71,6 @@ class FilterState {
   /// Sérialise en Map pour SharedPreferences
   /// (customDateRange non inclus — reset entre sessions)
   Map<String, dynamic> toJson() => {
-        'riskLevels': riskLevels.toList(),
         'dateDays': dateDays,
         'brandKeyword': brandKeyword,
         'readFilter': readFilter,
@@ -86,7 +80,6 @@ class FilterState {
   /// (customDateRange toujours null après restore)
   factory FilterState.fromJson(Map<String, dynamic> json) {
     return FilterState(
-      riskLevels: Set<String>.from((json['riskLevels'] as List? ?? [])),
       dateDays: json['dateDays'] as int?,
       brandKeyword: (json['brandKeyword'] as String?) ?? '',
       readFilter: (json['readFilter'] as String?) ?? 'all',
@@ -97,7 +90,7 @@ class FilterState {
 }
 
 // ---------------------------------------------------------------------------
-// FilterPanel — bottom sheet réutilisable avec 4 sections de filtres
+// FilterPanel — bottom sheet réutilisable avec 3 sections de filtres
 // ---------------------------------------------------------------------------
 
 class FilterPanel extends StatefulWidget {
@@ -117,7 +110,6 @@ class FilterPanel extends StatefulWidget {
 }
 
 class _FilterPanelState extends State<FilterPanel> {
-  late Set<String> _riskLevels;
   late int? _dateDays;
   late DateTimeRange? _customDateRange;
   late TextEditingController _brandController;
@@ -126,7 +118,6 @@ class _FilterPanelState extends State<FilterPanel> {
   @override
   void initState() {
     super.initState();
-    _riskLevels = Set.from(widget.initialState.riskLevels);
     _dateDays = widget.initialState.dateDays;
     _customDateRange = widget.initialState.customDateRange;
     _brandController =
@@ -177,15 +168,6 @@ class _FilterPanelState extends State<FilterPanel> {
               const SizedBox(height: AppSpacing.lg),
               const Divider(),
               const SizedBox(height: AppSpacing.lg),
-              // Section Niveau de risque
-              const SectionHeader(title: 'Niveau de risque', compact: true),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-                _riskChip('grave', 'Grave'),
-                _riskChip('modéré', 'Modéré'),
-                _riskChip('faible', 'Faible'),
-              ]),
-              const SizedBox(height: AppSpacing.xl),
               // Section Période
               const SectionHeader(title: 'Période', compact: true),
               const SizedBox(height: AppSpacing.sm),
@@ -249,25 +231,6 @@ class _FilterPanelState extends State<FilterPanel> {
 
   // ── Chip helpers ──────────────────────────────────────────────────────────
 
-  Widget _riskChip(String level, String label) {
-    final selected = _riskLevels.contains(level);
-    final lvl = RiskLevel.fromText(level);
-    final rc = context.riskColors;
-    return AppChip(
-      label: label,
-      icon: lvl.icon,
-      iconColor: rc.colorFor(lvl),
-      selected: selected,
-      onSelected: (v) => setState(() {
-        if (v) {
-          _riskLevels = {..._riskLevels, level};
-        } else {
-          _riskLevels = _riskLevels.difference({level});
-        }
-      }),
-    );
-  }
-
   Widget _dateDaysChip(int days, String label) {
     final selected = _dateDays == days && _customDateRange == null;
     return AppChip(
@@ -317,7 +280,6 @@ class _FilterPanelState extends State<FilterPanel> {
 
   void _applyAndClose() {
     final state = FilterState(
-      riskLevels: Set.from(_riskLevels),
       dateDays: _customDateRange != null ? null : _dateDays,
       customDateRange: _customDateRange,
       brandKeyword: _brandController.text.trim(),
