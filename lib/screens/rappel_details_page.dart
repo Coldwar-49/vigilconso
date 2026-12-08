@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/utils/identification_produits.dart';
 import 'package:vigiconso/utils/image_utils.dart';
 import 'package:vigiconso/utils/rappel_values.dart';
 import 'package:vigiconso/widgets/app_menu.dart';
@@ -353,13 +354,24 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     );
   }
 
-  /// Section lots concernés — masquée si conditionnements est absent/vide (per CONTEXT.md)
+  /// Lots, codes-barres et dates de chaque produit, tirés de
+  /// `identification_produits` ; masquée si le champ ne dit rien.
   Widget? _buildLotsSection() {
-    final lots = widget.rappel['conditionnements']?.toString() ?? '';
-    if (lots.isEmpty) return null;
+    final products =
+        parseIdentificationProduits(widget.rappel['identification_produits']);
+    if (products.isEmpty) return null;
     return _buildSectionCard(
       title: 'Lots concernés',
-      content: Text(lots, style: Theme.of(context).textTheme.bodyLarge),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < products.length; i++) ...[
+            if (i > 0) const Divider(),
+            for (final line in products[i])
+              _buildInfoRow(line.label, line.value),
+          ],
+        ],
+      ),
     );
   }
 
@@ -459,8 +471,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   Widget _buildProductInfoSection() {
-    // Pas de ligne « Conditionnement » : la clé `conditionements` n'existe pas dans
-    // l'API (schéma vérifié le 2026-12-07) ; la donnée est dans « Lots concernés ».
+    final packaging =
+        (widget.rappel['conditionnements']?.toString() ?? '').trim();
     return _buildSectionCard(
       title: 'Informations produit',
       content: Column(
@@ -468,7 +480,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         children: [
           _buildInfoRow('Catégorie', widget.rappel['categorie_produit']),
           _buildInfoRow('Sous-catégorie', widget.rappel['sous_categorie_produit']),
-          _buildInfoRow('DDM', _extractDDM(widget.rappel['identification_produits'])),
+          if (packaging.isNotEmpty)
+            _buildInfoRow('Conditionnement', packaging),
           _buildInfoRow('Conservation', widget.rappel['temperature_conservation']),
         ],
       ),
@@ -597,32 +610,5 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         ],
       ),
     );
-  }
-
-  String _extractDDM(dynamic identification) {
-    // L'API peut retourner une String, une List, ou null
-    String text;
-    if (identification == null) return 'Non disponible';
-    if (identification is List) {
-      text = identification.join(' ');
-    } else {
-      text = identification.toString();
-    }
-    if (text.trim().isEmpty) return 'Non disponible';
-
-    final ddmMatches = RegExp(r'date de durabilité minimale\$([\d-]+)')
-        .allMatches(text);
-    if (ddmMatches.isNotEmpty) {
-      return ddmMatches.map((m) => m.group(1)).join(', ');
-    }
-
-    final dateMatches =
-        RegExp(r'\b(\d{2}[/-]\d{2}[/-]\d{4}|\d{4}[/-]\d{2}[/-]\d{2})\b')
-            .allMatches(text);
-    if (dateMatches.isNotEmpty) {
-      return dateMatches.map((m) => m.group(0)).join(', ');
-    }
-
-    return 'Non disponible';
   }
 }

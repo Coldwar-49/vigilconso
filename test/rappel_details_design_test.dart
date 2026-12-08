@@ -25,7 +25,11 @@ Map<String, dynamic> _full() => {
       'categorie_produit': 'alimentation',
       'sous_categorie_produit': 'lait',
       'temperature_conservation': 'Au frais',
-      'conditionnements': 'Lot 12',
+      'conditionnements': 'Sachet de 200 g',
+      'identification_produits': [
+        r'3459860005460$26334074$date limite de consommation$2027-01-29$',
+        r'$tous les lots$non concerné$$',
+      ],
       'date_publication': '2026-01-15',
       'date_debut_commercialisation': '2025-12-01',
       'distributeurs': 'EnseigneTest',
@@ -128,9 +132,59 @@ void main() {
     await _open(tester, _full());
     expect(find.text('Date commercialisation :'), findsNothing);
     expect(find.text('Début de commercialisation :'), findsOneWidget);
+    expect(find.textContaining('DDM'), findsNothing);
+  });
+
+  testWidgets('lots : chaque ligne avec son libellé, un Divider entre produits',
+      (tester) async {
+    await _open(tester, _full());
+    final card = find.ancestor(
+        of: _inBody('Lots concernés'), matching: find.byType(AppCard));
+    for (final text in [
+      'Code-barres :',
+      '3459860005460',
+      '26334074',
+      'Date limite de consommation :',
+      '29/01/2027',
+      'tous les lots',
+    ]) {
+      expect(find.descendant(of: card, matching: find.text(text)),
+          findsOneWidget,
+          reason: text);
+    }
+    expect(find.descendant(of: card, matching: find.text('Lot :')),
+        findsNWidgets(2));
+    // Un Divider sous le titre, un entre les deux produits.
+    expect(find.descendant(of: card, matching: find.byType(Divider)),
+        findsNWidgets(2));
+  });
+
+  testWidgets('le conditionnement est dans les informations produit',
+      (tester) async {
+    await _open(tester, _full());
+    final card = find.ancestor(
+        of: _inBody('Informations produit'), matching: find.byType(AppCard));
+    for (final text in ['Conditionnement :', 'Sachet de 200 g']) {
+      expect(find.descendant(of: card, matching: find.text(text)),
+          findsOneWidget);
+    }
+  });
+
+  testWidgets('sans conditionnement : pas de ligne', (tester) async {
+    await _open(tester, _full()..['conditionnements'] = '  ');
     expect(find.text('Conditionnement :'), findsNothing);
-    expect(find.text('Lots concernés'), findsOneWidget);
-    expect(_inBody('Lot 12'), findsOneWidget);
+  });
+
+  testWidgets('360 px : un élément de 1 000 caractères sur plusieurs lignes',
+      (tester) async {
+    final lot = List.filled(100, 'LOT-12345').join('\n');
+    await _open(
+      tester,
+      _full()..['identification_produits'] = ['\$$lot\$\$\$'],
+      size: const Size(360, 640),
+    );
+    expect(tester.takeException(), isNull);
+    expect(_inBody(lot), findsOneWidget);
   });
 
   testWidgets('le libellé est au-dessus de sa valeur', (tester) async {
@@ -142,7 +196,8 @@ void main() {
   });
 
   testWidgets('sans lots : pas de double écart', (tester) async {
-    await _open(tester, _full()..remove('conditionnements'));
+    await _open(tester, _full()..remove('identification_produits'));
+    expect(find.text('Lots concernés'), findsNothing);
     final standard = _card(tester, 'Informations produit').top -
         _card(tester, 'Consignes de sécurité').bottom;
     final gap = _card(tester, 'Dates clés').top -

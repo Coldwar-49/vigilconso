@@ -7,12 +7,12 @@ import 'helpers/offline_overrides.dart';
 
 void main() {
   group('RappelDetailsPage enriched sections', () {
-    testWidgets('shows Lots concernés section when conditionnements is present', (tester) async {
+    testWidgets('shows Lots concernés section when identification_produits is present', (tester) async {
       final rappel = {
         'id': 1,
         'libelle': 'Test Produit',
         'marque_produit': 'TestBrand',
-        'conditionnements': 'Lot A, Lot B, Lot C',
+        'identification_produits': [r'$Lot A, Lot B, Lot C$$$'],
         'lien_vers_la_fiche_rappel': 'https://rappel.conso.gouv.fr/fiche-rappel/123/interne',
       };
 
@@ -28,12 +28,12 @@ void main() {
       expect(find.textContaining('Lot A'), findsOneWidget);
     });
 
-    testWidgets('hides Lots concernés section when conditionnements is null', (tester) async {
+    testWidgets('hides Lots concernés section when identification_produits is null', (tester) async {
       final rappel = {
         'id': 2,
         'libelle': 'Test Produit 2',
         'marque_produit': 'Brand',
-        'conditionnements': null,
+        'identification_produits': null,
       };
 
       await tester.pumpWidget(
