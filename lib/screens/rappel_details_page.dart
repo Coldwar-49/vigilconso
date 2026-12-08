@@ -149,9 +149,13 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       bottomNavigationBar: _isFullScreenImage ? null : _buildStickyActionBar(),
       body: _isFullScreenImage
           ? _buildFullScreenImage()
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: ContentWidth(child: _buildBody(imageUrls)),
+          // Toute la fiche reste copiable, sans champs de texte trop petits
+          // pour être touchés.
+          : SelectionArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: ContentWidth(child: _buildBody(imageUrls)),
+              ),
             ),
     );
   }
@@ -622,7 +626,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
             for (final advice in healthAdvice)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: SelectableText(
+                child: Text(
                   _capitalize(advice),
                   style: tt.bodyLarge?.copyWith(color: cs.onPrimaryContainer),
                 ),
@@ -666,7 +670,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         children: [
           Text('$label :', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: AppSpacing.xxs),
-          SelectableText(textValue, style: tt.bodyLarge),
+          Text(textValue, style: tt.bodyLarge),
         ],
       ),
     );

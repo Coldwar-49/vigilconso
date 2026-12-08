@@ -13,6 +13,7 @@ import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/widgets/filter_panel.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
+import 'package:vigiconso/widgets/product_search_bar.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
 import 'package:vigiconso/widgets/state_message.dart';
@@ -442,11 +443,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: SearchBar(
+        title: ProductSearchBar(
           controller: _searchController,
           focusNode: _searchFocusNode,
-          hintText: 'Produit ou marque...',
-          leading: const Icon(Icons.search),
           trailing: [
             if (_searchController.text.isNotEmpty)
               IconButton(
@@ -684,7 +683,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final label = count == total
         ? (count == 1 ? '1 résultat' : '$count résultats')
         : '$count / $total résultats';
-    return Column(
+    // En tête de liste, et non au-dessus : mention, compteur, tri et puces
+    // défilent avec les résultats.
+    final header = Column(
       children: [
         if (_resultsFromLocal) const OfflineLimitNotice(),
         Padding(
@@ -738,16 +739,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               child: Row(children: _buildActiveFilterChips()),
             ),
           ),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxxl),
-            itemCount: _filteredResults.length,
-            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (_, i) => _buildRappelCard(_filteredResults[i], i),
-          ),
-        ),
       ],
+    );
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+      itemCount: count + 1,
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (_, i) => i == 0
+          ? header
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: _buildRappelCard(_filteredResults[i - 1], i - 1),
+            ),
     );
   }
 }

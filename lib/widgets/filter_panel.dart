@@ -206,25 +206,29 @@ class _FilterPanelState extends State<FilterPanel> {
               const SizedBox(height: AppSpacing.xl),
               const Divider(),
               const SizedBox(height: AppSpacing.lg),
-              // Boutons d'action
-              Row(children: [
-                AppButton(
-                  label: 'Réinitialiser',
-                  variant: AppButtonVariant.tertiary,
-                  onPressed: () {
-                    widget.onReset();
-                    Navigator.pop(context);
-                  },
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: AppButton(
+              // Boutons d'action : côte à côte si la place suffit, sinon
+              // empilés, bouton principal au-dessus.
+              OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: AppSpacing.sm,
+                overflowSpacing: AppSpacing.sm,
+                overflowAlignment: OverflowBarAlignment.center,
+                overflowDirection: VerticalDirection.up,
+                children: [
+                  AppButton(
+                    label: 'Réinitialiser',
+                    variant: AppButtonVariant.tertiary,
+                    onPressed: () {
+                      widget.onReset();
+                      Navigator.pop(context);
+                    },
+                  ),
+                  AppButton(
                     label: 'Appliquer les filtres',
                     onPressed: _applyAndClose,
-                    expand: true,
                   ),
-                ),
-              ]),
+                ],
+              ),
             ],
           ),
         );

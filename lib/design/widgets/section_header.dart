@@ -30,9 +30,8 @@ class SectionHeader extends StatelessWidget {
     );
     final label = Text(
       title,
+      // Sans limite de lignes : un titre agrandi n'est jamais coupé.
       style: compact ? tt.titleMedium : tt.titleLarge,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
     );
     const gap = SizedBox(width: AppSpacing.sm);
     final action = trailing;

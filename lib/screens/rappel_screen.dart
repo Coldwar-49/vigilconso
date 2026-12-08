@@ -10,6 +10,7 @@ import 'package:vigiconso/widgets/app_menu.dart';
 import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
+import 'package:vigiconso/widgets/product_search_bar.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
@@ -182,10 +183,8 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
           // Barre de recherche unifiée
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
-            child: SearchBar(
+            child: ProductSearchBar(
               controller: _searchController,
-              hintText: 'Produit ou marque...',
-              leading: const Icon(Icons.search),
               trailing: [
                 if (_searchQuery.isNotEmpty)
                   IconButton(
@@ -304,47 +303,55 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                     onAction: () => _loadRappels(forceRefresh: true),
                   );
                 }
+                // Compteur + tri : défilent avec la liste, pour lui laisser
+                // toute la hauteur quand le texte est agrandi.
+                final header = Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                  // Pleine largeur : sans elle, spaceBetween n'aligne
+                  // plus les puces à droite.
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        Text(
+                          filtered.length == 1
+                              ? '1 résultat'
+                              : '${filtered.length} résultats',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
+                        Wrap(spacing: AppSpacing.sm, children: [
+                          _buildSortChip(label: 'Récent', icon: Icons.arrow_downward, selected: _isNewestFirst, onTap: () { setState(() => _isNewestFirst = true); }),
+                          _buildSortChip(label: 'Ancien', icon: Icons.arrow_upward, selected: !_isNewestFirst, onTap: () { setState(() => _isNewestFirst = false); }),
+                        ]),
+                      ],
+                    ),
+                  ),
+                );
+                final page = _paginatedRappels;
                 return Column(
                   children: [
-                    // Compteur + tri
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-                      // Pleine largeur : sans elle, spaceBetween n'aligne
-                      // plus les puces à droite.
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.sm,
-                          children: [
-                            Text(
-                              filtered.length == 1
-                                  ? '1 résultat'
-                                  : '${filtered.length} résultats',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(color: colorScheme.onSurfaceVariant),
-                            ),
-                            Wrap(spacing: AppSpacing.sm, children: [
-                              _buildSortChip(label: 'Récent', icon: Icons.arrow_downward, selected: _isNewestFirst, onTap: () { setState(() => _isNewestFirst = true); }),
-                              _buildSortChip(label: 'Ancien', icon: Icons.arrow_upward, selected: !_isNewestFirst, onTap: () { setState(() => _isNewestFirst = false); }),
-                            ]),
-                          ],
-                        ),
-                      ),
-                    ),
                     Expanded(
                       child: ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: _listPadding,
-                        itemCount: _paginatedRappels.length,
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        itemCount: page.length + 1,
                         separatorBuilder: (_, __) =>
                             const SizedBox(height: AppSpacing.sm),
-                        itemBuilder: (_, i) => _buildRappelCard(_paginatedRappels[i], i),
+                        itemBuilder: (_, i) => i == 0
+                            ? header
+                            : Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.lg),
+                                child: _buildRappelCard(page[i - 1], i - 1),
+                              ),
                       ),
                     ),
                     // Pagination
@@ -361,10 +368,13 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                                   ? () => setState(() { _currentPage--; _staggerController.forward(from: 0); })
                                   : null,
                             ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                              child: Text('Page ${_currentPage + 1} / ${(filtered.length / _pageSize).ceil()}',
-                                style: Theme.of(context).textTheme.bodyMedium),
+                            Flexible(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                                child: Text('Page ${_currentPage + 1} / ${(filtered.length / _pageSize).ceil()}',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodyMedium),
+                              ),
                             ),
                             IconButton.outlined(
                               icon: const Icon(Icons.chevron_right),

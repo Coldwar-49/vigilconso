@@ -97,16 +97,26 @@ class SyncStatusBar extends StatelessWidget {
         children: [
           leading,
           const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(text, style: style)),
-          if (retry)
-            TextButton(
-              onPressed: onRetry,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, AppSpacing.xxxl),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              ),
-              child: const Text('Réessayer'),
+          Expanded(
+            // Le bouton passe sous le texte quand la place manque.
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              children: [
+                Text(text, style: style),
+                if (retry)
+                  TextButton(
+                    onPressed: onRetry,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, AppSpacing.xxxl),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm),
+                    ),
+                    child: const Text('Réessayer'),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );

@@ -94,7 +94,9 @@ class RappelCardLayout extends StatelessWidget {
                 ],
                 Text(title,
                     style: tt.titleSmall,
-                    maxLines: 2,
+                    // Texte très agrandi : 2 lignes ne montrent que 2 mots.
+                    maxLines:
+                        MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? 4 : 2,
                     overflow: TextOverflow.ellipsis),
                 if (brand.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),

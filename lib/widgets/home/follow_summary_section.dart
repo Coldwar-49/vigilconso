@@ -194,7 +194,7 @@ class _FollowRow extends StatelessWidget {
                   child: Text(
                     line.label,
                     style: tt.bodyLarge,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
