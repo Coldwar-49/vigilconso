@@ -10,8 +10,12 @@ import 'package:mobile_scanner/src/mobile_scanner_platform_interface.dart';
 import 'package:mobile_scanner/src/mobile_scanner_view_attributes.dart';
 // ignore: implementation_imports
 import 'package:mobile_scanner/src/objects/start_options.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/screens/about_screen.dart';
 import 'package:vigiconso/screens/barcode_scanner.dart';
+import 'package:vigiconso/screens/contact_screen.dart';
+import 'package:vigiconso/screens/onboarding_screen.dart';
 import 'package:vigiconso/services/scan_lookup_service.dart';
 import 'package:vigiconso/widgets/scan_result_view.dart';
 
@@ -234,5 +238,152 @@ void main() {
       expect(t.getRect(legend).bottom, 640 - AppSpacing.lg);
       expect(t.takeException(), isNull);
     });
+  });
+
+  group('À propos', () {
+    testWidgets('logo, nom, version et trois cartes', (t) async {
+      t.view.physicalSize = const Size(800, 2000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(_app(const AboutScreen()));
+
+      final tt = AppTheme.light.textTheme;
+      expect(_styleOf(t, 'VigilConso')?.fontSize, tt.titleLarge?.fontSize);
+      expect(find.text('Version 1.0.0'), findsOneWidget);
+      expect(find.byType(AppCard), findsNWidgets(3));
+      for (final title in [
+        'À propos de l\'application',
+        'Contact',
+        'Mentions légales',
+      ]) {
+        final header = find.widgetWithText(SectionHeader, title);
+        expect(header, findsOneWidget);
+        expect(t.widget<SectionHeader>(header).compact, isTrue);
+        expect(find.ancestor(of: header, matching: find.byType(AppCard)),
+            findsOneWidget);
+      }
+      expect(find.textContaining('surveiller et d\'analyser'), findsOneWidget);
+      expect(find.textContaining('vigilconso@gmail.com'), findsOneWidget);
+      expect(find.textContaining('Tous droits réservés'), findsOneWidget);
+      // Largeur maximale 600, marges de 24 : les cartes l'occupent en entier.
+      for (var i = 0; i < 3; i++) {
+        expect(t.getSize(find.byType(AppCard).at(i)).width,
+            600 - 2 * AppSpacing.xl);
+      }
+    });
+  });
+
+  group('Contact', () {
+    testWidgets('titre, champs, validation et écart unique', (t) async {
+      t.view.physicalSize = const Size(800, 2000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(_app(const ContactScreen()));
+
+      expect(_styleOf(t, 'Contactez-nous')?.fontSize,
+          AppTheme.light.textTheme.titleLarge?.fontSize);
+      expect(find.widgetWithText(SectionHeader, 'Formulaire de contact'),
+          findsOneWidget);
+      for (final label in [
+        'Nom complet',
+        'Adresse email',
+        'Sujet',
+        'Message',
+      ]) {
+        expect(find.widgetWithText(TextFormField, label), findsOneWidget);
+      }
+
+      final lastField =
+          t.getRect(find.widgetWithText(TextFormField, 'Message'));
+      final button = t.getRect(find.byType(FilledButton));
+      expect(button.top - lastField.bottom, AppSpacing.xl);
+
+      await t.tap(find.text('Envoyer le message'));
+      await t.pump();
+      expect(find.text('Veuillez entrer votre nom'), findsOneWidget);
+    });
+
+    testWidgets('message d\'état au-dessus du bouton', (t) async {
+      t.view.physicalSize = const Size(800, 2000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(_app(const ContactScreen()));
+      Future<void> fill(String label, String value) =>
+          t.enterText(find.widgetWithText(TextFormField, label), value);
+      await fill('Nom complet', 'Jeanne');
+      await fill('Adresse email', 'jeanne@example.com');
+      await fill('Sujet', 'Question');
+      await fill('Message', 'Un message assez long.');
+
+      // En test, toute requête HTTP répond 400 sans corps : erreur réseau.
+      await t.tap(find.text('Envoyer le message'));
+      await t.pumpAndSettle();
+
+      final status = find.text('Erreur réseau. Réessayez.');
+      expect(status, findsOneWidget);
+      expect(t.getRect(status).bottom,
+          lessThan(t.getRect(find.byType(FilledButton)).top));
+    });
+  });
+
+  group('Onboarding', () {
+    testWidgets('« Passer », « Suivant » puis « Commencer »', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      await t.pumpWidget(_app(const OnboardingScreen()));
+
+      final skip = find.widgetWithText(AppButton, 'Passer');
+      expect(skip, findsOneWidget);
+      expect(t.widget<AppButton>(skip).variant, AppButtonVariant.tertiary);
+      expect(find.widgetWithText(TextButton, 'Passer'), findsOneWidget);
+      expect(_styleOf(t, 'Bienvenue sur VigilConso')?.fontSize,
+          AppTheme.light.textTheme.titleLarge?.fontSize);
+
+      await t.tap(find.text('Suivant'));
+      await t.pumpAndSettle();
+      expect(find.text('Scannez vos produits'), findsOneWidget);
+
+      await t.tap(find.text('Suivant'));
+      await t.pumpAndSettle();
+      expect(find.text('Alertes instantanées'), findsOneWidget);
+      expect(find.text('Commencer'), findsOneWidget);
+    });
+
+    testWidgets('320 px à 200 %, clair et sombre : chaque page défile',
+        (t) async {
+      _narrow(t);
+      SharedPreferences.setMockInitialValues({});
+      for (final theme in [AppTheme.light, AppTheme.dark]) {
+        await t.pumpWidget(KeyedSubtree(
+          key: ValueKey(theme.brightness),
+          child: _app(const OnboardingScreen(), theme: theme, textScale: 2),
+        ));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        for (var page = 1; page < 3; page++) {
+          await t.tap(find.text('Suivant'));
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+        }
+        expect(find.text('Commencer'), findsOneWidget);
+      }
+    });
+  });
+
+  group('320 px à 200 %', () {
+    for (final entry in <String, Widget>{
+      'À propos': const AboutScreen(),
+      'Contact': const ContactScreen(),
+    }.entries) {
+      testWidgets('${entry.key}, clair et sombre : aucune exception',
+          (t) async {
+        _narrow(t);
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          await t.pumpWidget(
+              _app(entry.value, theme: theme, textScale: 2));
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+        }
+      });
+    }
   });
 }
