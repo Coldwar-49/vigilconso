@@ -160,13 +160,13 @@ void main() {
                 {'libelle': 'Pizza', 'marque_produit': 'Nestle'}
               ],
               gtin: '123',
-              totalCount: 8,
+              totalCount: 1,
               fromLocal: true));
       expect(find.textContaining('ATTENTION: Produit rappelé!'),
           findsOneWidget);
       expect(find.textContaining('Pizza'), findsOneWidget);
       expect(find.textContaining('(données hors ligne)'), findsOneWidget);
-      expect(find.textContaining('3 autres rappels'), findsOneWidget);
+      expect(find.textContaining('autres rappels'), findsNothing);
     });
 
     testWidgets('clear', (t) async {

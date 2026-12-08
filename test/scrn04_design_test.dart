@@ -99,7 +99,7 @@ TextStyle? _styleOf(WidgetTester t, String text) =>
 void main() {
   group('Résultat de scan', () {
     const recalled = ScanLookupResult(ScanOutcome.recalled,
-        recalls: _recalls, gtin: '123', totalCount: 5, fromLocal: true);
+        recalls: _recalls, gtin: '123', totalCount: 2, fromLocal: true);
 
     testWidgets('rappel trouvé : une carte par rappel, texte lisible',
         (t) async {
@@ -141,13 +141,31 @@ void main() {
     });
 
     testWidgets('au-delà de 5 rappels : nombre restant', (t) async {
+      // En ligne, l'API ne renvoie que 5 rappels (limit=5).
       await _pumpResult(
           t,
-          const ScanLookupResult(ScanOutcome.recalled,
-              recalls: _recalls, gtin: '123', totalCount: 8));
+          ScanLookupResult(ScanOutcome.recalled,
+              recalls: List.filled(5, _recalls.first),
+              gtin: '123',
+              totalCount: 8));
 
       expect(find.textContaining('3 autres rappels'), findsOneWidget);
       expect(find.text('(données hors ligne)'), findsNothing);
+    });
+
+    // WR-07 : les résultats locaux sont tous affichés.
+    testWidgets('plus de 5 rappels locaux : aucun « autre » annoncé',
+        (t) async {
+      await _pumpResult(
+          t,
+          ScanLookupResult(ScanOutcome.recalled,
+              recalls: List.filled(7, _recalls.first),
+              gtin: '123',
+              totalCount: 7,
+              fromLocal: true));
+
+      expect(find.byType(AppCard), findsNWidgets(7));
+      expect(find.textContaining('autres rappels'), findsNothing);
     });
 
     testWidgets('aucun rappel : phrase inchangée', (t) async {

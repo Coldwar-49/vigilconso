@@ -96,9 +96,11 @@ class ScanResultView extends StatelessWidget {
               padding: const EdgeInsets.only(top: AppSpacing.md),
               child: _recallCard(context, item),
             ),
-          if (result.totalCount > 5) ...[
+          // Seuls les rappels absents de la liste sont « autres ».
+          if (result.totalCount > result.recalls.length) ...[
             const SizedBox(height: AppSpacing.md),
-            Text('${result.totalCount - 5} autres rappels trouvés.',
+            Text(
+                '${result.totalCount - result.recalls.length} autres rappels trouvés.',
                 style: tt.bodyMedium),
           ],
         ];
