@@ -52,6 +52,8 @@ class _DataNotifier extends RappelNotifier {
   @override
   Future<void> refresh(
       {String categoryKey = 'all', bool forceRefresh = false}) async {}
+
+  void replace(List<Rappel> next) => state = AsyncData(next);
 }
 
 Future<void> _mount(WidgetTester tester, RappelNotifier notifier) async {
@@ -129,5 +131,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Réessayer'), findsNothing);
+  });
+
+  // CR-01 : la page courante ne doit jamais dépasser la liste filtrée.
+  List<Rappel> many() => [
+        for (var i = 0; i < 15; i++)
+          Rappel(
+              id: i,
+              libelle: i < 3 ? 'Yaourt $i' : 'Fromage $i',
+              marqueProduit: 'Marque'),
+      ];
+
+  Future<void> goToPage2(WidgetTester tester, _DataNotifier notifier) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _mount(tester, notifier);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Page suivante'));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 2 / 2'), findsOneWidget);
+  }
+
+  testWidgets('CR-01 : une recherche depuis la page 2 affiche ses résultats',
+      (tester) async {
+    await goToPage2(tester, _DataNotifier(many()));
+    await tester.enterText(find.byType(TextField), 'yaourt');
+    await tester.pumpAndSettle();
+    expect(find.text('3 résultats'), findsOneWidget);
+    expect(find.text('Yaourt 0'), findsOneWidget);
+    expect(find.text('Yaourt 2'), findsOneWidget);
+  });
+
+  testWidgets('CR-01 : un rechargement plus court ramène à une page existante',
+      (tester) async {
+    final notifier = _DataNotifier(many());
+    await goToPage2(tester, notifier);
+    notifier.replace(many().sublist(0, 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Yaourt 0'), findsOneWidget);
   });
 }

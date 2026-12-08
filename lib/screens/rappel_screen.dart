@@ -187,7 +187,10 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                     tooltip: 'Effacer',
                     onPressed: () {
                       _searchController.clear();
-                      setState(() => _searchQuery = '');
+                      setState(() {
+                        _searchQuery = '';
+                        _currentPage = 0;
+                      });
                       _loadRappels();
                     },
                   ),
@@ -197,7 +200,10 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                   onPressed: _loadRappels,
                 ),
               ],
-              onChanged: (value) => setState(() => _searchQuery = value),
+              onChanged: (value) => setState(() {
+                _searchQuery = value;
+                _currentPage = 0;
+              }),
               onSubmitted: (_) => _loadRappels(),
             ),
           ),
@@ -254,6 +260,11 @@ class _RappelListScreenState extends ConsumerState<RappelListScreen>
                   return _isNewestFirst ? dateB.compareTo(dateA) : dateA.compareTo(dateB);
                 });
                 _filteredRappels = filtered;
+                // Un rechargement peut raccourcir la liste sous la page courante.
+                final lastPage = filtered.isEmpty
+                    ? 0
+                    : (filtered.length - 1) ~/ _pageSize;
+                if (_currentPage > lastPage) _currentPage = lastPage;
                 if (filtered.isEmpty) {
                   if (fromDrift) return const OfflineEmptyState();
                   if (ref.watch(listFromLocalProvider) || isOffline) {
