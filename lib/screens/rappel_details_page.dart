@@ -553,6 +553,9 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   Widget _buildConsumerActions() {
     final actionsList = splitRappelValues(
         widget.rappel['conduites_a_tenir_par_le_consommateur']);
+    // Consignes médicales (symptômes, consultation) : toujours en entier.
+    final healthAdvice =
+        splitRappelValues(widget.rappel['preconisations_sanitaires']);
 
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -562,7 +565,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (actionsList.isEmpty)
+          if (actionsList.isEmpty && healthAdvice.isEmpty)
             Text('Information non disponible',
                 style: tt.bodyLarge?.copyWith(color: cs.onPrimaryContainer))
           else
@@ -587,6 +590,19 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                 ),
               ),
             ),
+          if (healthAdvice.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text('Préconisations sanitaires :',
+                style: tt.bodySmall?.copyWith(color: cs.onPrimaryContainer)),
+            for (final advice in healthAdvice)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: SelectableText(
+                  _capitalize(advice),
+                  style: tt.bodyLarge?.copyWith(color: cs.onPrimaryContainer),
+                ),
+              ),
+          ],
         ],
       ),
     );
