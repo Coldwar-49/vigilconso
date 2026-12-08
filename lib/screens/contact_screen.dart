@@ -49,7 +49,11 @@ class _ContactScreenState extends State<ContactScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Contactez-nous', style: tt.titleLarge),
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text('Contactez-nous', style: tt.titleLarge),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     'Vous avez une question, une suggestion ou un problème ? '
@@ -132,36 +136,40 @@ class _ContactScreenState extends State<ContactScreen> {
                           ),
                           const SizedBox(height: AppSpacing.xl),
                           if (_statusMessage != null) ...[
-                            Container(
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              decoration: BoxDecoration(
-                                color: _isError
-                                    ? cs.errorContainer
-                                    : cs.secondaryContainer,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.sm),
-                                border: Border.all(
-                                  color: _isError ? cs.error : cs.secondary,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    _isError ? Icons.error : Icons.check_circle,
+                            Semantics(
+                              container: true,
+                              liveRegion: true,
+                              child: Container(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                decoration: BoxDecoration(
+                                  color: _isError
+                                      ? cs.errorContainer
+                                      : cs.secondaryContainer,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.sm),
+                                  border: Border.all(
                                     color: _isError ? cs.error : cs.secondary,
                                   ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Text(
-                                      _statusMessage!,
-                                      style: tt.bodyMedium?.copyWith(
-                                        color: _isError
-                                            ? cs.onErrorContainer
-                                            : cs.onSecondaryContainer,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      _isError ? Icons.error : Icons.check_circle,
+                                      color: _isError ? cs.error : cs.secondary,
+                                    ),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Expanded(
+                                      child: Text(
+                                        _statusMessage!,
+                                        style: tt.bodyMedium?.copyWith(
+                                          color: _isError
+                                              ? cs.onErrorContainer
+                                              : cs.onSecondaryContainer,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.lg),

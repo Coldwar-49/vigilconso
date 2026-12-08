@@ -1,12 +1,28 @@
 // Lecteur d'écran, cibles tactiles et annonces (10-03, POLISH-03).
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/screens/barcode_scanner.dart';
+import 'package:vigiconso/screens/contact_screen.dart';
+import 'package:vigiconso/screens/onboarding_screen.dart';
+import 'package:vigiconso/screens/rappel_details_page.dart';
+import 'package:vigiconso/screens/search_screen.dart';
+import 'package:vigiconso/services/alerts_notifier.dart';
 import 'package:vigiconso/services/image_store.dart';
+import 'package:vigiconso/services/scan_lookup_service.dart';
+import 'package:vigiconso/widgets/filter_panel.dart';
 import 'package:vigiconso/widgets/home/latest_alert_card.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
+import 'package:vigiconso/widgets/scan_result_view.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 
+import 'helpers/main_screen_harness.dart';
 import 'helpers/offline_overrides.dart';
 import 'helpers/pump_themed.dart';
 
@@ -60,7 +76,186 @@ RappelCard _card(Map<String, dynamic> rappel,
       now: _now,
     );
 
+/// Écran complet, assez haut pour que tout soit construit.
+Future<void> _open(WidgetTester t, Widget screen, {ImageStore? images}) async {
+  t.view.physicalSize = const Size(800, 3000);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(ProviderScope(
+    overrides: offlineTestOverrides(imageStore: images),
+    child: MaterialApp(theme: AppTheme.light, home: screen),
+  ));
+  await t.pump();
+}
+
+Matcher get _header => isSemantics(isHeader: true);
+Matcher get _live => isSemantics(isLiveRegion: true);
+
 void main() {
+  setUpMainScreenTests();
+
+  group('images, boutons, annonces et en-têtes', () {
+    testWidgets('images de la fiche puis plein écran', (t) async {
+      final handle = t.ensureSemantics();
+      await _open(
+        t,
+        const RappelDetailsPage(rappel: {
+          ..._yaourt,
+          'liens_vers_les_images':
+              'https://example.test/a.jpg|https://example.test/b.jpg',
+        }),
+        images: _LocalImageStore(),
+      );
+
+      final first =
+          find.bySemanticsLabel('Photo du produit 1 sur 2, agrandir');
+      expect(first, findsOneWidget);
+      expect(t.getSemantics(first),
+          isSemantics(isButton: true, hasTapAction: true));
+
+      t.semantics.tap(find.semantics
+          .byLabel('Photo du produit 1 sur 2, agrandir'));
+      await t.pump();
+      await t.pump();
+      expect(find.byTooltip('Fermer'), findsOneWidget);
+      expect(find.bySemanticsLabel('Photo du produit'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('retour de la caméra : « Retour »', (t) async {
+      await _open(t, const BarcodeScannerPage());
+      await t.tap(find.text('Scanner un produit'));
+      await settle(t);
+
+      expect(find.text('Scanner le code-barres'), findsOneWidget);
+      expect(find.byTooltip('Retour'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+
+    for (final (count, label) in [
+      (1, '1 nouvelle alerte'),
+      (3, '3 nouvelles alertes'),
+    ]) {
+      testWidgets('badge d\'accueil : « $label »', (t) async {
+        final handle = t.ensureSemantics();
+        await withMainScreen(t, () async {
+          await tapDestination(t, 'Favoris');
+          newAlertsNotifier.value = count;
+          await t.pump();
+
+          expect(find.bySemanticsLabel(RegExp(label)), findsOneWidget);
+          expect(find.text('$count'), findsOneWidget);
+        });
+        handle.dispose();
+      });
+    }
+
+    for (final (prefs, tooltip) in [
+      (<String, Object>{}, 'Filtres'),
+      (
+        <String, Object>{
+          'active_filters': jsonEncode({'brandKeyword': 'Danone'})
+        },
+        'Filtres (actifs)'
+      ),
+    ]) {
+      testWidgets('bouton des filtres : « $tooltip »', (t) async {
+        SharedPreferences.setMockInitialValues(prefs);
+        await http.runWithClient(() async {
+          await _open(t, const SearchScreen());
+          await settle(t);
+          expect(find.byTooltip(tooltip), findsOneWidget);
+          await t.pumpWidget(const SizedBox());
+        }, () => MockClient((_) async => http.Response('{"results":[]}', 200)));
+      });
+    }
+
+    testWidgets('onboarding : position annoncée et titre en en-tête',
+        (t) async {
+      final handle = t.ensureSemantics();
+      await _open(t, const OnboardingScreen());
+
+      expect(find.bySemanticsLabel('Page 1 sur 3'), findsOneWidget);
+      expect(
+          t.getSemantics(find.text('Bienvenue sur VigilConso')), _header);
+      await t.tap(find.text('Suivant'));
+      await t.pumpAndSettle();
+      expect(find.bySemanticsLabel('Page 2 sur 3'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('titre « Filtres » en en-tête', (t) async {
+      final handle = t.ensureSemantics();
+      await _open(
+        t,
+        Scaffold(
+          body: FilterPanel(
+              initialState: FilterState.empty,
+              onApply: (_) {},
+              onReset: () {}),
+        ),
+      );
+
+      expect(t.getSemantics(find.text('Filtres')), _header);
+      handle.dispose();
+    });
+
+    testWidgets('contact : en-tête et message d\'envoi annoncé', (t) async {
+      final handle = t.ensureSemantics();
+      await http.runWithClient(() async {
+        await _open(t, const ContactScreen());
+        final title = t.getSemantics(find.text('Contactez-nous'));
+        expect(title, _header);
+        expect(title.label, 'Contactez-nous');
+
+        final fields = find.byType(TextFormField);
+        await t.enterText(fields.at(0), 'Jeanne Martin');
+        await t.enterText(fields.at(1), 'jeanne@example.com');
+        await t.enterText(fields.at(2), 'Question');
+        await t.enterText(fields.at(3), 'Un message assez long.');
+        await t.tap(find.text('Envoyer le message'));
+        await t.pumpAndSettle();
+
+        expect(t.getSemantics(find.text('Message reçu')), _live);
+      },
+          () => MockClient((_) async => http.Response.bytes(
+              utf8.encode('{"message": "Message reçu"}'), 200,
+              headers: {'content-type': 'application/json; charset=utf-8'})));
+      handle.dispose();
+    });
+
+    testWidgets('état d\'erreur annoncé, état neutre non', (t) async {
+      final handle = t.ensureSemantics();
+      for (final isError in [true, false]) {
+        await pumpThemed(
+          t,
+          StateMessage(
+            icon: Icons.info_outline,
+            isError: isError,
+            title: 'Titre',
+            message: 'Détail',
+          ),
+        );
+        final node = t.getSemantics(find.text('Titre'));
+        expect(node, isSemantics(isLiveRegion: isError));
+        if (isError) expect(node.label, 'Titre\nDétail');
+      }
+      handle.dispose();
+    });
+
+    testWidgets('résultat de scan annoncé', (t) async {
+      final handle = t.ensureSemantics();
+      await pumpThemed(
+        t,
+        const ScanResultView(
+            result: ScanLookupResult(ScanOutcome.clear, gtin: '200837000000')),
+      );
+
+      expect(t.getSemantics(find.textContaining('Aucun rappel')), _live);
+      handle.dispose();
+    });
+  });
+
   group('cartes', () {
     testWidgets('libellé unique, dans l\'ordre, avec le danger', (t) async {
       final handle = t.ensureSemantics();

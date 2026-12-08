@@ -77,7 +77,10 @@ class StateMessage extends StatelessWidget {
     );
     final padded = Padding(
       padding: const EdgeInsets.all(AppSpacing.xxl),
-      child: column,
+      // Une erreur qui apparaît est annoncée.
+      child: isError
+          ? Semantics(container: true, liveRegion: true, child: column)
+          : column,
     );
     if (!scrollable) return Center(child: padded);
     return LayoutBuilder(

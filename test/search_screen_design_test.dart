@@ -394,7 +394,7 @@ void main() {
       var calls = 0;
       await http.runWithClient(() async {
         await _pump(t, size: const Size(800, 1600));
-        await t.tap(find.byTooltip('Filtres'));
+        await t.tap(find.byTooltip('Filtres (actifs)'));
         await t.pumpAndSettle();
         await t.tap(find.text('Appliquer les filtres'));
         await t.pump(const Duration(milliseconds: 100));

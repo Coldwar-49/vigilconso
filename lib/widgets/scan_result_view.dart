@@ -35,21 +35,26 @@ class ScanResultView extends StatelessWidget {
         icon = Icons.error_outline;
     }
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: color),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 32),
-          const SizedBox(height: AppSpacing.sm),
-          ..._content(context, color),
-        ],
+    // Le résultat apparaît après le scan : il est annoncé.
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: color),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 32),
+            const SizedBox(height: AppSpacing.sm),
+            ..._content(context, color),
+          ],
+        ),
       ),
     );
   }

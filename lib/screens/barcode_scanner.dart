@@ -129,6 +129,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                 title: const Text('Scanner le code-barres'),
                 leading: IconButton(
                   icon: const Icon(Icons.arrow_back),
+                  tooltip: 'Retour',
                   onPressed: () => Navigator.pop(context, null),
                 ),
               ),

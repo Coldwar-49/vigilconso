@@ -462,14 +462,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                   });
                 },
               ),
-            // Point sans libellé si des filtres sont actifs
+            // Le point des filtres actifs est dit par l'infobulle
             IconButton(
               icon: Badge(
                 isLabelVisible: _activeFilters.hasActiveFilters,
                 backgroundColor: cs.primary,
                 child: const Icon(Icons.tune),
               ),
-              tooltip: 'Filtres',
+              tooltip: _activeFilters.hasActiveFilters
+                  ? 'Filtres (actifs)'
+                  : 'Filtres',
               onPressed: _openFilterPanel,
             ),
           ],

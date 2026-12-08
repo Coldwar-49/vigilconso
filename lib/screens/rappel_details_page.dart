@@ -197,6 +197,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                   ? _buildNetworkImageWithFallback(
                       _fullScreenImageUrl!,
                       fit: BoxFit.contain,
+                      semanticLabel: 'Photo du produit',
                       hasError: (context) => Center(
                         child: Text(
                           'Image indisponible',
@@ -263,50 +264,32 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
         clipBehavior: Clip.hardEdge,
         child: imageUrls.length == 1
             // Image unique — centrée, visible en entier
-            ? GestureDetector(
-                onTap: () => setState(() {
-                  _fullScreenImageUrl = imageUrls[0];
-                  _isFullScreenImage = true;
-                }),
-                child: _buildNetworkImageWithFallback(
-                  imageUrls[0],
-                  fit: BoxFit.contain,
-                  hasError: (ctx) => Center(child: Icon(Icons.image_not_supported, size: 50, color: cs.outline)),
-                ),
-              )
+            ? _buildEnlargeableImage(imageUrls, 0)
             // Plusieurs images — PageView centré
             : PageView.builder(
                 controller: _imagePageController,
                 itemCount: imageUrls.length,
                 onPageChanged: (i) => setState(() => _currentImagePage = i),
-                itemBuilder: (_, i) => GestureDetector(
-                  onTap: () => setState(() {
-                    _fullScreenImageUrl = imageUrls[i];
-                    _isFullScreenImage = true;
-                  }),
-                  child: _buildNetworkImageWithFallback(
-                    imageUrls[i],
-                    fit: BoxFit.contain,
-                    hasError: (ctx) => Center(child: Icon(Icons.image_not_supported, size: 50, color: cs.outline)),
-                  ),
-                ),
+                itemBuilder: (_, i) => _buildEnlargeableImage(imageUrls, i),
               ),
       ),
       // Indicateur de pages (points) si plusieurs images
       if (imageUrls.length > 1) ...[
         const SizedBox(height: AppSpacing.md),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(imageUrls.length, (i) => AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-            width: _currentImagePage == i ? 14 : 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: _currentImagePage == i ? cs.primary : cs.outline,
-              borderRadius: BorderRadius.circular(AppRadius.xs),
-            ),
-          )),
+        ExcludeSemantics(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(imageUrls.length, (i) => AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+              width: _currentImagePage == i ? 14 : 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: _currentImagePage == i ? cs.primary : cs.outline,
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+              ),
+            )),
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
@@ -326,14 +309,42 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     ]);
   }
 
+  /// Image de la galerie : un appui l'ouvre en plein écran.
+  Widget _buildEnlargeableImage(List<String> urls, int i) {
+    final outline = Theme.of(context).colorScheme.outline;
+    void enlarge() => setState(() {
+          _fullScreenImageUrl = urls[i];
+          _isFullScreenImage = true;
+        });
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'Photo du produit ${i + 1} sur ${urls.length}, agrandir',
+      excludeSemantics: true,
+      onTap: enlarge,
+      child: GestureDetector(
+        onTap: enlarge,
+        child: _buildNetworkImageWithFallback(
+          urls[i],
+          fit: BoxFit.contain,
+          hasError: (ctx) => Center(
+              child:
+                  Icon(Icons.image_not_supported, size: 50, color: outline)),
+        ),
+      ),
+    );
+  }
+
   Widget _buildNetworkImageWithFallback(
     String url, {
     BoxFit fit = BoxFit.cover,
+    String? semanticLabel,
     required Widget Function(BuildContext) hasError,
   }) {
     return OfflineImage(
       url,
       fit: fit,
+      semanticLabel: semanticLabel,
       errorBuilder: hasError,
     );
   }

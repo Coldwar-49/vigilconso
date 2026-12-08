@@ -28,6 +28,13 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         ),
       );
 
+  /// Le nombre seul ne dit rien à l'oreille.
+  Widget _badgeLabel(int count) => Text(
+        '$count',
+        semanticsLabel:
+            count == 1 ? '1 nouvelle alerte' : '$count nouvelles alertes',
+      );
+
   @override
   Widget build(BuildContext context) {
     final nav = ref.watch(navigationProvider);
@@ -61,12 +68,12 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             NavigationDestination(
               icon: Badge(
                 isLabelVisible: newCount > 0,
-                label: Text('$newCount'),
+                label: _badgeLabel(newCount),
                 child: const Icon(Icons.home_outlined),
               ),
               selectedIcon: Badge(
                 isLabelVisible: newCount > 0,
-                label: Text('$newCount'),
+                label: _badgeLabel(newCount),
                 child: const Icon(Icons.home),
               ),
               label: 'Accueil',

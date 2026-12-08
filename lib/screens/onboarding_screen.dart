@@ -77,18 +77,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
           // Indicateurs de page
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(_pages.length, (i) => AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              width: _currentPage == i ? 24 : 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: _currentPage == i ? cs.primary : cs.outlineVariant,
-                borderRadius: BorderRadius.circular(AppRadius.xs),
-              ),
-            )),
+          Semantics(
+            container: true,
+            label: 'Page ${_currentPage + 1} sur ${_pages.length}',
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(_pages.length, (i) => AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                width: _currentPage == i ? 24 : 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: _currentPage == i ? cs.primary : cs.outlineVariant,
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
+                ),
+              )),
+            ),
           ),
           const SizedBox(height: AppSpacing.xxl),
           // Bouton suivant / commencer
@@ -126,10 +130,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Icon(page.icon, size: 60, color: color),
           ),
           const SizedBox(height: AppSpacing.xxxl),
-          Text(
-            page.title,
-            style: tt.titleLarge,
-            textAlign: TextAlign.center,
+          Semantics(
+            container: true,
+            header: true,
+            child: Text(
+              page.title,
+              style: tt.titleLarge,
+              textAlign: TextAlign.center,
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(

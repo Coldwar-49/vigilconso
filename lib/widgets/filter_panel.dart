@@ -164,7 +164,10 @@ class _FilterPanelState extends State<FilterPanel> {
                 ),
               ),
               // Titre
-              Text('Filtres', style: tt.titleLarge),
+              Semantics(
+                header: true,
+                child: Text('Filtres', style: tt.titleLarge),
+              ),
               const SizedBox(height: AppSpacing.lg),
               const Divider(),
               const SizedBox(height: AppSpacing.lg),
