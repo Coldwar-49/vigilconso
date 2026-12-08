@@ -15,6 +15,7 @@ const _notApplicable = 'non concerné';
 
 final _barcode = RegExp(r'^(\d{8}|\d{12,14})$');
 final _isoDate = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+final _lotWord = RegExp(r'\blots?\b', caseSensitive: false);
 
 /// Une liste de lignes par élément ; les éléments sans aucune information sont
 /// omis. Accepte List, String ou null.
@@ -69,7 +70,10 @@ List<IdentificationLine> _parseItem(String item) {
       ),
     if (lot.isNotEmpty)
       (
-        label: lot.toLowerCase().startsWith('vendu') ? 'Vente' : 'Lot',
+        // Une période de vente qui cite aussi un lot reste libellée « Lot ».
+        label: lot.toLowerCase().startsWith('vendu') && !_lotWord.hasMatch(lot)
+            ? 'Vente'
+            : 'Lot',
         value: lot,
       ),
     if (date != null) date,

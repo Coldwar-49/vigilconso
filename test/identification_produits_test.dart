@@ -57,6 +57,17 @@ void main() {
     expect(_one(r'$Vendu en mai$$$'), [_l('Vente', 'Vendu en mai')]);
   });
 
+  test('un texte de vente qui cite un lot reste libellé « Lot »', () {
+    for (final lot in [
+      'vendu entre le 26/05 et le 3/06/2026 (lot fournisseur 26052026)',
+      "vendues en libre service : - date d'emballage : 22/02/2023 - "
+          'date de péremption : 27/02/2023 - lot : chipo 21/02',
+      'Vendus en mai, LOTS 12 et 13',
+    ]) {
+      expect(_one('\$$lot\$non concerné\$\$'), [_l('Lot', lot)]);
+    }
+  });
+
   test('un identifiant qui n\'est pas un code-barres est « Identification »',
       () {
     expect(_one(r'02.12.2024 - 16.03.2026$$$$'),
