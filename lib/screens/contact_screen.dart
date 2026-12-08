@@ -267,6 +267,7 @@ class _ContactScreenState extends State<ContactScreen> {
             }),
           )
           .timeout(const Duration(seconds: 10));
+      if (!mounted) return;
 
       final body = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode == 200) {
@@ -287,6 +288,7 @@ class _ContactScreenState extends State<ContactScreen> {
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isSending = false;
         _isError = true;
