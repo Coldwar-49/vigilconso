@@ -40,7 +40,7 @@ Détails : `.planning/milestones/v2.0-ROADMAP.md` · Exigences : `.planning/mile
 **Success Criteria** (what must be TRUE):
 
   1. En thème clair, l'utilisateur voit une identité blanche, bleu profond et accents verts sur les écrans existants
-  2. Les niveaux de risque grave, modéré et faible ont la même couleur sur tous les écrans qui les affichent
+  2. ~~Les niveaux de risque grave, modéré et faible ont la même couleur sur tous les écrans qui les affichent~~ Remplacé par la phase 09.1 (D-02) : le danger réel est affiché seul, sans niveau
   3. En passant au thème sombre, l'utilisateur retrouve la même identité avec des textes et boutons lisibles
   4. Les écrans partagent les mêmes tailles de texte et les mêmes marges
   5. Les cartes, boutons, puces, badges de risque et en-têtes viennent de composants partagés, et les écrans existants les utilisent déjà là où ils remplacent un équivalent
@@ -149,10 +149,12 @@ Plans:
   3. Le danger réel est affiché en entier, sans niveau déduit, et le filtre par niveau n'existe plus
   4. « Actualiser » ne recouvre pas la pagination à 360 dp, et une recherche sans résultat affiche un message exact
 
-**Plans:** 0 plans
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 09.1 to break down)
+- [ ] 09.1-01-PLAN.md — Danger réel seul : séparation sur « | », badge neutre, niveaux et filtre retirés (vague 1)
+- [ ] 09.1-02-PLAN.md — Fiche : lots, codes-barres et dates ; liens officiels et message d'échec (vague 2)
+- [ ] 09.1-03-PLAN.md — Liste par catégorie : « Actualiser » dégagé et message de recherche exact (vague 3)
 
 ### Phase 10: Finitions et accessibilité
 

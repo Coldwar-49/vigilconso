@@ -7,7 +7,7 @@
 
 ### Système de design
 
-- [x] **DSGN-01**: L'utilisateur voit une identité visuelle claire et rassurante en thème clair (blanc, bleu profond, accents verts), avec des couleurs de risque grave / modéré / faible cohérentes sur tous les écrans
+- [x] **DSGN-01**: L'utilisateur voit une identité visuelle claire et rassurante en thème clair (blanc, bleu profond, accents verts) (les couleurs de risque grave / modéré / faible sont remplacées par le danger réel affiché sans niveau : phase 09.1, D-02)
 - [x] **DSGN-02**: L'utilisateur retrouve la même identité en thème sombre, avec des contrastes lisibles
 - [x] **DSGN-03**: Tous les écrans partagent une même échelle typographique et une même grille d'espacements
 - [x] **DSGN-04**: Les cartes, boutons, puces, badges de risque et en-têtes sont des composants partagés réutilisés par les écrans
