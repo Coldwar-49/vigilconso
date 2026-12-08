@@ -52,6 +52,12 @@ Future<void> _pumpFil(
   await t.pumpAndSettle();
 }
 
+void _phone(WidgetTester t) {
+  t.view.physicalSize = const Size(360, 800);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+}
+
 void _expectFilError() {
   expect(find.text('Impossible de charger les rappels'), findsOneWidget);
   expect(
@@ -109,14 +115,14 @@ void main() {
     });
 
     testWidgets('cartes séparées de 8 px, marge horizontale 16', (t) async {
+      _phone(t);
       await _pumpFil(t, fetch: () async => _rappels);
 
       final first = t.getRect(find.byType(RappelCard).first);
       final second = t.getRect(find.byType(RappelCard).last);
       expect(second.top - first.bottom, 8);
       expect(first.left, 16);
-      expect(t.view.physicalSize.width / t.view.devicePixelRatio - first.right,
-          16);
+      expect(360 - first.right, 16);
     });
   });
 }

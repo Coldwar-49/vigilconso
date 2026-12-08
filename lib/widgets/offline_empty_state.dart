@@ -2,6 +2,7 @@
 // Sécurité : ne jamais affirmer qu'aucun rappel n'existe quand on est hors ligne.
 import 'package:flutter/material.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 
 const String kOfflineLimitText =
     'Hors ligne : résultats limités aux 30 derniers jours';
@@ -43,45 +44,16 @@ class OfflineEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final body = limitedTo30Days
-        ? 'Seuls les rappels des 30 derniers jours sont disponibles hors ligne. '
-            'Des rappels plus anciens peuvent exister : connectez-vous pour une vérification complète.'
-        : 'Les données hors ligne sont incomplètes. '
-            'Des rappels peuvent exister : connectez-vous pour une vérification complète.';
-    return Center(
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: BoxDecoration(
-                color: cs.surfaceContainerHighest,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.cloud_off, size: 48, color: cs.onSurfaceVariant),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'Aucun résultat dans les données hors ligne',
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              body,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+    // StateMessage défile sur toute la surface : le geste d'actualisation
+    // répond partout, pas seulement sur le texte.
+    return StateMessage(
+      icon: Icons.cloud_off,
+      title: 'Aucun résultat dans les données hors ligne',
+      message: limitedTo30Days
+          ? 'Seuls les rappels des 30 derniers jours sont disponibles hors ligne. '
+              'Des rappels plus anciens peuvent exister : connectez-vous pour une vérification complète.'
+          : 'Les données hors ligne sont incomplètes. '
+              'Des rappels peuvent exister : connectez-vous pour une vérification complète.',
     );
   }
 }

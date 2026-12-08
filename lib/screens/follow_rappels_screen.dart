@@ -6,10 +6,12 @@ import 'package:vigiconso/providers/read_status_provider.dart';
 import 'package:vigiconso/providers/sync_provider.dart';
 import 'package:vigiconso/screens/rappel_details_page.dart';
 import 'package:vigiconso/services/read_status_service.dart';
+import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/widgets/offline_empty_state.dart';
 import 'package:vigiconso/widgets/pull_to_refresh.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 import 'package:vigiconso/widgets/sync_status_banner.dart';
 
 /// Liste des rappels d'un seul suivi (D-11) : même provider que le compteur de l'accueil.
@@ -47,11 +49,18 @@ class FollowRappelsScreen extends ConsumerWidget {
     if (async.hasValue) {
       final rappels = async.requireValue.rappels;
       content = rappels.isEmpty
-          ? _scrollable(
-              fromLocal ? const OfflineEmptyState() : const _EmptyFollow())
-          : ListView.builder(
+          // Enfant direct de PullToRefresh : ces états défilent d'eux-mêmes.
+          ? (fromLocal
+              ? const OfflineEmptyState()
+              : const StateMessage(
+                  icon: Icons.search_off_rounded,
+                  title: 'Aucun rappel trouvé pour ce suivi',
+                  message: 'Tirez vers le bas pour actualiser.',
+                ))
+          : ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: _listPadding,
+              separatorBuilder: _separator,
               itemCount: rappels.length,
               itemBuilder: (context, i) {
                 final data = rappels[i].toJson();
@@ -69,20 +78,16 @@ class FollowRappelsScreen extends ConsumerWidget {
             );
     } else if (async.hasError) {
       debugPrint('Rappels du suivi : ${async.error}');
-      content = _scrollable(
-        const Center(
-          child: Padding(
-            padding: EdgeInsets.all(AppSpacing.xxl),
-            child: Text(
-              'Impossible de charger les rappels. Vérifiez votre connexion, puis tirez vers le bas.',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
+      content = const StateMessage(
+        icon: Icons.wifi_off_rounded,
+        isError: true,
+        title: 'Impossible de charger les rappels.',
+        message: 'Vérifiez votre connexion, puis tirez vers le bas.',
       );
     } else {
-      content = ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      content = ListView.separated(
+        padding: _listPadding,
+        separatorBuilder: _separator,
         itemCount: 5,
         itemBuilder: (_, __) => const RappelCardShimmer(),
       );
@@ -95,15 +100,21 @@ class FollowRappelsScreen extends ConsumerWidget {
           const SyncStatusBanner(),
           if (fromLocal) const OfflineLimitNotice(),
           if (stale) const _StaleNotice(),
-          Expanded(child: PullToRefresh(onRefresh: refresh, child: content)),
+          Expanded(
+            child: ContentWidth(
+              child: PullToRefresh(onRefresh: refresh, child: content),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  /// Défilable pour que le tirer-pour-actualiser marche sans liste.
-  static Widget _scrollable(Widget child) =>
-      CustomScrollView(slivers: [SliverFillRemaining(child: child)]);
+  static const _listPadding = EdgeInsets.fromLTRB(
+      AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm);
+
+  static Widget _separator(BuildContext context, int index) =>
+      const SizedBox(height: AppSpacing.sm);
 }
 
 class _StaleNotice extends StatelessWidget {
@@ -119,37 +130,6 @@ class _StaleNotice extends StatelessWidget {
         'Liste non actualisée. Vérifiez votre connexion, puis tirez vers le bas.',
         style: theme.textTheme.bodySmall
             ?.copyWith(color: theme.colorScheme.error),
-      ),
-    );
-  }
-}
-
-class _EmptyFollow extends StatelessWidget {
-  const _EmptyFollow();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Aucun rappel trouvé pour ce suivi',
-              style: tt.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Tirez vers le bas pour actualiser.',
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }
