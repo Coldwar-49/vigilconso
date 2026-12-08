@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
 status: executing
-stopped_at: Completed 09.1-01-PLAN.md
-last_updated: "2026-12-08T16:30:50.622Z"
+stopped_at: Completed 09.1-02-PLAN.md
+last_updated: "2026-12-08T16:43:22.353Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 28
-  completed_plans: 26
+  completed_plans: 27
   percent: 60
 ---
 
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 ## Current Position
 
 Phase: 09.1
-Plan: 1/3 terminé (prochain : 09.1-02)
+Plan: 2/3 terminés (prochain : 09.1-03)
 Status: Executing
 Last activity: 2026-12-08
 
-Progress: [█████████░] 93%
+Progress: [██████████] 96%
 
 ## Workflow
 
@@ -77,6 +77,7 @@ Les 403 tests et `flutter analyze` à 0 issue restent verts à la fin de chaque 
 - [Phase 09]: 09-07 : Fil, suivi, abonnements et favoris restylés ; OfflineEmptyState défile sur toute la surface ; favoritesProvider sans réessai automatique
 - [Phase 09]: 09-08 : scanner, À propos, Contact et onboarding restylés ; porte de phase verte (764 tests) ; constats antérieurs dans deferred-items.md de la phase 9
 - [Phase 09.1]: 09.1-01 : risques et consignes séparés sur « | » seulement ; badge de danger neutre, niveaux et filtre supprimés ; RiskColors réservé au scan
+- [Phase 09.1]: 09.1-02 : lots, codes-barres et dates tirés de identification_produits (valeur brute si non reconnue) ; liens http/https ouverts sans canLaunchUrl, message si échec ; à contrôler sur Android 11+
 
 ### Blockers/Concerns
 
@@ -97,6 +98,6 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 
 ## Session Continuity
 
-Last session: 2026-12-08T16:30:50.604Z
-Stopped at: Completed 09.1-01-PLAN.md
-Next: 09.1-02, puis 09.1-03, puis phase 10
+Last session: 2026-12-08T16:43:22.334Z
+Stopped at: Completed 09.1-02-PLAN.md
+Next: 09.1-03, puis phase 10
