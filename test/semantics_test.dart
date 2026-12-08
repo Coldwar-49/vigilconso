@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vigiconso/design/design.dart';
+import 'package:vigiconso/models/sync_status.dart';
 import 'package:vigiconso/screens/barcode_scanner.dart';
 import 'package:vigiconso/screens/contact_screen.dart';
 import 'package:vigiconso/screens/onboarding_screen.dart';
@@ -21,6 +22,7 @@ import 'package:vigiconso/widgets/home/latest_alert_card.dart';
 import 'package:vigiconso/widgets/rappel_card.dart';
 import 'package:vigiconso/widgets/scan_result_view.dart';
 import 'package:vigiconso/widgets/state_message.dart';
+import 'package:vigiconso/widgets/sync_status_bar.dart';
 
 import 'helpers/main_screen_harness.dart';
 import 'helpers/offline_overrides.dart';
@@ -253,6 +255,37 @@ void main() {
 
       expect(t.getSemantics(find.textContaining('Aucun rappel')), _live);
       handle.dispose();
+    });
+  });
+
+  group('contraste et cibles tactiles', () {
+    testWidgets("points inactifs de l'onboarding en outline", (t) async {
+      await _open(t, const OnboardingScreen());
+
+      final dots = t
+          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+          .map((dot) => (dot.decoration! as BoxDecoration).color)
+          .toList();
+      final cs = AppTheme.light.colorScheme;
+      expect(dots, [cs.primary, cs.outline, cs.outline]);
+    });
+
+    testWidgets('« Réessayer » de la synchronisation : 48 dp au moins',
+        (t) async {
+      var retries = 0;
+      await pumpThemed(
+        t,
+        SyncStatusBar(
+          status: const SyncStatus(phase: SyncPhase.failed),
+          onRetry: () => retries++,
+        ),
+      );
+
+      final button = find.byType(TextButton);
+      expect(t.getSize(button).height, greaterThanOrEqualTo(48));
+      // Le bord haut de la cible répond aussi.
+      await t.tapAt(t.getRect(button).topCenter + const Offset(0, 2));
+      expect(retries, 1);
     });
   });
 

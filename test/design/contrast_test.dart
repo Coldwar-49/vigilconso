@@ -41,6 +41,16 @@ void main() {
           cs.errorContainer);
     });
 
+    test('contrastes $nom : fond de page', () {
+      final page = theme.scaffoldBackgroundColor;
+      check('error/scaffold', cs.error, page);
+      check('onSurfaceVariant/scaffold', cs.onSurfaceVariant, page);
+      // Élément graphique (points de page) : seuil de 3:1.
+      final c = contrast(cs.outline, page);
+      expect(c, greaterThanOrEqualTo(3.0),
+          reason: '$nom outline/scaffold = ${c.toStringAsFixed(2)}');
+    });
+
     test('contrastes $nom : conteneurs de surface', () {
       for (final (n, bg) in [
         ('surfaceContainerLow', cs.surfaceContainerLow),

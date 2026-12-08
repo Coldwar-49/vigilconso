@@ -102,9 +102,8 @@ class SyncStatusBar extends StatelessWidget {
             TextButton(
               onPressed: onRetry,
               style: TextButton.styleFrom(
-                minimumSize: const Size(0, 24),
+                minimumSize: const Size(0, AppSpacing.xxxl),
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: const Text('Réessayer'),
             ),

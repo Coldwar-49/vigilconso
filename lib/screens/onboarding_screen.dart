@@ -88,7 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 width: _currentPage == i ? 24 : 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: _currentPage == i ? cs.primary : cs.outlineVariant,
+                  color: _currentPage == i ? cs.primary : cs.outline,
                   borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
               )),
