@@ -28,10 +28,10 @@
 
 ### Finitions
 
-- [ ] **POLISH-01**: L'utilisateur voit les mêmes états de chargement, de liste vide et d'erreur sur tous les écrans
-- [ ] **POLISH-02**: L'utilisateur lit des libellés correctement accentués, une version d'application cohérente entre l'accueil et À propos, et une description d'À propos exacte
-- [ ] **POLISH-03**: L'utilisateur peut utiliser l'app avec un contraste conforme AA, des cibles tactiles d'au moins 48 dp, un texte agrandi et des libellés lisibles par un lecteur d'écran
-- [ ] **POLISH-04**: L'utilisateur voit des transitions et micro-animations sobres, et elles se réduisent quand l'option système « réduire les animations » est activée
+- [x] **POLISH-01**: L'utilisateur voit les mêmes états de chargement, de liste vide et d'erreur sur tous les écrans
+- [x] **POLISH-02**: L'utilisateur lit des libellés correctement accentués, une version d'application cohérente entre l'accueil et À propos, et une description d'À propos exacte
+- [x] **POLISH-03**: L'utilisateur peut utiliser l'app avec un contraste conforme AA, des cibles tactiles d'au moins 48 dp, un texte agrandi et des libellés lisibles par un lecteur d'écran
+- [x] **POLISH-04**: L'utilisateur voit des transitions et micro-animations sobres, et elles se réduisent quand l'option système « réduire les animations » est activée
 
 ## Future Requirements
 
@@ -77,10 +77,10 @@ Les 403 tests existants et `flutter analyze` à 0 issue restent verts à la fin 
 | SCRN-02 | Phase 9 | Complete |
 | SCRN-03 | Phase 9 | Complete |
 | SCRN-04 | Phase 9 | Complete |
-| POLISH-01 | Phase 10 | Pending |
-| POLISH-02 | Phase 10 | Pending |
-| POLISH-03 | Phase 10 | Pending |
-| POLISH-04 | Phase 10 | Pending |
+| POLISH-01 | Phase 10 | Complete |
+| POLISH-02 | Phase 10 | Complete |
+| POLISH-03 | Phase 10 | Complete |
+| POLISH-04 | Phase 10 | Complete |
 
 **Coverage:**
 - v2.1 requirements: 16 total
