@@ -97,15 +97,26 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     );
   }
 
-  /// Opens the official recall page using the full URL from lien_vers_la_fiche_rappel.
-  /// (reference_fiche is null/absent in v2 API — do NOT use it to construct a URL)
-  Future<void> _openOfficialPage() async {
-    final officialUrl = widget.rappel['lien_vers_la_fiche_rappel']?.toString() ?? '';
-    if (officialUrl.isEmpty) return;
-    final uri = Uri.parse(officialUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+  /// Ouvre un lien reçu de l'API hors de l'application (http et https seulement)
+  /// et le dit si c'est impossible. Pas de `canLaunchUrl` préalable : il répond
+  /// false sans déclaration dans le manifeste Android.
+  Future<void> _openLink(String url) async {
+    var opened = false;
+    try {
+      final uri = Uri.tryParse(url);
+      if (uri != null && (uri.isScheme('http') || uri.isScheme('https'))) {
+        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      debugPrint('Ouverture du lien impossible ($url) : $e');
     }
+    if (opened || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Impossible d\'ouvrir le lien.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -376,7 +387,8 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   /// Sticky action bar at the bottom of the screen.
-  /// Primary action: Voir la fiche officielle (uses lien_vers_la_fiche_rappel — full URL)
+  /// Primary action: Voir la fiche officielle (lien_vers_la_fiche_rappel est une
+  /// URL complète ; reference_fiche n'existe pas dans l'API v2)
   /// Secondary: Télécharger affichette PDF (if URL present)
   /// Share: via share_plus
   Widget _buildStickyActionBar() {
@@ -416,8 +428,9 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                     child: AppButton(
                       label: 'Fiche officielle',
                       icon: Icons.open_in_new,
-                      onPressed:
-                          (officialUrl.isEmpty || offline) ? null : _openOfficialPage,
+                      onPressed: (officialUrl.isEmpty || offline)
+                          ? null
+                          : () => _openLink(officialUrl),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -426,15 +439,7 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
                     IconButton.outlined(
                       icon: const Icon(Icons.picture_as_pdf_outlined),
                       tooltip: 'Affichette PDF',
-                      onPressed: offline
-                          ? null
-                          : () async {
-                              final uri = Uri.parse(pdfUrl);
-                              if (await canLaunchUrl(uri)) {
-                                await launchUrl(uri,
-                                    mode: LaunchMode.externalApplication);
-                              }
-                            },
+                      onPressed: offline ? null : () => _openLink(pdfUrl),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                   ],
