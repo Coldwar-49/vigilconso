@@ -20,11 +20,38 @@ final _isoDate = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 /// omis. Accepte List, String ou null.
 List<List<IdentificationLine>> parseIdentificationProduits(dynamic raw) {
   if (raw == null) return const [];
-  final items = raw is List ? raw : [raw];
-  return [
-    for (final item in items)
-      if (item != null) _parseItem(item.toString()),
-  ].where((lines) => lines.isNotEmpty).toList();
+  final items = [
+    for (final item in raw is List ? raw : [raw])
+      if (item != null) item.toString(),
+  ];
+  return _joinSplitItems(items)
+      .map(_parseItem)
+      .where((lines) => lines.isNotEmpty)
+      .toList();
+}
+
+/// L'API répartit parfois un seul produit sur plusieurs éléments consécutifs
+/// (fiches 2025-08-0208 et 0209). Une suite d'éléments incomplets est recollée
+/// ligne à ligne, seulement si elle forme exactement les 5 parties attendues.
+List<String> _joinSplitItems(List<String> items) {
+  final out = <String>[];
+  final pending = <String>[];
+  void flush() {
+    final joined = pending.join('\n');
+    out.addAll(joined.split(r'$').length == 5 ? [joined] : pending);
+    pending.clear();
+  }
+
+  for (final item in items) {
+    if (item.split(r'$').length < 5) {
+      pending.add(item);
+    } else {
+      flush();
+      out.add(item);
+    }
+  }
+  flush();
+  return out;
 }
 
 List<IdentificationLine> _parseItem(String item) {

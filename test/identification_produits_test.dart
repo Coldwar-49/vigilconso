@@ -78,6 +78,43 @@ void main() {
     expect(_one('\$$long\$\$\$'), [_l('Lot', long)]);
   });
 
+  // Liste réelle de la fiche 2025-08-0209.
+  const lots = [
+    '35/21', '36/21', '09/22', '10/22', '11/22', '12/22', '15/22', //
+    '16/22', '24/22', '29/22', '02/23', '03/23', '04/23',
+  ];
+  final split = [
+    '5055175245041\$${lots.first}',
+    ...lots.sublist(1, lots.length - 1),
+    '${lots.last}\$non concerné\$\$',
+  ];
+  final joined = [
+    _l('Code-barres', '5055175245041'),
+    _l('Lot', lots.join('\n')),
+  ];
+
+  test('un produit réparti sur plusieurs éléments est recollé', () {
+    expect(parseIdentificationProduits(split), [joined]);
+    expect(parseIdentificationProduits([r'$A$$$', ...split, r'$B$$$']), [
+      [_l('Lot', 'A')],
+      joined,
+      [_l('Lot', 'B')],
+    ]);
+  });
+
+  test('des éléments incomplets qui ne forment pas 5 parties restent bruts',
+      () {
+    for (final raw in [
+      [r'123$abc', 'def'],
+      ['code 1', 'code 2'],
+      split.sublist(0, split.length - 1),
+    ]) {
+      expect(parseIdentificationProduits(raw), [
+        for (final item in raw) [_l('Information', item)],
+      ]);
+    }
+  });
+
   test('un nombre de parties inattendu donne l\'élément brut', () {
     for (final raw in [
       'code rappel: 12',
