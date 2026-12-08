@@ -366,11 +366,16 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
   }
 
   /// Lots, codes-barres et dates de chaque produit, tirés de
-  /// `identification_produits` ; masquée si le champ ne dit rien.
+  /// `identification_produits`, et lien vers la liste jointe à la fiche (le
+  /// texte d'un lot y renvoie souvent) ; masquée si les deux champs sont vides.
   Widget? _buildLotsSection() {
     final products =
         parseIdentificationProduits(widget.rappel['identification_produits']);
-    if (products.isEmpty) return null;
+    final listUrl =
+        (widget.rappel['lien_vers_la_liste_des_produits']?.toString() ?? '')
+            .trim();
+    if (products.isEmpty && listUrl.isEmpty) return null;
+    final offline = ref.watch(syncControllerProvider).offline;
     return _buildSectionCard(
       title: 'Lots concernés',
       content: Column(
@@ -380,6 +385,15 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
             if (i > 0) const Divider(),
             for (final line in products[i])
               _buildInfoRow(line.label, line.value),
+          ],
+          if (listUrl.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: 'Liste des produits',
+              variant: AppButtonVariant.secondary,
+              icon: Icons.open_in_new,
+              onPressed: offline ? null : () => _openLink(listUrl),
+            ),
           ],
         ],
       ),
