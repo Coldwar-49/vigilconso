@@ -10,7 +10,9 @@ import 'package:vigiconso/providers/notifications_provider.dart';
 import 'package:vigiconso/providers/subscription_provider.dart';
 import 'package:vigiconso/screens/mes_alertes_screen.dart';
 import 'package:vigiconso/utils/constants.dart';
+import 'package:vigiconso/widgets/content_width.dart';
 import 'package:vigiconso/widgets/shimmer_loading.dart';
+import 'package:vigiconso/widgets/state_message.dart';
 
 class AlertesScreen extends ConsumerStatefulWidget {
   const AlertesScreen({super.key});
@@ -101,109 +103,137 @@ class _AlertesScreenState extends ConsumerState<AlertesScreen>
     } else if (subsAsync.hasError) {
       debugPrint('Abonnements illisibles : ${subsAsync.error}');
       content = [
-        Text(
-          'Impossible de lire vos abonnements.',
-          style: Theme.of(context).textTheme.bodyMedium,
+        StateMessage(
+          scrollable: false,
+          icon: Icons.error_outline,
+          isError: true,
+          title: 'Impossible de lire vos abonnements.',
+          actionLabel: 'Réessayer',
+          actionIcon: Icons.refresh,
+          onAction: () => ref.invalidate(subscriptionProvider),
         ),
       ];
     } else {
-      content = List.generate(4, (_) => const RappelCardShimmer());
+      content = [
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.sm),
+          const RappelCardShimmer(),
+        ],
+      ];
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
-        // Toujours en tête : ne dépend pas de la lecture des abonnements.
-        AppCard(
-          margin: EdgeInsets.zero,
-          padding: EdgeInsets.zero,
-          child: SwitchListTile(
-            title: const Text('Notifications des rappels'),
-            subtitle: const Text('Être alerté des nouveaux rappels'),
-            value: notif.enabled,
-            onChanged: notif.busy ? null : (_) => _toggleNotifications(),
+    return ContentWidth(
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: [
+          // Toujours en tête : ne dépend pas de la lecture des abonnements.
+          AppCard(
+            margin: EdgeInsets.zero,
+            padding: EdgeInsets.zero,
+            child: SwitchListTile(
+              title: const Text('Notifications des rappels'),
+              subtitle: const Text('Être alerté des nouveaux rappels'),
+              value: notif.enabled,
+              onChanged: notif.busy ? null : (_) => _toggleNotifications(),
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        ...content,
-      ],
+          const SizedBox(height: AppSpacing.lg),
+          ...content,
+        ],
+      ),
     );
   }
 
   List<Widget> _buildSubscriptions(BuildContext context, Subscriptions subs) {
     return [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Marques suivies',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: 'Ajouter une marque',
-            onPressed: _showAddBrandDialog,
-          ),
-        ],
-      ),
-      if (subs.brands.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          child: Text(
-            'Aucune marque suivie.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
-        )
-      else
-        ...subs.brands.map(
-          (brand) => ListTile(
-            title: Text(brand),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: 'Ne plus suivre',
-              onPressed: () {
-                ref.read(subscriptionProvider.notifier).removeBrand(brand);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Marque "$brand" retirée'),
-                    duration: const Duration(seconds: 2),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      const Divider(height: 32),
-      Text(
-        'Catégories suivies',
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.xs,
-        children: AppConstants.categories.entries
-            .where((e) => e.key != 'all')
-            .map(
-              (e) => AppChip(
-                label: e.value,
-                selected: subs.categories.contains(e.key),
-                onSelected: (selected) {
-                  final notifier = ref.read(subscriptionProvider.notifier);
-                  if (selected) {
-                    notifier.addCategory(e.key);
-                  } else {
-                    notifier.removeCategory(e.key);
-                  }
-                },
+      AppCard(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          // Pleine largeur : l'action de l'en-tête reste à droite.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionHeader(
+              title: 'Marques suivies',
+              compact: true,
+              trailing: IconButton(
+                icon: const Icon(Icons.add),
+                tooltip: 'Ajouter une marque',
+                onPressed: _showAddBrandDialog,
               ),
-            )
-            .toList(),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (subs.brands.isEmpty)
+              Text(
+                'Aucune marque suivie.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              )
+            else
+              for (final (i, brand) in subs.brands.indexed) ...[
+                if (i > 0) const Divider(height: 1),
+                _buildBrandTile(context, brand),
+              ],
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpacing.lg),
+      AppCard(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SectionHeader(title: 'Catégories suivies', compact: true),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: AppConstants.categories.entries
+                  .where((e) => e.key != 'all')
+                  .map(
+                    (e) => AppChip(
+                      label: e.value,
+                      selected: subs.categories.contains(e.key),
+                      onSelected: (selected) {
+                        final notifier =
+                            ref.read(subscriptionProvider.notifier);
+                        if (selected) {
+                          notifier.addCategory(e.key);
+                        } else {
+                          notifier.removeCategory(e.key);
+                        }
+                      },
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+        ),
       ),
     ];
+  }
+
+  Widget _buildBrandTile(BuildContext context, String brand) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(brand),
+      trailing: IconButton(
+        icon: const Icon(Icons.delete_outline),
+        tooltip: 'Ne plus suivre',
+        onPressed: () {
+          ref.read(subscriptionProvider.notifier).removeBrand(brand);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Marque "$brand" retirée'),
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override

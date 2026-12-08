@@ -1,5 +1,6 @@
 // SCRN-03 : Fil, abonnements et favoris au nouveau design.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,6 +99,7 @@ Future<void> _pumpAbonnements(
       mesAlertesProvider.overrideWith((ref) => const AsyncValue.data([])),
     ],
     child: MaterialApp(
+      theme: AppTheme.light,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -125,6 +127,15 @@ void _expectFilError() {
 }
 
 void main() {
+  // Sans police chargée, le moteur de test prend 1 em par caractère.
+  setUpAll(() async {
+    final loader = FontLoader('Inter');
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(rootBundle.load('assets/fonts/Inter-$w.ttf'));
+    }
+    await loader.load();
+  });
+
   group('Fil', () {
     testWidgets('erreur : texte fixe et « Réessayer » qui recharge',
         (t) async {
