@@ -564,8 +564,12 @@ class _RappelDetailsPageState extends ConsumerState<RappelDetailsPage> {
     final actionsList = splitRappelValues(
         widget.rappel['conduites_a_tenir_par_le_consommateur']);
     // Consignes médicales (symptômes, consultation) : toujours en entier.
+    // L'API marque les paragraphes par « ¤ ».
     final healthAdvice =
-        splitRappelValues(widget.rappel['preconisations_sanitaires']);
+        splitRappelValues(widget.rappel['preconisations_sanitaires'])
+            .map((advice) => advice.replaceAll('¤', '\n').trim())
+            .where((advice) => advice.isNotEmpty)
+            .toList();
 
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;

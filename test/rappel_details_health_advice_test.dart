@@ -37,9 +37,9 @@ Finder _inSafetyCard(String text) => find.descendant(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('chaque préconisation en entier, virgules et « ¤ » compris',
+  testWidgets('chaque préconisation en entier, virgules comprises',
       (tester) async {
-    final long = 'consulter un médecin, sans délai.¤${'a ' * 600}fin';
+    final long = 'consulter un médecin, sans délai. ${'a ' * 600}fin';
     await _open(tester, {
       'conduites_a_tenir_par_le_consommateur': 'ne plus consommer',
       'preconisations_sanitaires': '$long|surveiller la fièvre',
@@ -50,6 +50,19 @@ void main() {
     expect(_inSafetyCard('C${long.substring(1)}'), findsOneWidget);
     expect(_inSafetyCard('Surveiller la fièvre'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('« ¤ » : saut de ligne, aucun texte perdu', (tester) async {
+    await _open(tester, {
+      'preconisations_sanitaires':
+          '¤consulter un médecin.¤Précisez la date.¤¤Gardez l\'emballage.¤',
+    });
+
+    expect(
+        _inSafetyCard('Consulter un médecin.\nPrécisez la date.\n\n'
+            'Gardez l\'emballage.'),
+        findsOneWidget);
+    expect(find.textContaining('¤'), findsNothing);
   });
 
   testWidgets('affichées même sans conduite à tenir', (tester) async {
