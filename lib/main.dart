@@ -48,13 +48,6 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
 
-  // Au 1er lancement : demande automatiquement la permission de notifications
-  final alreadyRequested = prefs.getBool('notifications_requested') ?? false;
-  if (!alreadyRequested) {
-    await NotificationService.subscribe();
-    await prefs.setBool('notifications_requested', true);
-  }
-
   // Détermine si l'onboarding a déjà été affiché
   final onboardingShown = prefs.getBool('onboarding_shown') ?? false;
 
@@ -63,6 +56,18 @@ void main() async {
       child: RappelConsoApp(showOnboarding: !onboardingShown),
     ),
   );
+
+  // Au 1er lancement : demande la permission de notifications, après le
+  // premier affichage pour ne jamais bloquer le démarrage sur la réponse.
+  final alreadyRequested = prefs.getBool('notifications_requested') ?? false;
+  if (!alreadyRequested) {
+    await prefs.setBool('notifications_requested', true);
+    try {
+      await NotificationService.subscribe();
+    } catch (_) {
+      // non bloquant
+    }
+  }
 }
 
 class RappelConsoApp extends StatelessWidget {
