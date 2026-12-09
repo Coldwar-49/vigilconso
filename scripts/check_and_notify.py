@@ -11,7 +11,7 @@ import requests
 from datetime import datetime
 
 # ── Config ──────────────────────────────────────────────────────────────────
-ONESIGNAL_APP_ID  = "eb3fd80e-1a70-468f-ab2e-e1d2eb9592ab"
+ONESIGNAL_APP_ID  = "d79e0e09-76d3-4fb6-b292-1457b9e35643"
 ONESIGNAL_API_KEY = os.environ.get("ONESIGNAL_API_KEY", "")  # Secret GitHub
 
 RAPPEL_API_URL = (
