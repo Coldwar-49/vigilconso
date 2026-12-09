@@ -44,6 +44,35 @@
 
 ---
 
+## Milestone: v2.1 — Design
+
+**Shipped:** 2026-12-09
+**Phases:** 5 (dont 09.1 insérée) | **Plans:** 33
+
+### What Was Built
+Système de design clair/sombre, nouvel accueil, refonte de tous les écrans, correctifs bloquants (liens officiels, lots, dates, danger réel), finitions et accessibilité.
+
+### What Worked
+- Garde-fous de tests de matrice d'écrans (360x640, 100 % et 200 %) qui rattrapent les débordements.
+- Phase décimale 09.1 pour traiter les défauts bloquants avant les finitions.
+
+### What Was Inefficient
+- Les défauts de données (lots, danger, liens) n'ont été vus qu'après la refonte des écrans.
+- Essais sur appareil jamais faits avant la clôture : 22 scénarios en attente.
+
+### Patterns Established
+- Composants partagés (StateMessage, RappelCardLayout, ProductSearchBar) et `reduceMotionOf` pour les mouvements.
+
+### Key Lessons
+1. Vérifier les données affichées sur un appareil réel avant de polir le design.
+2. Le scan n'ouvre pas la fiche : à traiter en priorité au prochain jalon.
+
+### Cost Observations
+- Model mix : non mesuré
+- Sessions : non mesuré
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -51,12 +80,14 @@
 | Milestone | Sessions | Phases | Key Change |
 |-----------|----------|--------|------------|
 | v2.0 | n/m | 6 | Audit de jalon avec vérifications rétroactives et overrides |
+| v2.1 | n/m | 5 | Phase décimale 09.1 pour correctifs bloquants ; clôture avant essais appareil |
 
 ### Cumulative Quality
 
 | Milestone | Tests | Coverage | Zero-Dep Additions |
 |-----------|-------|----------|-------------------|
 | v2.0 | 403 | `RappelService` 87 %, `FavoritesService` 99 % (lignes) | n/m |
+| v2.1 | 936 | non mesuré | n/m |
 
 ### Top Lessons (Verified Across Milestones)
 

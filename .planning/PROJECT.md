@@ -4,23 +4,15 @@
 
 VigilConso est une application Flutter mobile (Android/iOS) et web qui permet aux consommateurs français de suivre les rappels de produits publiés par la DGCCRF via l'API gouvernementale RappelConso (data.economie.gouv.fr). L'app n'est pas encore publiée sur les stores — cette milestone vise à atteindre une qualité publiable (v2.0).
 
-**État actuel (v2.0 livrée le 2026-12-06) :** recherche globale avec filtres et historique, alertes personnalisées par marque / catégorie, mode offline (cache SQLite et synchro en arrière-plan), widget Android, architecture Riverpod, 403 tests et `flutter analyze` à 0 issue. L'app n'est pas encore publiée : il reste les prérequis store (voir Active).
+**État actuel (v2.1 livrée le 2026-12-09) :** v2.0 (recherche, alertes, offline, widget Android, Riverpod) plus un design complet : thème clair et sombre, nouvel accueil, écrans refondus, états homogènes, accessibilité (libellés, 200 %, animations réduites), danger réel affiché seul, liens officiels, lots et dates. 936 tests et `flutter analyze` à 0 issue. Les essais sur appareil (22 scénarios, TalkBack/VoiceOver, thème sombre à l'œil) restent à faire. L'app n'est pas encore publiée : il reste les prérequis store (voir Active).
 
 ## Core Value
 
 Permettre à n'importe quel consommateur français d'être alerté rapidement et sans friction quand un produit qu'il utilise fait l'objet d'un rappel.
 
-## Current Milestone: v2.1 Design — une app claire et rassurante
+## Next Milestone Goals
 
-**Goal:** Refondre le design de toute l'app autour d'un thème commun clair et rassurant (blanc, bleu profond, accents verts, cartes douces).
-
-**Target features:**
-- Système de design partagé (couleurs, typographie, espacements, composants) en clair et en sombre
-- Nouvel écran d'accueil : recherche visible, dernières alertes, scan de produit, résumé de « Mes alertes suivies »
-- Refonte cohérente des listes, détails, alertes, scanner et À propos
-- États loading / erreur / vide homogènes, libellés accentués, version affichée cohérente
-
-**Contrainte :** les 403 tests et `flutter analyze` à 0 issue restent verts.
+À définir avec `/gsd-new-milestone`. Pistes : essais sur appareil, scan vers fiche (défaut restant de l'audit v2.1), qualité technique (TECH-01), préparation store.
 
 ## Requirements
 
@@ -45,8 +37,9 @@ Permettre à n'importe quel consommateur français d'être alerté rapidement et
 - [ ] Widget Android : ajout depuis le sélecteur et clic vers la fiche (WDGT-01 à 03, UAT phase 5)
 - [ ] Contrôles de la phase 4 : migration, mode avion, job de fond, premier lancement hors ligne, web hors ligne
 
-**Design (v2.1)**
-- [ ] Design modernisé et cohérent sur toute l'app (thème clair rassurant, mode sombre, accessibilité)
+**À valider sur appareil (design v2.1)**
+- [ ] Scénarios des `*-HUMAN-UAT.md` des phases 8, 9, 09.1 et 10 (22), thème sombre à l'œil, TalkBack / VoiceOver
+- [ ] Le résultat du scan n'ouvre pas la fiche (URL en texte seulement)
 
 **Qualité technique**
 - [ ] Typage complet des écrans avec `Rappel` : retirer `dynamic` / `Map` de la page de détail, de l'accueil et des favoris (TECH-01, écart accepté en v2.0)
@@ -70,7 +63,7 @@ Permettre à n'importe quel consommateur français d'être alerté rapidement et
 
 **Codebase :** app Flutter (`lib/`, environ 10 500 lignes Dart, 58 fichiers de test) + backend newsletter Node.js (`newsletter-api/`). Architecture : Riverpod (providers), services, cache SQLite via drift, synchro en arrière-plan avec Workmanager. Analyse détaillée dans `.planning/codebase/`.
 
-**Livré en v2.0 :** voir `.planning/MILESTONES.md`. Archives dans `.planning/milestones/` (roadmap, exigences, audit).
+**Livré en v2.0 :** voir `.planning/MILESTONES.md`. Archives dans `.planning/milestones/` (v2.0 et v2.1) (roadmap, exigences, audit).
 
 **Dette connue :** voir Active et `STATE.md` (Deferred Items). Sécurité : API newsletter sans rate limiting ni auth sur les endpoints write.
 
@@ -89,7 +82,9 @@ Permettre à n'importe quel consommateur français d'être alerté rapidement et
 | Riverpod pour la migration state management | Meilleure testabilité, séparation logique/UI, écosystème Flutter mature | ✓ Good — adopté, 403 tests |
 | SQLite via `drift` pour la BDD locale offline | Type-safe, génération de code, performant vs Hive (pas typé) | ✓ Good — cache et repli local livrés |
 | Widget home screen — Android uniquement d'abord | iOS HomeKit widget plus complexe, priorité à Android | ✓ Good — livré, UAT appareil en attente |
-| TECH-01 : typage complet des écrans reporté en v2.1 | Favoris et cache stockés en `Map` ; refactor à tester à part | ⚠️ Revisit en v2.1 |
+| TECH-01 : typage complet des écrans reporté en v2.1 | Favoris et cache stockés en `Map` ; refactor à tester à part | ⚠️ Revisit — toujours reporté |
+| v2.1 : danger réel affiché seul, sans niveaux grave / modéré / faible | Les niveaux étaient inventés, pas dans les données officielles | ✓ Good — phase 09.1 |
+| v2.1 : clôture avant les essais sur appareil | Choix de l'utilisateur le 2026-12-09 | — Pending |
 
 ## Evolution
 
@@ -109,4 +104,4 @@ Ce document évolue à chaque transition de phase et à chaque milestone.
 4. Mettre à jour Context avec l'état actuel
 
 ---
-*Last updated: 2026-12-06 — milestone v2.1 started*
+*Last updated: 2026-12-09 after v2.1 milestone*

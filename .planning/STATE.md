@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Design
-status: milestone_complete
-stopped_at: Milestone complete (Phase 10 was final phase)
-last_updated: 2026-12-08T18:53:08.390Z
-last_activity: 2026-12-08
+status: Awaiting next milestone
+stopped_at: Completed 10-05-PLAN.md
+last_updated: "2026-12-09T15:09:17.293Z"
+last_activity: 2026-12-09 — Milestone v2.1 completed and archived
 progress:
   total_phases: 5
   completed_phases: 5
@@ -25,12 +25,10 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 ## Current Position
 
-Phase: 10
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-12-08
-
-Progress: [██████████] 100%
+Phase: Milestone v2.1 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-09 — Milestone v2.1 completed and archived
 
 ## Workflow
 
@@ -102,8 +100,22 @@ Items acknowledged and deferred at milestone close on 2026-12-06:
 | verification_gap | 01-VERIFICATION.md à 06-VERIFICATION.md | human_needed |
 | accepted_deviation | TECH-01 (typage complet des écrans, reporté) | override dans 02-VERIFICATION.md |
 
+Items acknowledged and deferred at milestone close on 2026-12-09 (v2.1, clôture avant essais sur appareil, choix de l'utilisateur) :
+
+| Category | Item | Status |
+|----------|------|--------|
+| uat_gap | 08-HUMAN-UAT.md (6 scénarios) | partial |
+| uat_gap | 09-HUMAN-UAT.md (6 scénarios) | partial |
+| uat_gap | 09.1-HUMAN-UAT.md (3 scénarios) | partial |
+| uat_gap | 10-HUMAN-UAT.md (7 scénarios) | partial |
+| verification_gap | 08, 09, 09.1, 10 -VERIFICATION.md | human_needed |
+
 ## Session Continuity
 
 Last session: 2026-12-08T18:32:00.907Z
 Stopped at: Completed 10-05-PLAN.md
-Next: jalon v2.1 non clôturé à la demande de l'utilisateur (2026-12-08) : essais sur appareil d'abord (*-HUMAN-UAT.md), puis /gsd-complete-milestone v2.1. Défauts restants : voir .planning/v2.1-MILESTONE-AUDIT.md
+Next: jalon v2.1 clôturé le 2026-12-09 ; essais sur appareil à faire (voir Deferred Items), puis /gsd-new-milestone
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
