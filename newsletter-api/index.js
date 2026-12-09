@@ -11,7 +11,8 @@ app.use(express.json());
 app.use(cors());
 
 // ── Configuration ──────────────────────────────────────────────────
-const SUBSCRIBERS_FILE = path.join(__dirname, 'subscribers.json');
+// En production, pointer SUBSCRIBERS_FILE vers un disque persistant (ex. /data/subscribers.json)
+const SUBSCRIBERS_FILE = process.env.SUBSCRIBERS_FILE || path.join(__dirname, 'subscribers.json');
 const APP_URL = process.env.APP_URL || 'http://localhost:8080';
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -208,10 +209,10 @@ async function sendWeeklyDigest() {
   }
 
   try {
-    // Récupérer les 10 derniers rappels depuis l'API gouvernementale
-    const year = new Date().getFullYear();
-    const apiUrl = `https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso0/records?limit=10&where=date_publication>="${year}-01-01"&order_by=date_publication%20DESC`;
+    // Récupérer les 30 derniers rappels (jeu de données v2, celui de l'app)
+    const apiUrl = 'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?limit=30&order_by=date_publication%20desc';
     const response = await fetch(apiUrl);
+    if (!response.ok) throw new Error(`API rappels HTTP ${response.status}`);
     const data = await response.json();
     const rappels = data.results || [];
 
@@ -222,9 +223,9 @@ async function sendWeeklyDigest() {
 
     // Construire les cartes HTML des rappels
     const rappelsHtml = rappels.map((r) => {
-      const nom = r.noms_des_modeles_ou_references || r.libelle_produit || 'Produit inconnu';
-      const marque = r.nom_de_la_marque_du_produit || '';
-      const categorie = r.categorie_de_produit || '';
+      const nom = r.libelle || r.modeles_ou_references || 'Produit inconnu';
+      const marque = r.marque_produit || '';
+      const categorie = r.categorie_produit || '';
       const date = r.date_publication
         ? new Date(r.date_publication).toLocaleDateString('fr-FR', {
             day: 'numeric',
@@ -232,7 +233,7 @@ async function sendWeeklyDigest() {
             year: 'numeric',
           })
         : '';
-      const lienFiche = r.lien_vers_la_liste_des_produits || APP_URL;
+      const lienFiche = r.lien_vers_la_fiche_rappel || APP_URL;
 
       return `
         <div style="border:1px solid #e8e8e8;border-radius:10px;padding:16px;margin-bottom:14px;">

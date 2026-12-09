@@ -1,0 +1,32 @@
+# Déploiement du backend newsletter / contact sur Render (Blueprint).
+# Le disque persistant garde la liste des abonnés entre deux redémarrages ;
+# il impose une offre payante (starter). Sur l'offre gratuite, le service
+# s'endort et la liste des abonnés est perdue à chaque redéploiement.
+services:
+  - type: web
+    name: vigilconso-api
+    runtime: node
+    plan: starter
+    rootDir: newsletter-api
+    buildCommand: npm ci
+    startCommand: node index.js
+    healthCheckPath: /health
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SUBSCRIBERS_FILE
+        value: /data/subscribers.json
+      - key: APP_URL
+        value: https://coldwar-49.github.io/vigilconso/
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: FROM_EMAIL
+        sync: false
