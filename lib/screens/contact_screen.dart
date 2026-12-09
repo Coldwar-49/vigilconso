@@ -279,7 +279,7 @@ class _ContactScreenState extends State<ContactScreen> {
               'message': _messageController.text.trim(),
             }),
           )
-          .timeout(const Duration(seconds: 10));
+          .timeout(const Duration(seconds: 60));
       if (!mounted) return;
 
       final body = jsonDecode(response.body) as Map<String, dynamic>;
